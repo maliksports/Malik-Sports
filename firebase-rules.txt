@@ -1,0 +1,35 @@
+{
+  "rules": {
+    "products": { ".read": true, ".write": "auth != null" },
+    "settings": { ".read": true, ".write": "auth != null", ".validate": "newData.isString() && newData.val().length < 3000" },
+    "costs": { ".read": "auth != null", ".write": "auth != null", ".validate": "newData.isString() && newData.val().length < 20000" },
+    "vouchers": { ".read": "auth != null", ".write": "auth != null" },
+    "vcheck": {
+      "$h": {
+        ".read": true,
+        ".write": "auth != null",
+        ".validate": "newData.isString() && newData.val().length < 1500 && $h.matches(/^[0-9a-f]{64}$/)"
+      }
+    },
+    "orders": {
+      ".read": "auth != null",
+      "$id": {
+        ".write": "auth != null || !data.exists()",
+        ".validate": "$id.matches(/^MS-[A-Z0-9]{3,10}$/) && newData.isString() && newData.val().length < 9000"
+      }
+    },
+    "track": {
+      "$id": {
+        ".read": true,
+        ".write": "auth != null || !data.exists()",
+        ".validate": "$id.matches(/^MS-[A-Z0-9]{3,10}$/) && newData.hasChildren(['s','h','t'])",
+        "s": { ".validate": "newData.isString() && newData.val().length < 20" },
+        "h": { ".validate": "newData.isString() && newData.val().length < 30" },
+        "t": { ".validate": "newData.isString() && newData.val().length < 40" },
+        "c": { ".validate": "newData.isString() && newData.val().length < 40" },
+        "n": { ".validate": "newData.isString() && newData.val().length < 40" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

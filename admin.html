@@ -84,6 +84,15 @@ textarea{resize:vertical}
 .lg-card .fg:disabled{opacity:.6}
 .lg-foot{margin:18px 0 0;text-align:center;font-size:12px;color:#7d7b82;letter-spacing:.02em}
 
+/* Round 2: logo bar, badges, bulk bar, timeline, undo */
+.top h1{display:flex;align-items:center;gap:10px;font-size:25px;line-height:1.05;min-width:0}.lgm{flex:none;border-radius:10px;display:block}.top h1 .tt{display:flex;flex-direction:column}.top h1 small{font:600 12px "Space Grotesk",system-ui,sans-serif;color:var(--mute);letter-spacing:.03em;margin-top:2px}.top .row a{white-space:nowrap}
+.tab{padding:10px 0;font-size:12.5px}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:var(--hi);margin:0 6px 4px 0;white-space:nowrap}.pill.g{background:#00391a;color:var(--acc)}.pill.r{background:#93000a;color:#ffdad6}.pill.y{background:#3a3000;color:#ffe08a}
+.pick{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-weight:700;color:var(--fg)}.pick input{width:22px;height:22px;margin:0;padding:0;accent-color:#00fe66;flex:none}
+.bulk{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:50;background:#16261c;border:1px solid var(--acc);border-radius:14px;padding:10px;margin:8px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}.bulk .btn{padding:9px 12px;font-size:14px}.bulk .btn:disabled{opacity:.45}
+.tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--line)}.tl li{position:relative;padding:0 0 12px 12px}.tl li::before{content:"";position:absolute;left:-21px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+#undo{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:401;display:flex;align-items:center;gap:12px;background:#2a292e;color:var(--fg);border:1px solid var(--acc);border-radius:14px;padding:10px 12px 10px 16px;box-shadow:0 12px 30px rgba(0,0,0,.5);width:max-content;max-width:calc(100vw - 24px);font-size:14px}#undo b{color:var(--acc)}
+.chkrow{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--fg);font-weight:600}.chkrow input{display:inline-block;width:22px;height:22px;margin:0;padding:0;accent-color:#00fe66;flex:none}
 /* App mode + install sheet */
 #boot-splash{display:none}
 .is-app #boot-splash{display:flex;position:fixed;inset:0;z-index:300;background:radial-gradient(ellipse 90% 50% at 50% 38%,rgba(0,254,102,.20),rgba(0,254,102,.05) 55%,transparent 78%),#0c0c0f;align-items:center;justify-content:center;flex-direction:column;gap:18px;transition:opacity .3s}
@@ -139,7 +148,7 @@ window.MS_EMAIL = {
     return fetch("https://api.emailjs.com/api/v1.0/email/send", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ service_id: C.serviceId, template_id: C.templateId, user_id: C.publicKey,
-        template_params: { to_email: o.customer.email, to_name: o.customer.name, subject: "Order #" + o.id + " " + T[0] + " – " + shop, message: msg, order_id: o.id } })
+        template_params: { to_email: o.customer.email, to_name: o.customer.name, subject: "Order #" + o.id + " " + T[0] + " – " + shop, message: msg, order_id: o.id, logo_url: String(window.MS_HTTPS_URL || "").replace(/\/*$/, "/") + "icon-192.png" } })
     }).then(function (r) { return r.ok ? "ok" : "fail"; }, function () { return "fail"; });
   };
 })();
@@ -151,7 +160,7 @@ window.MS_HTTPS_URL = "https://maliksports.github.io/Malik-Sports/";   // the ht
 window.MS_ADMIN_URL = "https://maliksports.github.io/Malik-Sports/admin.html";   // admin app yahin se install hoti hai. Shop aur admin ek hi address par hon to Chrome dono ko ek hi app maanta hai ("already installed"), isliye admin ka address shop se ALAG rakhein. Khali ("") karein to isi address se install hogi.
 window.MS_FORCE_HTTPS = false;   // true = http par aane wale visitor apne aap https par chale jayenge. Pehle browser mein https:// wala address khol kar dekh lein ke wo khulta hai, phir true karein.
 try { if (window.MS_FORCE_HTTPS && location.protocol === "http:" && !/^(localhost|127\.|\[::1\])/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash); } catch (e) {}
-window.MS_VERSION = "2026-11-28";   // sirf nishan: upload ke baad admin ke neeche likha nazar aata hai, taake pata chale nayi file lagi ya purani
+window.MS_VERSION = "2026-11-29";   // sirf nishan: upload ke baad admin ke neeche likha nazar aata hai, taake pata chale nayi file lagi ya purani
 /* ============ SHARED DATABASE: paste your 2 Firebase values between the quotes ============ */
 window.MS_DB = "https://malik-sports-default-rtdb.firebaseio.com";   // e.g. https://malik-sports-default-rtdb.firebaseio.com
 window.MS_KEY = "AIzaSyCKHqm-_cjIxPJp403wB-1A8g5nF43P_GY";   // e.g. AIzaSy...
@@ -186,6 +195,12 @@ window.MS_KEY = "AIzaSyCKHqm-_cjIxPJp403wB-1A8g5nF43P_GY";   // e.g. AIzaSy...
   function db(m, p, b) {
     return tok().then(function (t) { return fetch(DB + "/" + p + ".json?auth=" + encodeURIComponent(t), { method: m, body: b === undefined ? undefined : JSON.stringify(b) }); })
       .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
+  }
+  function fail2() {
+    window.msRulesOld = true;
+    var t = document.getElementById("toast"); if (!t) return;
+    t.textContent = "Settings/cost online save nahi hue. Naye Firebase rules publish karein (firebase-rules.txt)."; t.classList.add("on");
+    setTimeout(function () { t.classList.remove("on"); }, 4500);
   }
   function fail() {
     var t = document.getElementById("toast"); if (!t) return;
@@ -242,7 +257,8 @@ function msSha256(s){
   window.msPull = function (all) {
     if (!ready) return Promise.reject(new Error("setup"));
     var lite = all === false;
-    return Promise.all([lite ? null : db("GET", "products"), lite ? null : db("GET", "vouchers"), db("GET", "orders")]).then(function (r) {
+    return Promise.all([lite ? null : db("GET", "products"), lite ? null : db("GET", "vouchers"), db("GET", "orders"),
+      lite ? null : db("GET", "settings").catch(function () { return "ERR"; }), lite ? null : db("GET", "costs").catch(function () { return "ERR"; })]).then(function (r) {
       var chg = { o: false, p: false, v: false };
       if (!lite) {
         var pr = r[0];
@@ -253,6 +269,12 @@ function msSha256(s){
         chg.v = localStorage.getItem("ms-vouchers-pk") !== vs;
         raw.call(localStorage, "ms-vouchers-pk", vs);
         try { vsync(JSON.parse(vs)); } catch (e) {}
+        /* Owner settings (public) and cost prices (private). If the new Firebase rules are not published yet these two reads fail; everything else still works. */
+        window.msRulesOld = false;
+        [["ms-settings-pk", r[3]], ["ms-costs-pk", r[4]]].forEach(function (z) {
+          if (z[1] === "ERR") { window.msRulesOld = true; return; }
+          if (typeof z[1] === "string") { chg.s = chg.s || localStorage.getItem(z[0]) !== z[1]; raw.call(localStorage, z[0], z[1]); }
+        });
       }
       var o = r[2] || {}, arr = []; snap = {};
       Object.keys(o).forEach(function (id) { if (gone[id]) return; try { arr.push(JSON.parse(o[id])); snap[id] = o[id]; } catch (e) {} });
@@ -271,6 +293,8 @@ function msSha256(s){
       try { var o = JSON.parse(snap[id]), t = { s: o.status || "pending", h: window.msTrackKey(o.id, o.customer && o.customer.phone), t: String(o.placedAt || "") }; if (o.courier) t.c = String(o.courier); if (o.tracking) t.n = String(o.tracking); trk[id] = t; } catch (e) {}
     });
     var out = { products: localStorage.getItem("ms-products-pk") || "[]", vouchers: vou, orders: ords, track: trk };
+    if (localStorage.getItem("ms-settings-pk")) out.settings = localStorage.getItem("ms-settings-pk");
+    if (localStorage.getItem("ms-costs-pk")) out.costs = localStorage.getItem("ms-costs-pk");
     try { out.vcheck = vdesired(JSON.parse(vou)); } catch (e) {}
     return out;
   };
@@ -309,6 +333,8 @@ function msSha256(s){
     raw.call(this, k, v);
     if (this !== localStorage || !ready) return;
     if (k === "ms-products-pk") db("PUT", "products", v).catch(fail);
+    else if (k === "ms-settings-pk") db("PUT", "settings", v).catch(fail2);
+    else if (k === "ms-costs-pk") db("PUT", "costs", v).catch(fail2);
     else if (k === "ms-vouchers-pk") { db("PUT", "vouchers", v).catch(fail); try { vsync(JSON.parse(v)); } catch (e) {} }
     else if (k === "ms-orders-pk") {
       try { JSON.parse(v).forEach(function (o) { if (gone[o.id]) return; var s = JSON.stringify(o), old = snap[o.id], ps = null; try { ps = old ? JSON.parse(old).status : null; } catch (e) {} if (old !== s) { snap[o.id] = s; db("PUT", "orders/" + o.id, s).catch(fail); if (ps !== o.status) db("PUT", "track/" + o.id + "/s", o.status).catch(function () {}); var po = null; try { po = old ? JSON.parse(old) : null; } catch (e) {} [["courier", "c"], ["tracking", "n"]].forEach(function (f) { var nv = String(o[f[0]] || ""), ov = po ? String(po[f[0]] || "") : ""; if (nv !== ov) db("PUT", "track/" + o.id + "/" + f[1], nv).catch(function () {}); }); } }); } catch (e) {}
@@ -318,6 +344,7 @@ function msSha256(s){
 </script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="ms-alogo" viewBox="0 0 512 512"><defs><radialGradient id="mag" cx="256" cy="240" r="270" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00fe66" stop-opacity=".26"/><stop offset=".55" stop-color="#00fe66" stop-opacity=".08"/><stop offset="1" stop-color="#00fe66" stop-opacity="0"/></radialGradient><filter id="mab" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter></defs><rect width="512" height="512" rx="116" fill="#111115"/><rect width="512" height="512" rx="116" fill="url(#mag)"/><g transform="translate(0.00 10.00) scale(1.0)"><path d="M146 322V112L256 244L366 112V322" fill="none" stroke="#00fe66" stroke-opacity=".5" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" filter="url(#mab)"/><path d="M146 322V112L256 244L366 112V322" fill="none" stroke="#00fe66" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/><rect x="209.0" y="402" width="22" height="22" rx="11.0" fill="#e9ecea"/><rect x="245.0" y="382" width="22" height="42" rx="11.0" fill="#e9ecea"/><rect x="281.0" y="358" width="22" height="66" rx="11.0" fill="#00fe66"/></g></symbol></svg>
 <div id="boot-splash" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="96" height="96"><defs><radialGradient id="spg" cx="256" cy="240" r="270" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00fe66" stop-opacity=".26"/><stop offset=".55" stop-color="#00fe66" stop-opacity=".08"/><stop offset="1" stop-color="#00fe66" stop-opacity="0"/></radialGradient><filter id="spb" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter></defs><rect width="512" height="512" rx="116" fill="#111115"/><rect width="512" height="512" rx="116" fill="url(#spg)"/><g transform="translate(0.00 10.00) scale(1.0)"><path d="M146 322V112L256 244L366 112V322" fill="none" stroke="#00fe66" stroke-opacity=".5" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" filter="url(#spb)"/><path d="M146 322V112L256 244L366 112V322" fill="none" stroke="#00fe66" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/><rect x="209.0" y="402" width="22" height="22" rx="11.0" fill="#e9ecea"/><rect x="245.0" y="382" width="22" height="42" rx="11.0" fill="#e9ecea"/><rect x="281.0" y="358" width="22" height="66" rx="11.0" fill="#00fe66"/></g></svg><div class="bs-name">Malik Sports Admin</div><div class="bs-bar"></div></div></div>
 <script>setTimeout(function(){var s=document.getElementById("boot-splash");if(s)s.remove();},8000);</script>
 <div class="wrap" id="app"></div>
@@ -326,6 +353,7 @@ function msSha256(s){
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const $=s=>document.querySelector(s);
+const LOGOA=px=>`<svg class="lgm" width="${px}" height="${px}" aria-hidden="true"><use href="#ms-alogo"/></svg>`;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const money=n=>"Rs "+Math.round(Number(n)).toLocaleString("en-PK");
 let photo="",editId=null;
@@ -339,7 +367,7 @@ const NEXT={pending:["confirmed","Confirm order"],confirmed:["dispatched","Mark 
 const PAYN={cod:"Cash on Delivery",easypaisa:"Easypaisa",jazzcash:"JazzCash"};
 const CATN={bats:"Bats",balls:"Balls",footballs:"Footballs",footwear:"Footwear",gloves:"Gloves",helmets:"Helmets",accessories:"Accessories"};
 const TYPE={bats:"bat",balls:"ball",footballs:"football",footwear:"shoe",gloves:"gloves",helmets:"helmet",accessories:"duffel"};
-const TABS=["orders","products","vouchers","report"];let tab=TABS.includes(location.hash.slice(1))?location.hash.slice(1):"orders",flt="all",tt;
+const TABS=["orders","products","vouchers","report","settings"];let tab=TABS.includes(location.hash.slice(1))?location.hash.slice(1):"orders",flt="all",tt;
 const ok=()=>{try{return msStore.getItem("ms-admin-ok")==="1"}catch(e){return false}};
 const splashOff=()=>{const s=$("#boot-splash");if(!s)return;s.classList.add("out");setTimeout(()=>s.remove(),350)};
 const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2400)};
@@ -350,11 +378,11 @@ function lock(){
   $("#app").innerHTML=`<div class="lg-glow" aria-hidden="true"></div><div class="login"><div class="lg-head"><span class="lg-logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="52" height="52"><defs><radialGradient id="lgg" cx="256" cy="240" r="270" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00fe66" stop-opacity=".26"/><stop offset=".55" stop-color="#00fe66" stop-opacity=".08"/><stop offset="1" stop-color="#00fe66" stop-opacity="0"/></radialGradient><filter id="lgb" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter></defs><rect width="512" height="512" rx="116" fill="#111115"/><rect width="512" height="512" rx="116" fill="url(#lgg)"/><g transform="translate(0.00 10.00) scale(1.0)"><path d="M146 322V112L256 244L366 112V322" fill="none" stroke="#00fe66" stroke-opacity=".5" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" filter="url(#lgb)"/><path d="M146 322V112L256 244L366 112V322" fill="none" stroke="#00fe66" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/><rect x="209.0" y="402" width="22" height="22" rx="11.0" fill="#e9ecea"/><rect x="245.0" y="382" width="22" height="42" rx="11.0" fill="#e9ecea"/><rect x="281.0" y="358" width="22" height="66" rx="11.0" fill="#00fe66"/></g></svg></span><div><h1>Owner desk</h1><div class="lg-sub">Malik Sports · Admin</div></div></div><div class="card lg-card"><span class="lg-tag">Secure login</span><label for="em">Email</label><input id="em" type="email" autocomplete="username" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="owner@email.com"><label for="pw" style="margin-top:14px">Password</label><div class="pwrow"><input id="pw" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false"><button type="button" class="pwtog" data-a="pwtoggle" aria-controls="pw" aria-pressed="false" aria-label="Password dikhayein">SHOW</button></div><p id="err" class="err" role="alert"></p><button class="btn pri go" data-a="login">Unlock</button><button type="button" class="fg" data-a="forgot">Password bhool gaye?</button></div><p class="lg-foot">Sirf owner ke liye · version ${esc(String(window.MS_VERSION||""))}</p></div>`;
 }
 function boot(){
-  $("#app").innerHTML=`<div class="card gate"><p class="mute">Loading your shop data…</p></div>`;
+  $("#app").innerHTML=`<div class="card gate" style="text-align:center">${LOGOA(56)}<p class="mute">Loading your shop data…</p></div>`;
   msPull().then(()=>{knownO=oIds()}).then(main,x=>{
     const m=x&&x.message;
     /* Installed app: if only the internet failed, stay signed in and offer Try again (do not throw the owner out). */
-    if(window.msApp&&!(m==="login"||m==="401"||m==="403"||m==="setup")){splashOff();$("#app").innerHTML=`<div class="card gate"><h1>Internet nahi mila</h1><p class="mute">Shop ka data load nahi ho saka. Internet check karein, phir dobara koshish karein. Aap sign in hi hain.</p><button class="btn pri" data-a="retry">Dobara koshish karein</button><button class="btn" data-a="lock" style="margin-top:8px">Lock (sign out)</button></div>`;return}
+    if(window.msApp&&!(m==="login"||m==="401"||m==="403"||m==="setup")){splashOff();$("#app").innerHTML=`<div class="card gate" style="text-align:center">${LOGOA(56)}<h1>Internet nahi mila</h1><p class="mute">Shop ka data load nahi ho saka. Internet check karein, phir dobara koshish karein. Aap sign in hi hain.</p><button class="btn pri" data-a="retry">Dobara koshish karein</button><button class="btn" data-a="lock" style="margin-top:8px">Lock (sign out)</button></div>`;return}
     msStore.removeItem("ms-admin-ok");lock();$("#err").textContent="Could not load. Check the setup values, your internet, then sign in again."});
 }
 function badge(){
@@ -364,9 +392,9 @@ function badge(){
   try{if(navigator.setAppBadge){n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}
 }
 function main(){
-  $("#app").innerHTML=`<div class="top"><h1>Malik Sports · Owner</h1><div class="row g"><a href="https://maliksports.github.io/Malik-Sports/">View shop</a><button class="btn" data-a="lock">Lock</button></div></div>
+  $("#app").innerHTML=`<div class="top"><h1>${LOGOA(38)}<span class="tt">Malik Sports<small>Owner desk</small></span></h1><div class="row g"><a href="https://maliksports.github.io/Malik-Sports/">View shop</a><button class="btn" data-a="lock">Lock</button></div></div>
   ${alertsHTML()}
-  <div class="tabs"><button class="tab${tab==="orders"?" on":""}" data-a="tab" data-v="orders">Orders<span id="nb"></span></button><button class="tab${tab==="products"?" on":""}" data-a="tab" data-v="products">Products</button><button class="tab${tab==="vouchers"?" on":""}" data-a="tab" data-v="vouchers">Vouchers</button><button class="tab${tab==="report"?" on":""}" data-a="tab" data-v="report">Report</button></div>`+(tab==="orders"?ordersView():tab==="vouchers"?vouchersView():tab==="report"?reportView():productsView())+`<p class="mute sm" style="text-align:center;margin:28px 0 0">Malik Controller · version ${esc(window.MS_VERSION||"")}</p>`;
+  <div class="tabs"><button class="tab${tab==="orders"?" on":""}" data-a="tab" data-v="orders">Orders<span id="nb"></span></button><button class="tab${tab==="products"?" on":""}" data-a="tab" data-v="products">Products</button><button class="tab${tab==="vouchers"?" on":""}" data-a="tab" data-v="vouchers">Vouchers</button><button class="tab${tab==="report"?" on":""}" data-a="tab" data-v="report">Report</button><button class="tab${tab==="settings"?" on":""}" data-a="tab" data-v="settings">Settings</button></div>`+(tab==="orders"?ordersView():tab==="vouchers"?vouchersView():tab==="report"?reportView():tab==="settings"?settingsView():productsView())+`<p class="mute sm" style="text-align:center;margin:28px 0 0">Malik Controller · version ${esc(window.MS_VERSION||"")}</p>`;
   badge();
   splashOff();
 }
@@ -397,14 +425,14 @@ function todayStrip(o){
   const d0=new Date();d0.setHours(0,0,0,0);const t0=d0.getTime();
   const td=o.filter(x=>new Date(x.placedAt).getTime()>=t0),live=td.filter(x=>!DEAD.has(x.status));
   const sales=live.reduce((s,x)=>s+((x.totals&&x.totals.total)||0),0),pend=o.filter(x=>x.status==="pending").length;
-  const PL=rd("ms-products-pk",[]),tracked=Array.isArray(PL)?PL.filter(p=>typeof p.stock==="number"):[],low=tracked.filter(p=>p.stock<=3);
+  const PL=rd("ms-products-pk",[]),tracked=Array.isArray(PL)?PL.filter(p=>typeof p.stock==="number"):[],low=tracked.filter(p=>p.stock<=LOW());
   const lowTxt=low.length?low.slice(0,3).map(p=>esc(p.name)+" ("+p.stock+")").join(", "):tracked.length?"Sab ka stock theek":"Stock set karein (Products tab)";
   return `<div class="stats" style="margin-bottom:12px">${statCard("Aaj ke orders",td.length,td.length>live.length?(td.length-live.length)+" cancel/return":"")}${statCard("Aaj ki sales",money(sales),"cancel ke baghair")}${statCard("Pending",pend,"confirm karna baqi")}${statCard("Kam stock",low.length,lowTxt)}</div>`;
 }
 function ordersView(){
   const o=rd("ms-orders-pk",[]),cnt=s=>s==="all"?o.length:o.filter(x=>x.status===s).length;
   const chips=["all",...Object.keys(ST)].map(s=>`<button class="chip${flt===s?" on":""}" data-a="flt" data-v="${s}">${s==="all"?"All":ST[s][0]} ${cnt(s)}</button>`).join("");
-  return todayStrip(o)+`<div class="card" style="padding:12px"><div class="grid"><label>Order dhoondhein<input id="osq" type="search" value="${esc(oq)}" placeholder="Naam, phone, order no., city, tracking…" autocomplete="off" enterkeyhint="search"></label><label>Tareekh<select id="odt">${Object.entries(DT).map(([k,v])=>`<option value="${k}"${String(odt)===k?" selected":""}>${v}</option>`).join("")}</select></label></div></div><div class="chips">${chips}</div><div id="olist">${olistHTML()}</div>`;
+  return todayStrip(o)+`<div class="card" style="padding:12px"><div class="grid"><label>Order dhoondhein<input id="osq" type="search" value="${esc(oq)}" placeholder="Naam, phone, order no., city, tracking…" autocomplete="off" enterkeyhint="search"></label><label>Tareekh<select id="odt">${Object.entries(DT).map(([k,v])=>`<option value="${k}"${String(odt)===k?" selected":""}>${v}</option>`).join("")}</select></label></div></div><div class="chips">${chips}</div><div class="acts" style="margin:0 0 10px"><button class="btn${selMode?" pri":""}" data-a="selmode">${selMode?"Select band karein":"Select karein (bulk)"}</button></div><div id="olist">${olistHTML()}</div><div id="bulkbar">${bulkHTML()}</div>`;
 }
 function orderCard(x){
   const c=x.customer,[lbl,cls]=ST[x.status]||ST.pending,n=NEXT[x.status],id=esc(x.id),mo=MORE[x.status]||[],cod=x.pay.method==="cod";
@@ -414,25 +442,53 @@ function orderCard(x){
   const ship=(x.courier||x.tracking)?`<div class="sm" style="margin:10px 0 0">Courier: <b>${esc(x.courier||"-")}</b>${x.tracking?` · Tracking: <b>${esc(x.tracking)}</b>`:""}</div>`:"";
   const note=x.note?`<div class="sm" style="margin:10px 0 0;padding:8px 10px;border-radius:8px;background:#2f2a14;color:#ffe9a6">Note: ${esc(x.note)}</div>`:"";
   const open=x.status==="pending"||x.status==="confirmed";
-  return `<article class="card"><div class="row"><div><span class="id">#${id}</span><div class="mute sm">${when}</div></div><div class="row g" style="gap:8px"><span class="badge ${cls}">${lbl}</span><button class="btn kebab" data-a="omenu" data-id="${id}" aria-label="More options for order ${id}" aria-haspopup="dialog">&#8942;</button></div></div>
-  <div class="cust"><b>${esc(c.name)}</b><div><a href="tel:${esc(ph)}">${esc(ph)}</a> · <a href="https://wa.me/92${esc(ph.slice(1))}" target="_blank" rel="noopener">WhatsApp</a> · <a href="mailto:${esc(c.email)}">${esc(c.email)}</a></div><div class="mute">${esc(c.address)}, ${esc(c.city)}</div></div>
+  return `<article class="card">${selMode?`<label class="pick"><input type="checkbox" class="sel" data-id="${id}"${sel.has(x.id)?" checked":""}>Select</label>`:""}<div class="row"><div><span class="id">#${id}</span><div class="mute sm">${when}</div></div><div class="row g" style="gap:8px"><span class="badge ${cls}">${lbl}</span><button class="btn kebab" data-a="omenu" data-id="${id}" aria-label="More options for order ${id}" aria-haspopup="dialog">&#8942;</button></div></div>
+  <div class="cust"><b>${esc(c.name)}</b><div style="margin:4px 0 2px">${custBadges(x)}</div><div><a href="tel:${esc(ph)}">${esc(ph)}</a> · <a href="https://wa.me/92${esc(ph.slice(1))}" target="_blank" rel="noopener">WhatsApp</a> · <a href="mailto:${esc(c.email)}">${esc(c.email)}</a></div><div class="mute">${esc(c.address)}, ${esc(c.city)}</div></div>
   <ul class="items">${x.lines.map(l=>`<li><span>${esc(l.name)} × ${l.qty}</span><span>${money(l.price*l.qty)}</span></li>`).join("")}</ul>${x.voucher?`<div class="sm mute" style="margin:-4px 0 10px">Voucher ${esc(x.voucher.code)}: -${money(x.voucher.discount)}</div>`:""}
   <div class="row g"><div class="mute sm">${esc(PAYN[x.pay.method]||x.pay.method)}${x.pay.txn?` · ID <b>${esc(x.pay.txn)}</b>`:""}${payLine}<br>${x.delivery==="express"?"Express":"Standard"} delivery</div><div class="total">${money(x.totals.total)}</div></div>${ship}${note}
-  <div class="acts">${n?`<button class="btn pri" data-a="st" data-id="${id}" data-v="${n[0]}">${n[1]}</button>`:""}${open?`<button class="btn bad" data-a="st" data-id="${id}" data-v="cancelled">Cancel order</button>`:""}${mo.map(m=>`<button class="btn" data-a="st" data-id="${id}" data-v="${m[0]}">${m[1]}</button>`).join("")}${!cod&&!x.payOk&&open?`<button class="btn" data-a="payok" data-id="${id}">Payment verify ho gayi</button>`:""}</div></article>`;
+  <div class="acts">${n?`<button class="btn pri" data-a="st" data-id="${id}" data-v="${n[0]}">${n[1]}</button>`:""}${open?`<button class="btn bad" data-a="st" data-id="${id}" data-v="cancelled">Cancel order</button>`:""}${mo.map(m=>`<button class="btn" data-a="st" data-id="${id}" data-v="${m[0]}">${m[1]}</button>`).join("")}${!cod&&!x.payOk&&open?`<button class="btn" data-a="payok" data-id="${id}">Payment verify ho gayi</button>`:""}<button class="btn" data-a="wamsg" data-id="${id}">WhatsApp message</button></div></article>`;
 }
 /* Stock: confirming an order takes its quantities off the products that have a stock number; cancelling gives them back. */
 function stockMove(x,dir){
-  const PL=rd("ms-products-pk",null);if(!Array.isArray(PL))return false;let ch=false;
-  (x.lines||[]).forEach(l=>{const p=PL.find(q=>q.id===l.id);if(p&&typeof p.stock==="number"){p.stock=Math.max(0,p.stock+dir*(+l.qty||0));ch=true}});
+  const PL=rd("ms-products-pk",null);if(!Array.isArray(PL))return false;let ch=false;const lo=LOW();
+  (x.lines||[]).forEach(l=>{const p=PL.find(q=>q.id===l.id);if(p&&typeof p.stock==="number"){const b=p.stock;p.stock=Math.max(0,p.stock+dir*(+l.qty||0));ch=true;
+    if(dir<0&&b>lo&&p.stock<=lo)ntPost(p.stock?"Kam stock: "+p.name:"Sold out: "+p.name,p.stock?"Sirf "+p.stock+" bache hain. Naya stock mangwa lein.":"Ye product khatam ho gaya. Shop par Sold out nazar aa raha hai.",4)}});
   if(ch)wr("ms-products-pk",PL);return ch;
 }
-function setStatus(x,all,v){
+/* Changes an order's status in memory: stock, history line, status. Saving and e-mail are done by the caller. */
+function applyStatus(x,v){
   if(v==="confirmed"&&!x.stockCut){if(stockMove(x,-1))x.stockCut=true}
   else if(v==="cancelled"&&x.stockCut){stockMove(x,1);delete x.stockCut}
-  x.status=v;wr("ms-orders-pk",all);main();
-  const id=x.id,msg="Order #"+id+" "+ST[v][0].toLowerCase();toast(msg);
+  x.status=v;x.hist=(x.hist||[]).concat([{s:v,t:Date.now()}]).slice(-20);
+}
+/* One status change can be taken back for 8 seconds (Undo). The customer e-mail is held until then, so a wrong tap never sends a wrong e-mail. */
+let undoT=null,undoSt=null;
+function sendMail(id,v){
+  const x=rd("ms-orders-pk",[]).find(o=>o.id===id);if(!x||x.status!==v)return;
+  const msg="Order #"+id+" "+ST[v][0].toLowerCase();
   (window.msMail?msMail(x,v):Promise.resolve("off")).then(r=>toast(msg+(r==="ok"?" · email sent":r==="off"?" · email not set up yet":" · email could not be sent")));
 }
+function flushUndo(){
+  if(!undoSt)return;clearTimeout(undoT);const u=undoSt;undoSt=null;const b=$("#undo");if(b)b.remove();sendMail(u.id,u.v);
+}
+function setStatus(x,all,v){
+  flushUndo();
+  const before=JSON.stringify(x),pl=localStorage.getItem("ms-products-pk");
+  applyStatus(x,v);wr("ms-orders-pk",all);main();
+  undoSt={id:x.id,v,before,pl};
+  const bar=document.createElement("div");bar.id="undo";bar.setAttribute("role","status");
+  bar.innerHTML=`<span>Order <b>#${esc(x.id)}</b> ${esc(ST[v][0].toLowerCase())}. Email 8 second baad jayegi.</span><button class="btn pri" data-a="undo" style="padding:8px 14px">Undo</button>`;
+  document.body.appendChild(bar);undoT=setTimeout(flushUndo,8000);
+}
+function doUndo(){
+  if(!undoSt)return;const u=undoSt;clearTimeout(undoT);undoSt=null;const b=$("#undo");if(b)b.remove();
+  const all=rd("ms-orders-pk",[]),i=all.findIndex(o=>o.id===u.id);if(i<0)return;
+  all[i]=JSON.parse(u.before);wr("ms-orders-pk",all);
+  if(u.pl!==null&&localStorage.getItem("ms-products-pk")!==u.pl)localStorage.setItem("ms-products-pk",u.pl);
+  main();toast("Wapas kar diya: order #"+u.id);
+}
+addEventListener("pagehide",flushUndo);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)flushUndo()});
 function courierSheet(x,go){
   sheet(`<p style="margin:0 0 10px"><b>#${esc(x.id)}</b> · ${esc(x.customer.name)}</p><label>Courier ka naam<input id="cr" list="crl" maxlength="30" value="${esc(x.courier||"")}" placeholder="jaise TCS" autocomplete="off"></label><datalist id="crl">${COURIERS.map(c=>`<option value="${esc(c)}">`).join("")}</datalist><label style="margin-top:10px">Tracking number<input id="cn" maxlength="30" value="${esc(x.tracking||"")}" placeholder="courier ki receipt par likha number" autocomplete="off" autocapitalize="characters"></label><p class="mute sm" style="margin:10px 0 0">Ye customer ko Track page par nazar aayega${go?" aur dispatch ki email mein jayega":""}. Khali chhor sakte hain.</p>`,
     go?"Dispatch karein":"Courier / tracking",
@@ -443,20 +499,25 @@ function noteSheet(x){
     `<div class="dlg-acts"><button class="btn pri" data-a="note-save" data-id="${esc(x.id)}">Save karein</button><button class="btn" data-a="sheet-close">Band karein</button></div>`);
 }
 /* Packing slip (A5) for the parcel */
-function slipHTML(x){
+const SLIPLOGO=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="34" height="34"><defs><radialGradient id="slg" cx="256" cy="240" r="270" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00fe66" stop-opacity=".26"/><stop offset=".55" stop-color="#00fe66" stop-opacity=".08"/><stop offset="1" stop-color="#00fe66" stop-opacity="0"/></radialGradient></defs><rect width="512" height="512" rx="116" fill="#111115"/><rect width="512" height="512" rx="116" fill="url(#slg)"/><g transform="translate(0.00 10.00) scale(1.0)"><path d="M146 322V112L256 244L366 112V322" fill="none" stroke="#00fe66" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/><rect x="209.0" y="402" width="22" height="22" rx="11.0" fill="#e9ecea"/><rect x="245.0" y="382" width="22" height="42" rx="11.0" fill="#e9ecea"/><rect x="281.0" y="358" width="22" height="66" rx="11.0" fill="#00fe66"/></g></svg>`;
+const SLIPCSS=`@page{size:A5;margin:10mm}*{box-sizing:border-box}body{font:13px/1.45 Arial,Helvetica,sans-serif;color:#000;margin:0}.top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}.shop{font-size:20px;font-weight:700}.id{font-size:20px;font-weight:700;text-align:right}.box{border:1px solid #000;border-radius:4px;padding:8px 10px;margin:8px 0}.lbl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#444}.nm{font-size:16px;font-weight:700}table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border-bottom:1px solid #999;padding:5px 4px;text-align:left;vertical-align:top}th{font-size:11px}tr.t td{border-bottom:0;padding:2px 4px}tr.g td{font-weight:700;font-size:15px;border-top:2px solid #000;border-bottom:0}.due{font-size:17px;font-weight:700;border:2px solid #000;padding:8px;text-align:center;margin-top:10px}.sm{font-size:11px;color:#333;margin-top:8px}.pg{page-break-after:always}.pg:last-child{page-break-after:auto}.shop{display:flex;align-items:center;gap:8px}`;
+function slipPart(x){
   const c=x.customer||{},T=x.totals||{},cod=x.pay&&x.pay.method==="cod",shop=(window.MS_EMAIL&&window.MS_EMAIL.shop)||"Malik Sports",pm=esc(PAYN[x.pay.method]||x.pay.method);
   const when=new Date(x.placedAt).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
   const rows=(x.lines||[]).map(l=>`<tr><td>${esc(l.name)}</td><td style="text-align:center">${l.qty}</td><td style="text-align:right">${money(l.price*l.qty)}</td></tr>`).join("");
   const due=cod?`COLLECT ON DELIVERY: ${money(T.total)}`:x.payOk?`PREPAID (${pm}) - collect Rs 0`:`PAYMENT NOT VERIFIED YET (${pm})`;
   const line=(k,v)=>`<tr class="t"><td colspan="2" style="text-align:right">${k}</td><td style="text-align:right">${v}</td></tr>`;
   const ship=(T.shipping||0)+(T.tax||0);
-  return `<!doctype html><html><head><meta charset="utf-8"><title>Slip ${esc(x.id)}</title><style>@page{size:A5;margin:10mm}*{box-sizing:border-box}body{font:13px/1.45 Arial,Helvetica,sans-serif;color:#000;margin:0}.top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}.shop{font-size:20px;font-weight:700}.id{font-size:20px;font-weight:700;text-align:right}.box{border:1px solid #000;border-radius:4px;padding:8px 10px;margin:8px 0}.lbl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#444}.nm{font-size:16px;font-weight:700}table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border-bottom:1px solid #999;padding:5px 4px;text-align:left;vertical-align:top}th{font-size:11px}tr.t td{border-bottom:0;padding:2px 4px}tr.g td{font-weight:700;font-size:15px;border-top:2px solid #000;border-bottom:0}.due{font-size:17px;font-weight:700;border:2px solid #000;padding:8px;text-align:center;margin-top:10px}.sm{font-size:11px;color:#333;margin-top:8px}</style></head><body><div class="top"><div><div class="shop">${esc(shop)}</div><div class="sm" style="margin:2px 0 0">Packing slip</div></div><div><div class="id">#${esc(x.id)}</div><div class="sm" style="margin:2px 0 0;text-align:right">${esc(when)}</div></div></div><div class="box"><div class="lbl">Ship to</div><div class="nm">${esc(c.name)}</div><div>${esc(c.phone)}</div><div>${esc(c.address)}</div><div><b>${esc(c.city)}</b></div></div><table><tr><th>Item</th><th style="text-align:center;width:36px">Qty</th><th style="text-align:right;width:80px">Amount</th></tr>${rows}${line("Subtotal",money(T.sub))}${x.voucher?line("Voucher "+esc(x.voucher.code),"-"+money(x.voucher.discount)):""}${line("Delivery",money(ship))}<tr class="g"><td colspan="2" style="text-align:right">Total</td><td style="text-align:right">${money(T.total)}</td></tr></table><div class="due">${due}</div>${(x.courier||x.tracking)?`<div class="sm">Courier: <b>${esc(x.courier||"-")}</b>${x.tracking?" · Tracking: <b>"+esc(x.tracking)+"</b>":""}</div>`:""}<div class="sm">Thank you for shopping with ${esc(shop)}.</div></body></html>`;
+  return `<section class="pg"><div class="top"><div><div class="shop">${SLIPLOGO}<span>${esc(shop)}</span></div><div class="sm" style="margin:2px 0 0">Packing slip</div></div><div><div class="id">#${esc(x.id)}</div><div class="sm" style="margin:2px 0 0;text-align:right">${esc(when)}</div></div></div><div class="box"><div class="lbl">Ship to</div><div class="nm">${esc(c.name)}</div><div>${esc(c.phone)}</div><div>${esc(c.address)}</div><div><b>${esc(c.city)}</b></div></div><table><tr><th>Item</th><th style="text-align:center;width:36px">Qty</th><th style="text-align:right;width:80px">Amount</th></tr>${rows}${line("Subtotal",money(T.sub))}${x.voucher?line("Voucher "+esc(x.voucher.code),"-"+money(x.voucher.discount)):""}${line("Delivery",money(ship))}<tr class="g"><td colspan="2" style="text-align:right">Total</td><td style="text-align:right">${money(T.total)}</td></tr></table><div class="due">${due}</div>${(x.courier||x.tracking)?`<div class="sm">Courier: <b>${esc(x.courier||"-")}</b>${x.tracking?" · Tracking: <b>"+esc(x.tracking)+"</b>":""}</div>`:""}<div class="sm">Thank you for shopping with ${esc(shop)}.</div></section>`;
 }
-function printSlip(x){
+function slipHTML(x){return slipsHTML([x])}
+function slipsHTML(list){return `<!doctype html><html><head><meta charset="utf-8"><title>Slips</title><style>${SLIPCSS}</style></head><body>${list.map(slipPart).join("")}</body></html>`}
+function printSlips(list){
   const f=document.createElement("iframe");f.id="slip-frame";f.setAttribute("aria-hidden","true");f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";document.body.appendChild(f);
-  const d=f.contentWindow.document;d.open();d.write(slipHTML(x));d.close();
+  const d=f.contentWindow.document;d.open();d.write(slipsHTML(list));d.close();
   setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast("Print nahi ho saka")}setTimeout(()=>f.remove(),120000)},350);
 }
+function printSlip(x){printSlips([x])}
 function vcWarn(){
   return window.msVc&&window.msVc.fail?`<div class="card" style="box-shadow:inset 0 0 0 1px var(--err)"><b style="color:var(--err)">Voucher customers ke liye abhi nahi chal rahe</b><p class="mute sm" style="margin:6px 0 0">Firebase ka naya <b>rules</b> (firebase-rules.txt) publish karna baqi hai. Publish karne ke baad is page ko refresh karein.</p></div>`:"";
 }
@@ -478,8 +539,9 @@ function reportView(){
   return `<div class="stats">${stat("Orders",all.length,pending.length+" waiting for confirmation")}${stat("Sales",money(tot(live)),"cancel/return ke baghair")}${stat("Delivered",money(tot(delivered)),delivered.length+" orders")}${stat("Average order",money(avg),disc?money(disc)+" given as vouchers":"")}</div>
   <div class="card" style="margin-top:12px"><h2>Last 7 days</h2><div class="mute sm">Bar height is sales. The number on top is orders.</div><div class="bars">${bars}</div></div>
   <div class="card"><h2>Best sellers</h2>${top.length?top.map(([n,v])=>`<div style="margin-bottom:10px"><div class="row g"><span>${esc(n)}</span><b>${v.q} sold</b></div><div class="meter"><i style="width:${Math.round(v.q/topMax*100)}%"></i></div><div class="mute sm">${money(v.r)}</div></div>`).join(""):`<p class="mute">Nothing sold yet.</p>`}</div>
+  ${profitCard(live)}${cityCard(live)}
   <div class="card"><h2>Orders by status</h2><div class="acts" style="margin-top:0">${st}</div><h2 class="h2">Payment methods</h2><div class="acts" style="margin-top:0">${Object.entries(pay).map(([k,v])=>`<span class="badge">${esc(k)} ${v}</span>`).join(" ")||`<span class="mute">None yet</span>`}</div></div>
-  <button class="btn pri" data-a="csv" style="width:100%">Download all orders (CSV)</button><button class="btn" data-a="backup" style="width:100%;margin-top:8px">Backup download karein (sab data)</button><p class="mute sm" style="margin:8px 0 0">Backup file mein products, vouchers aur orders hain. Zaroorat par Firebase Console mein Realtime Database, teen nuqtay, <b>Import JSON</b> se wapas daal sakte hain. Har hafte ek baar download kar lein.</p>`;
+  <button class="btn" data-a="wasum" style="width:100%;margin-bottom:8px">Aaj ka khulasa WhatsApp par bhejein</button><button class="btn pri" data-a="csv" style="width:100%">Download all orders (CSV)</button><button class="btn" data-a="backup" style="width:100%;margin-top:8px">Backup download karein (sab data)</button><p class="mute sm" style="margin:8px 0 0">Backup file mein products, vouchers aur orders hain. Zaroorat par Firebase Console mein Realtime Database, teen nuqtay, <b>Import JSON</b> se wapas daal sakte hain. Har hafte ek baar download kar lein.</p>`;
 }
 function csvDownload(){
   const o=rd("ms-orders-pk",[]);if(!o.length){toast("No orders to download yet");return}
@@ -503,7 +565,7 @@ function sysNotify(title,body){
 function ownerAlert(title,body){beep();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}sysNotify(title,body);toast(title)}
 function ntTest(){
   if(!ntOk)return Promise.resolve({ok:false,msg:"Topic naam sahi nahi hai. admin.html mein window.MS_NTFY wali line dekhein."});
-  const u="https://ntfy.sh/"+NT+"?title="+encodeURIComponent("Test alert")+"&priority=3&tags=white_check_mark",body="Malik Sports: phone alerts sahi chal rahe hain.";
+  const u="https://ntfy.sh/"+NT+"?title="+encodeURIComponent("Test alert")+"&priority=3&tags=white_check_mark"+NTICON(),body="Malik Sports: phone alerts sahi chal rahe hain.";
   return fetch(u,{method:"POST",body}).then(r=>r.ok?{ok:true,msg:"ntfy ne test alert qubool kar liya. Ab phone ki ntfy app mein dekhein. Agar wahan nahi aaya to app mein topic dobara check karein."}:{ok:false,msg:"ntfy ne error diya ("+r.status+"). Topic ka naam check karein."})
     .catch(()=>fetch(u,{method:"POST",mode:"no-cors",body}).then(()=>({ok:null,msg:"Alert bheja gaya lekin jawab check nahi ho saka. Phone ki ntfy app mein dekhein."}),()=>({ok:false,msg:"ntfy.sh tak nahi pahunch saka. Internet check karein. Agar internet theek hai to shayad aap ke network ne ntfy.sh block kiya hai: dusra network ya VPN try karein."})));
 }
@@ -515,7 +577,8 @@ function alertChecks(){
    +row(perm==="granted",perm==="granted"?"Browser notification ki ijazat mil chuki hai.":perm==="denied"?"Browser ne notification block kar rakhi hai. Address bar ke lock/settings se Allow karein.":perm==="none"?"Is browser mein notification nahi hoti. Awaaz wale alerts chalenge.":"Browser notification ki ijazat abhi nahi di. Upar hara button dabayein.")
    +(ntResult?row(ntResult.ok===true,esc(ntResult.msg)):"");
 }
-function ntPost(title,text,pr){if(!ntOk)return;try{fetch("https://ntfy.sh/"+NT+"?title="+encodeURIComponent(title)+"&priority="+(pr||4),{method:"POST",mode:"no-cors",body:text}).catch(()=>{})}catch(e){}}
+const NTICON=()=>window.MS_HTTPS_URL?"&icon="+encodeURIComponent(String(window.MS_HTTPS_URL).replace(/\/*$/,"/")+"admin-192.png"):"";
+function ntPost(title,text,pr){if(!ntOk)return;try{fetch("https://ntfy.sh/"+NT+"?title="+encodeURIComponent(title)+"&priority="+(pr||4)+NTICON(),{method:"POST",mode:"no-cors",body:text}).catch(()=>{})}catch(e){}}
 function checkNewOrders(){
   const now=oIds();
   if(knownO){const fresh=rd("ms-orders-pk",[]).filter(x=>!knownO.has(x.id));
@@ -538,7 +601,7 @@ function productsView(){
   if(!Array.isArray(P))return `<div class="card empty"><b>Shop products not loaded yet</b><p class="mute"><a href="https://maliksports.github.io/Malik-Sports/">Open the shop</a> once in this browser, then come back here.</p></div>`;
   return `<div class="card"><h2>Add a product</h2><div class="grid"><label>Name<input id="pn" maxlength="60" placeholder="e.g. Hard Tennis Ball"></label><label>Category<select id="pc">${Object.entries(CATN).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label><label>Price (Rs)<input id="pp" type="number" min="1" step="1" inputmode="numeric"></label><label>Label (optional)<input id="pt" maxlength="14" placeholder="New, Sale"></label><label>Stock (optional)<input id="ps" type="number" min="0" step="1" inputmode="numeric" placeholder="khali = unlimited"></label></div><label style="margin-top:12px">Description (optional)<textarea id="pd" rows="4" maxlength="1500" placeholder="Tell customers about this product: material, size, features, what is in the box…"></textarea></label>
   <label style="display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--fg)"><input id="pv" type="checkbox" checked style="display:inline-block;width:22px;height:22px;margin:0;padding:0;accent-color:#00fe66">Vouchers can be used on this product</label><div style="margin-top:12px"><span class="mute sm">Photo (optional)</span><div class="acts" style="margin-top:6px"><button class="btn" data-a="cam">Take photo</button><button class="btn" data-a="gal">Choose from gallery</button></div><div id="prev" class="acts g">${prevHTML()}</div><input id="ph1" type="file" accept="image/*" capture="environment" hidden><input id="ph2" type="file" accept="image/*" hidden></div><p id="perr" class="err" role="alert"></p><button class="btn pri" data-a="add">Add to shop</button></div>
-  <h2 class="h2">In the shop (${P.length})</h2><p class="mute sm">Customers see changes when they open or reload the shop.</p>`+(P.length?P.map(p=>`<div class="card row g" style="flex-wrap:wrap"><div class="row g">${p.img?`<img class="thumb" src="${p.img}" alt="">`:""}<div><b>${esc(p.name)}</b><div class="mute sm">${esc(CATN[p.cat]||p.cat)} · ${money(p.price)}${typeof p.stock==="number"?(p.stock>0?" · Stock "+p.stock:` · <b style="color:var(--err)">Sold out</b>`):""}</div></div></div><div class="acts" style="margin:0"><button class="btn${typeof p.stock==="number"&&p.stock<=3?" bad":""}" data-a="stock" data-id="${esc(p.id)}">Stock</button><button class="btn${p.noVoucher?"":" pri"}" data-a="vtog" data-id="${esc(p.id)}">Voucher: ${p.noVoucher?"OFF":"ON"}</button><button class="btn" data-a="desc" data-id="${esc(p.id)}">Description${p.desc?" ✓":""}</button><button class="btn" data-a="price" data-id="${esc(p.id)}">Set price</button><button class="btn bad" data-a="del" data-id="${esc(p.id)}">Delete</button></div></div>${editId===p.id?descEditor(p):""}`).join(""):`<div class="card empty">No products in the shop. Add one above.</div>`);
+  ${P.length?bulkPriceCard():""}<h2 class="h2">In the shop (${P.length})</h2><p class="mute sm">Customers see changes when they open or reload the shop.</p>`+(P.length?P.map(p=>`<div class="card row g" style="flex-wrap:wrap"><div class="row g">${p.img?`<img class="thumb" src="${p.img}" alt="">`:""}<div><b>${esc(p.name)}</b><div class="mute sm">${esc(CATN[p.cat]||p.cat)} · ${money(p.price)}${costNote(p)}${typeof p.stock==="number"?(p.stock>0?" · Stock "+p.stock:` · <b style="color:var(--err)">Sold out</b>`):""}</div></div></div><div class="acts" style="margin:0"><button class="btn${typeof p.stock==="number"&&p.stock<=LOW()?" bad":""}" data-a="stock" data-id="${esc(p.id)}">Stock</button><button class="btn${p.noVoucher?"":" pri"}" data-a="vtog" data-id="${esc(p.id)}">Voucher: ${p.noVoucher?"OFF":"ON"}</button><button class="btn" data-a="desc" data-id="${esc(p.id)}">Description${p.desc?" ✓":""}</button><button class="btn" data-a="price" data-id="${esc(p.id)}">Set price</button><button class="btn" data-a="pedit" data-id="${esc(p.id)}">Edit</button><button class="btn" data-a="pcopy" data-id="${esc(p.id)}">Copy</button><button class="btn" data-a="cost" data-id="${esc(p.id)}">Cost${typeof costs()[p.id]==="number"?" ✓":""}</button><button class="btn bad" data-a="del" data-id="${esc(p.id)}">Delete</button></div></div>${editId===p.id?descEditor(p):""}`).join(""):`<div class="card empty">No products in the shop. Add one above.</div>`);
 }
 
 const left=ms=>{const m=Math.floor(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d?`${d}d ${h}h left`:`${h}h ${m%60}m left`};
@@ -559,12 +622,13 @@ function vouchersView(){
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-a]");if(!t)return;
   const a=t.dataset.a,v=t.dataset.v,id=t.dataset.id;
+  if(a==="undo"){doUndo();return}
   if(a==="login"){
     const em=$("#em").value.trim(),pw=$("#pw").value;
     if(!em||!pw){$("#err").textContent="Enter your email and password.";return}
     t.disabled=true;t.textContent="Signing in…";
     msLogin(em,pw).then(()=>{msStore.setItem("ms-admin-ok","1");boot()},x=>{$("#err").textContent=x&&x.message==="setup"?"Setup values are missing at the top of admin.html.":"Wrong email or password. Try again.";t.disabled=false;t.textContent="Unlock"});
-  }else if(a==="lock"){[sessionStorage,localStorage].forEach(x=>{try{x.removeItem("ms-admin-ok");x.removeItem("ms-fb")}catch(e){}});lock()}
+  }else if(a==="lock"){flushUndo();[sessionStorage,localStorage].forEach(x=>{try{x.removeItem("ms-admin-ok");x.removeItem("ms-fb")}catch(e){}});lock()}
   else if(a==="pwtoggle"){
     const p=$("#pw");if(!p)return;const show=p.type==="password";p.type=show?"text":"password";
     t.textContent=show?"HIDE":"SHOW";t.setAttribute("aria-pressed",show?"true":"false");t.setAttribute("aria-label",show?"Password chhupayein":"Password dikhayein");p.focus()
@@ -575,7 +639,7 @@ document.addEventListener("click",e=>{
   else if(a==="omenu"){
     const x=rd("ms-orders-pk",[]).find(o=>o.id===id);if(!x)return;const cod=x.pay&&x.pay.method==="cod";
     sheet(`<span class="mute">${esc(x.customer.name)} · ${money(x.totals.total)} · ${esc((ST[x.status]||ST.pending)[0])}</span>`,"Order #"+esc(x.id),
-      `<div class="dlg-acts"><button class="btn" data-a="slip" data-id="${esc(x.id)}">Packing slip print karein</button><button class="btn" data-a="cour" data-id="${esc(x.id)}">Courier / tracking number${x.tracking?" ✓":""}</button><button class="btn" data-a="note" data-id="${esc(x.id)}">Apna note likhein${x.note?" ✓":""}</button>${cod?"":`<button class="btn" data-a="payok" data-id="${esc(x.id)}">${x.payOk?"Payment verified hata dein":"Payment verified mark karein"}</button>`}<button class="btn" data-a="ocopy" data-id="${esc(x.id)}">Order number copy karein</button><button class="btn bad" data-a="odel" data-id="${esc(x.id)}">Delete order</button><button class="btn" data-a="sheet-close">Band karein</button></div>`);
+      `<div class="dlg-acts"><button class="btn" data-a="wamsg" data-id="${esc(x.id)}">WhatsApp message (templates)</button><button class="btn" data-a="hist" data-id="${esc(x.id)}">History dekhein</button><button class="btn" data-a="slip" data-id="${esc(x.id)}">Packing slip print karein</button><button class="btn" data-a="cour" data-id="${esc(x.id)}">Courier / tracking number${x.tracking?" ✓":""}</button><button class="btn" data-a="note" data-id="${esc(x.id)}">Apna note likhein${x.note?" ✓":""}</button>${cod?"":`<button class="btn" data-a="payok" data-id="${esc(x.id)}">${x.payOk?"Payment verified hata dein":"Payment verified mark karein"}</button>`}<button class="btn" data-a="ocopy" data-id="${esc(x.id)}">Order number copy karein</button><button class="btn bad" data-a="odel" data-id="${esc(x.id)}">Delete order</button><button class="btn" data-a="sheet-close">Band karein</button></div>`);
   }
   else if(a==="slip"){const x=rd("ms-orders-pk",[]).find(o=>o.id===id);if(!x)return;const o=$("#install-sheet");if(o)o.remove();printSlip(x)}
   else if(a==="cour"){const x=rd("ms-orders-pk",[]).find(o=>o.id===id);if(!x)return;courierSheet(x,false)}
@@ -649,6 +713,57 @@ document.addEventListener("click",e=>{
       back(verified?"Delete nahi ho saka. Internet check karein aur dobara koshish karein. Order abhi bhi mojood hai.":m==="login"?"Email ya password ghalat hai. Order delete nahi hua.":m==="many"?"Bohat zyada koshishein ho gayin. Thori der baad dobara koshish karein.":m==="setup"?"Setup values admin.html ke upar missing hain.":"Internet ka masla hai. Check karke dobara koshish karein.");
     });
   }
+  else if(a==="selmode"){selMode=!selMode;sel.clear();main()}
+  else if(a==="selall"){filteredOrders().forEach(x=>sel.add(x.id));const l=$("#olist");if(l)l.innerHTML=olistHTML();const b=$("#bulkbar");if(b)b.innerHTML=bulkHTML()}
+  else if(a==="selnone"){sel.clear();const l=$("#olist");if(l)l.innerHTML=olistHTML();const b=$("#bulkbar");if(b)b.innerHTML=bulkHTML()}
+  else if(a==="bulk"){if(v==="dispatched")bulkDispatchSheet();else bulkRun(v,"")}
+  else if(a==="bulk-dispatch-go"){const c=(($("#bcr")||{}).value||"").trim().slice(0,30),o=$("#install-sheet");if(o)o.remove();bulkRun("dispatched",c)}
+  else if(a==="bulkslip"){const l=rd("ms-orders-pk",[]).filter(x=>sel.has(x.id));if(!l.length)return;printSlips(l)}
+  else if(a==="hist"){const x=rd("ms-orders-pk",[]).find(o=>o.id===id);if(x)histSheet(x)}
+  else if(a==="wamsg"){const x=rd("ms-orders-pk",[]).find(o=>o.id===id);if(x)waSheet(x)}
+  else if(a==="wasend"){const x=rd("ms-orders-pk",[]).find(o=>o.id===id),m=($("#wam")||{}).value||"";if(!x)return;window.open("https://wa.me/"+waPhone(x)+"?text="+encodeURIComponent(m),"_blank","noopener")}
+  else if(a==="wacopy"){const m=($("#wam")||{}).value||"";try{navigator.clipboard.writeText(m).then(()=>toast("Message copy ho gaya"),()=>toast("Copy nahi ho saka"))}catch(e){toast("Copy nahi ho saka")}}
+  else if(a==="wasum"){
+    const o=rd("ms-orders-pk",[]),d0=new Date();d0.setHours(0,0,0,0);
+    const td=o.filter(x=>new Date(x.placedAt).getTime()>=d0.getTime()),live=td.filter(x=>!DEAD.has(x.status)),sales=live.reduce((s,x)=>s+((x.totals&&x.totals.total)||0),0),pend=o.filter(x=>x.status==="pending").length;
+    const PL=rd("ms-products-pk",[]),low=(Array.isArray(PL)?PL:[]).filter(p=>typeof p.stock==="number"&&p.stock<=LOW());
+    const txt=SHOP()+" - aaj ka khulasa ("+d0.toLocaleDateString("en-GB",{day:"numeric",month:"short"})+")\nOrders: "+td.length+"\nSales: "+money(sales)+" (cancel ke baghair)\nPending (confirm baqi): "+pend+(low.length?"\nKam stock: "+low.map(p=>p.name+" ("+p.stock+")").join(", "):"");
+    window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank","noopener");
+  }
+  else if(a==="cost"){
+    const PL=rd("ms-products-pk",[]),p=PL.find(x=>x.id===id);if(!p)return;const C=costs();
+    const r=prompt("Cost price (Rs): "+p.name+"\n(Ye sirf aap ko nazar aati hai. Khali chhorein = cost hata dein)",typeof C[id]==="number"?C[id]:"");if(r===null)return;
+    const sv=r.trim();if(sv===""){delete C[id]}else{const n=Math.round(Number(sv));if(!(n>=0)){toast("Sahi number likhein");return}C[id]=n}
+    wr("ms-costs-pk",C);main();toast(typeof C[id]==="number"?p.name+": cost "+money(C[id])+", munafa "+money(p.price-C[id]):p.name+": cost hata di");
+  }
+  else if(a==="pedit"){const p=rd("ms-products-pk",[]).find(x=>x.id===id);if(p)pEditSheet(p)}
+  else if(a==="pedit-save"){
+    const P=rd("ms-products-pk",[]),p=P.find(x=>x.id===id);if(!p)return;const er=$("#pe-err");
+    const name=($("#pe-n").value||"").trim(),price=Math.round(parseFloat($("#pe-p").value)),cat=$("#pe-c").value,tag=($("#pe-t").value||"").trim(),sv=($("#pe-s").value||"").trim();
+    if(!name||!(price>0)){er.textContent="Naam aur 0 se zyada price likhein.";return}
+    const sn=sv===""?NaN:Math.floor(Number(sv));if(sv!==""&&!(sn>=0)){er.textContent="Stock sahi number likhein (ya khali chhorein).";return}
+    if((p.cartName||p.name)===p.name)p.cartName=name;
+    p.name=name;p.price=price;if(tag){p.tag=tag;p.cartTag=tag.toUpperCase()}else{p.tag="";p.cartTag=""}
+    if(p.cat!==cat){p.cat=cat;p.type=TYPE[cat]||p.type}
+    if(sv==="")delete p.stock;else p.stock=sn;
+    const o=$("#install-sheet");if(o)o.remove();
+    if(!wr("ms-products-pk",P)){toast("Storage full hai");return}main();toast("Product update ho gaya");
+  }
+  else if(a==="pcopy"){
+    const P=rd("ms-products-pk",[]),i=P.findIndex(x=>x.id===id);if(i<0)return;const p=P[i];
+    const c=Object.assign({},p,{id:"p"+Date.now().toString(36),name:p.name+" (copy)",cartName:(p.cartName||p.name)+" (copy)"});
+    P.splice(i+1,0,c);if(!wr("ms-products-pk",P)){toast("Storage full hai: photo wale product ki copy nahi ban saki");return}main();toast("Copy ban gayi. Ab Edit se naam aur price badlein.");
+  }
+  else if(a==="pbulk"){
+    const pct=parseFloat(($("#bp")||{}).value),cat=($("#bc")||{}).value,er=$("#bperr");
+    if(!(pct!==0&&pct>=-90&&pct<=200)){er.textContent="Percent likhein: jaise 10 (barhao) ya -10 (kam karo).";return}
+    const P=rd("ms-products-pk",[]),hit=P.filter(p=>cat==="all"||p.cat===cat);if(!hit.length){er.textContent="Is category mein koi product nahi.";return}
+    if(!confirm(hit.length+" product(s) ka price "+(pct>0?"+":"")+pct+"% badal dein?\n(Naya price Rs 10 ke qareeb round hoga)"))return;
+    hit.forEach(p=>{p.price=Math.max(10,Math.round(p.price*(1+pct/100)/10)*10)});
+    wr("ms-products-pk",P);main();toast(hit.length+" product(s) ke price badal gaye");
+  }
+  else if(a==="setsave"){saveSettings()}
+  else if(a==="setreset"){if(confirm("Sab settings default par wapas karein? (delivery, WhatsApp, payment numbers, announcement)")){wr("ms-settings-pk",{});main();toast("Settings default par wapas")}}
   else if(a==="tab"){tab=v;try{history.replaceState(null,"","#"+v)}catch(e){}main()}
   else if(a==="flt"){flt=v;main()}
   else if(a==="st"){
@@ -699,6 +814,10 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="pw")$("[data-a=login]").click();else if(e.key==="Enter"&&e.target.id==="em"){e.preventDefault();const p=$("#pw");if(p)p.focus()}});
 document.addEventListener("input",e=>{if(e.target.id==="osq"){oq=e.target.value.trim();olim=50;const l=$("#olist");if(l)l.innerHTML=olistHTML()}});
+document.addEventListener("change",e=>{
+  if(e.target.classList&&e.target.classList.contains("sel")){if(e.target.checked)sel.add(e.target.dataset.id);else sel.delete(e.target.dataset.id);const b=$("#bulkbar");if(b)b.innerHTML=bulkHTML();return}
+  if(e.target.id==="wat"){const x=rd("ms-orders-pk",[]).find(o=>o.id===e.target.dataset.id),m=$("#wam");if(x&&m&&WAT[e.target.value])m.value=WAT[e.target.value][1](x)}
+});
 document.addEventListener("change",async e=>{if(e.target.id==="odt"){odt=e.target.value;olim=50;main();return}if(e.target.id==="vs"){$("#vpl").hidden=e.target.value!=="sel";return}if(e.target.id!=="ph1"&&e.target.id!=="ph2")return;const f=e.target.files[0];if(!f)return;try{photo=await shrink(f);$("#prev").innerHTML=prevHTML()}catch(x){toast("Could not read that photo")}e.target.value=""});
 addEventListener("storage",e=>{
   if(!ok()||e.key!=="ms-orders-pk")return;
@@ -706,7 +825,7 @@ addEventListener("storage",e=>{
 });
 /* Every 15 s only the orders are checked (light). Products and vouchers are checked again every 5 minutes and when you come back to the app. */
 let tk=0;
-const tick=full=>{if(!ok())return;tk++;msPull(full===true||tk%20===0).then(c=>{if(!c)return;checkNewOrders();const g=window.msChg||{o:true},seeing=tab==="orders"?(g.o||g.p):tab==="report"?g.o:tab==="products"?g.p:g.v;
+const tick=full=>{if(!ok())return;tk++;msPull(full===true||tk%20===0).then(c=>{if(!c)return;checkNewOrders();const g=window.msChg||{o:true},seeing=tab==="settings"?false:tab==="orders"?(g.o||g.p):tab==="report"?g.o:tab==="products"?g.p:g.v;
   if(!seeing){badge();return}
   const a=document.activeElement;if(tab==="orders"&&a&&a.id==="osq"){const l=$("#olist");if(l)l.innerHTML=olistHTML();badge();return}
   main()},()=>{})};
@@ -716,6 +835,124 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick(true)
 addEventListener("online",()=>{if($("[data-a=retry]"))boot();else tick(true)});
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(ok()&&TABS.includes(h)&&h!==tab){tab=h;main()}});
 document.addEventListener("click",audioInit);
+
+/* ================= Round 2: settings, bulk actions, customer badges, templates, profit, product tools ================= */
+const SHOP=()=>(window.MS_EMAIL&&window.MS_EMAIL.shop)||"Malik Sports";
+const SETD={ship:150,exp:350,free:10000,wa:"923330666674",ep:"0333-0666674",jc:"0333-0666674",lowAt:2};
+const setts=()=>{const s=rd("ms-settings-pk",{});return s&&typeof s==="object"&&!Array.isArray(s)?s:{}};
+const LOW=()=>{const s=setts();if(s.lowAt===undefined||s.lowAt===null||s.lowAt==="")return SETD.lowAt;const n=Number(s.lowAt);return Number.isFinite(n)&&n>=0?n:SETD.lowAt};
+const costs=()=>{const c=rd("ms-costs-pk",{});return c&&typeof c==="object"&&!Array.isArray(c)?c:{}};
+const costNote=p=>{const c=costs()[p.id];return typeof c==="number"?` · Cost ${money(c)} · Munafa <b style="color:${p.price-c>=0?"var(--acc)":"var(--err)"}">${money(p.price-c)}</b>`:""};
+
+/* Settings tab */
+function settingsView(){
+  const s=setts(),val=(k,d)=>esc(s[k]!==undefined&&s[k]!==null&&s[k]!==""?s[k]:d),ep=(s.easypaisa&&s.easypaisa.no)||SETD.ep,jc=(s.jazzcash&&s.jazzcash.no)||SETD.jc;
+  return (window.msRulesOld?`<div class="card" style="box-shadow:inset 0 0 0 1px var(--err)"><b style="color:var(--err)">Settings online save nahi ho sakti</b><p class="mute sm" style="margin:6px 0 0">Firebase ke naye <b>rules</b> (firebase-rules.txt) publish karna baqi hai. Publish karne ke baad page refresh karein.</p></div>`:"")+
+  `<div class="card"><h2>Delivery</h2><p class="mute sm" style="margin:-4px 0 12px">Shop ke cart, checkout aur Help page mein ye raqam nazar aati hain.</p><div class="grid"><label>Standard delivery (Rs)<input id="st-ship" type="number" min="0" step="1" inputmode="numeric" value="${val("ship",SETD.ship)}"></label><label>Express delivery (Rs)<input id="st-exp" type="number" min="0" step="1" inputmode="numeric" value="${val("exp",SETD.exp)}"></label><label>Free delivery is raqam se upar (Rs)<input id="st-free" type="number" min="1" step="1" inputmode="numeric" value="${val("free",SETD.free)}"></label></div></div>
+  <div class="card"><h2>WhatsApp aur payment numbers</h2><div class="grid"><label>WhatsApp number (92 se shuru)<input id="st-wa" inputmode="numeric" maxlength="15" value="${val("wa",SETD.wa)}" placeholder="923330666674"></label><label>Easypaisa number<input id="st-ep" maxlength="20" value="${esc(ep)}"></label><label>JazzCash number<input id="st-jc" maxlength="20" value="${esc(jc)}"></label></div></div>
+  <div class="card"><h2>Announcement aur shop band</h2><label class="chkrow"><input id="st-annon" type="checkbox"${s.annOn?" checked":""}>Shop ke upar announcement dikhayein</label><label style="margin-top:10px">Announcement likhein<input id="st-ann" maxlength="200" value="${esc(s.ann||"")}" placeholder="jaise: Eid sale! EID10 code se 10% off"></label>
+  <label class="chkrow" style="margin-top:16px"><input id="st-closed" type="checkbox"${s.closed?" checked":""}>Shop abhi band hai (peela notice dikhayein)</label><label style="margin-top:10px">Band hone ka message (khali = default)<input id="st-cmsg" maxlength="200" value="${esc(s.closedMsg||"")}" placeholder="jaise: Shop Peer tak band hai"></label></div>
+  <div class="card"><h2>Kam stock ka alert</h2><label>Jab stock itna ya is se kam ho jaye (phone par alert aayega)<input id="st-low" type="number" min="0" step="1" inputmode="numeric" value="${val("lowAt",SETD.lowAt)}"></label></div>
+  <p id="st-err" class="err" role="alert"></p><div class="acts" style="margin-top:0"><button class="btn pri" data-a="setsave">Settings save karein</button><button class="btn" data-a="setreset">Default par wapas</button></div>
+  <p class="mute sm">Save karne ke baad customers ko naya set-up shop kholne par nazar aata hai (shop apne aap check karta hai).</p>`;
+}
+function saveSettings(){
+  const num=id=>{const x=($(id).value||"").trim();return x===""?null:Math.round(Number(x))};
+  const ship=num("#st-ship"),exp=num("#st-exp"),free=num("#st-free"),low=num("#st-low");let wa=($("#st-wa").value||"").replace(/\D/g,"");if(/^0/.test(wa))wa="92"+wa.slice(1);
+  const ep=($("#st-ep").value||"").trim(),jc=($("#st-jc").value||"").trim(),numOk=/^[0-9+\- ]{7,20}$/,er=$("#st-err");
+  const bad=[ship,exp,low].some(n=>n!==null&&!(n>=0))||(free!==null&&!(free>0))?"Raqam sahi likhein (0 ya zyada; free delivery ki hadd 0 se zyada).":!/^\d{10,15}$/.test(wa)?"WhatsApp number 92 se shuru ho, jaise 923330666674.":(ep&&!numOk.test(ep))||(jc&&!numOk.test(jc))?"Easypaisa/JazzCash number sahi likhein.":"";
+  er.textContent=bad;if(bad)return;
+  const o={wa,annOn:$("#st-annon").checked,ann:($("#st-ann").value||"").trim().slice(0,200),closed:$("#st-closed").checked,closedMsg:($("#st-cmsg").value||"").trim().slice(0,200)};
+  if(ship!==null)o.ship=ship;if(exp!==null)o.exp=exp;if(free!==null)o.free=free;if(low!==null)o.lowAt=low;
+  if(ep)o.easypaisa={no:ep};if(jc)o.jazzcash={no:jc};
+  wr("ms-settings-pk",o);toast("Settings save ho gayi");main();
+}
+
+/* Customer badges: repeat customer / earlier cancels and returns, found by phone number */
+let _csK="",_csM={};
+const pk10=p=>String(p||"").replace(/\D/g,"").slice(-10);
+function custStats(){
+  const s=localStorage.getItem("ms-orders-pk")||"";if(s===_csK)return _csM;_csK=s;_csM={};
+  rd("ms-orders-pk",[]).forEach(x=>{const k=pk10(x.customer&&x.customer.phone);if(!k)return;const m=_csM[k]||(_csM[k]={n:0,bad:[]});m.n++;if(x.status==="returned"||x.status==="refunded"||x.status==="cancelled")m.bad.push(x.id)});
+  return _csM;
+}
+function custBadges(x){
+  const m=custStats()[pk10(x.customer&&x.customer.phone)];if(!m)return "";
+  const bad=m.bad.filter(i=>i!==x.id).length;
+  return (m.n>1?`<span class="pill g">Repeat customer · ${m.n} orders</span>`:`<span class="pill">Naya customer</span>`)+(bad?`<span class="pill r">Dhyan: pehle ${bad} order cancel/return</span>`:"");
+}
+
+/* Bulk actions on many orders at once */
+let selMode=false;const sel=new Set();
+function bulkHTML(){
+  if(!selMode)return "";
+  const n=sel.size,d=n?"":" disabled";
+  return `<div class="bulk"><b>${n} select</b><button class="btn" data-a="selall">Sab select</button><button class="btn" data-a="selnone">Clear</button><button class="btn pri" data-a="bulk" data-v="confirmed"${d}>Confirm</button><button class="btn pri" data-a="bulk" data-v="dispatched"${d}>Dispatch</button><button class="btn pri" data-a="bulk" data-v="delivered"${d}>Delivered</button><button class="btn" data-a="bulkslip"${d}>Slips print</button></div>`;
+}
+function bulkDispatchSheet(){
+  const n=rd("ms-orders-pk",[]).filter(x=>sel.has(x.id)&&x.status==="confirmed").length;
+  if(!n){toast("Dispatch ke liye orders pehle Confirm hone chahiye");return}
+  sheet(`<p style="margin:0 0 10px"><b>${n}</b> confirmed order(s) dispatch honge.</p><label>Courier ka naam (sab ke liye, khali chhor sakte hain)<input id="bcr" list="bcrl" maxlength="30" placeholder="jaise TCS" autocomplete="off"></label><datalist id="bcrl">${COURIERS.map(c=>`<option value="${esc(c)}">`).join("")}</datalist><p class="mute sm" style="margin:10px 0 0">Tracking number har order ke liye alag hota hai, wo baad mein order ke menu se likh sakte hain.</p>`,"Sab ko dispatch karein",
+    `<div class="dlg-acts"><button class="btn pri" data-a="bulk-dispatch-go">Dispatched mark karein</button><button class="btn" data-a="sheet-close">Band karein</button></div>`);
+}
+function bulkRun(v,courier){
+  const all=rd("ms-orders-pk",[]),pick=all.filter(x=>sel.has(x.id)),ok=[],skipPay=[],skipOther=[];
+  pick.forEach(x=>{const n=NEXT[x.status];if(!n||n[0]!==v){skipOther.push(x.id);return}if(v==="confirmed"&&x.pay&&x.pay.method!=="cod"&&!x.payOk){skipPay.push(x.id);return}ok.push(x)});
+  if(!ok.length){toast(skipPay.length?"Payment verify nahi hui: pehle 'Payment verify ho gayi' dabayein":"Select kiye hue orders ke liye ye step abhi nahi bana");return}
+  if(!confirm(ok.length+" order(s) ko \""+ST[v][0]+"\" mark karein?"+(skipPay.length?"\n("+skipPay.length+" ki payment verify nahi hui, wo chhor diye jayenge)":"")+(skipOther.length?"\n("+skipOther.length+" is step ke layak nahi, wo chhor diye jayenge)":"")))return;
+  flushUndo();
+  ok.forEach(x=>{if(v==="dispatched"&&courier)x.courier=courier;applyStatus(x,v)});
+  wr("ms-orders-pk",all);sel.clear();main();
+  toast(ok.length+" order(s) "+ST[v][0].toLowerCase()+(skipPay.length||skipOther.length?" · "+(skipPay.length+skipOther.length)+" chhore":""));
+  /* customer e-mails go one after another so the free e-mail quota is not hit all at once */
+  let p=Promise.resolve();ok.forEach(x=>{p=p.then(()=>window.msMail?msMail(x,v):0).then(()=>new Promise(r=>setTimeout(r,400)),()=>{})});
+}
+
+/* Order history timeline */
+function histSheet(x){
+  const h=[{s:"pending",t:new Date(x.placedAt).getTime(),first:1}].concat(x.hist||[]);
+  sheet(`<p style="margin:0 0 12px"><b>#${esc(x.id)}</b> · ${esc(x.customer.name)}</p><ul class="tl">${h.map(e=>`<li><b>${e.first?"Order mila":esc((ST[e.s]||[e.s])[0])}</b><div class="mute sm">${esc(fmt(e.t))}</div></li>`).join("")}</ul>${x.hist&&x.hist.length?"":`<p class="mute sm">Jab aap status badlenge, yahan tareekh aur waqt likha jayega.</p>`}`,"History");
+}
+
+/* WhatsApp message templates (opens WhatsApp with the text typed in; you press send) */
+const waPhone=x=>{const ph=String(x.customer.phone).replace(/\D/g,"").replace(/^92/,"0");return "92"+ph.slice(1)};
+const WAT={
+  confirm:["Order confirm",x=>`Assalam o Alaikum ${x.customer.name}! Aap ka order #${x.id} confirm ho gaya hai (${money(x.totals.total)}). ${x.pay.method==="cod"?"Delivery par "+money(x.totals.total)+" ready rakhein. ":""}Shukriya, ${SHOP()}.`],
+  dispatch:["Order bhej diya",x=>`Assalam o Alaikum ${x.customer.name}! Aap ka order #${x.id} bhej diya gaya hai.${x.courier?" Courier: "+x.courier+".":""}${x.tracking?" Tracking number: "+x.tracking+".":""} ${x.delivery==="express"?"2 se 4":"4 se 6"} kaam ke dinon mein pohanch jayega. Shukriya, ${SHOP()}.`],
+  pay:["Payment ki yaad-dehani",x=>`Assalam o Alaikum ${x.customer.name}! Aap ka order #${x.id} mil gaya, lekin ${PAYN[x.pay.method]||"payment"} ki payment abhi verify nahi hui. Barah-e-karam ${money(x.totals.total)} bhej kar transaction ID bata dein. Shukriya, ${SHOP()}.`],
+  late:["Maazrat (order late)",x=>`Assalam o Alaikum ${x.customer.name}! Aap ka order #${x.id} thora late ho gaya hai, iske liye maazrat. Hum jald se jald bhej rahe hain. Shukriya, ${SHOP()}.`],
+  done:["Delivery ke baad",x=>`Assalam o Alaikum ${x.customer.name}! Aap ka order #${x.id} deliver ho gaya hai. Umeed hai saman pasand aaya hoga. Koi masla ho to humein batayein. Shukriya, ${SHOP()}.`],
+  free:["Apna message",x=>`Assalam o Alaikum ${x.customer.name}! `]
+};
+function waSheet(x){
+  const k=x.status==="pending"?(x.pay&&x.pay.method!=="cod"&&!x.payOk?"pay":"confirm"):x.status==="confirmed"||x.status==="dispatched"?"dispatch":x.status==="delivered"?"done":"free";
+  sheet(`<p style="margin:0 0 10px"><b>#${esc(x.id)}</b> · ${esc(x.customer.name)}</p><label>Message ka qism<select id="wat" data-id="${esc(x.id)}">${Object.entries(WAT).map(([key,v])=>`<option value="${key}"${key===k?" selected":""}>${v[0]}</option>`).join("")}</select></label><label style="margin-top:10px">Message (aap badal sakte hain)<textarea id="wam" rows="7" maxlength="700">${esc(WAT[k][1](x))}</textarea></label>`,"WhatsApp message",
+    `<div class="dlg-acts"><button class="btn pri" data-a="wasend" data-id="${esc(x.id)}">WhatsApp kholein</button><button class="btn" data-a="wacopy">Message copy karein</button><button class="btn" data-a="sheet-close">Band karein</button></div>`);
+}
+
+/* Products: edit, copy, bulk price */
+function pEditSheet(p){
+  sheet(`<label>Naam<input id="pe-n" maxlength="60" value="${esc(p.name)}"></label><label style="margin-top:10px">Category<select id="pe-c">${Object.entries(CATN).map(([k,v])=>`<option value="${k}"${p.cat===k?" selected":""}>${v}</option>`).join("")}</select></label><div class="grid" style="margin-top:10px"><label>Price (Rs)<input id="pe-p" type="number" min="1" step="1" inputmode="numeric" value="${esc(p.price)}"></label><label>Label<input id="pe-t" maxlength="14" value="${esc(p.tag||"")}"></label><label>Stock (khali = unlimited)<input id="pe-s" type="number" min="0" step="1" inputmode="numeric" value="${typeof p.stock==="number"?p.stock:""}"></label></div><p id="pe-err" class="err" role="alert"></p>`,"Product badlein",
+    `<div class="dlg-acts"><button class="btn pri" data-a="pedit-save" data-id="${esc(p.id)}">Save karein</button><button class="btn" data-a="sheet-close">Band karein</button></div>`);
+}
+function bulkPriceCard(){
+  return `<div class="card"><h2>Sab ka price ek saath badlein</h2><p class="mute sm" style="margin:-4px 0 12px">Jaise Eid par sab par 10% kam, ya mehngai par 5% zyada. Naya price Rs 10 ke qareeb round hota hai.</p><div class="grid"><label>Kaun se products<select id="bc"><option value="all">Sab products</option>${Object.entries(CATN).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label><label>Percent (+ barhao, - kam karo)<input id="bp" type="number" step="1" inputmode="numeric" placeholder="-10"></label></div><p id="bperr" class="err" role="alert"></p><button class="btn" data-a="pbulk">Price badlein</button></div>`;
+}
+
+/* Report cards */
+function profitCard(live){
+  const C=costs();
+  if(!Object.keys(C).length)return `<div class="card"><h2>Munafa (andaza)</h2><p class="mute sm" style="margin:0">Products tab mein har product ka <b>Cost</b> likh dein, phir yahan munafa nazar aayega. Cost sirf aap ko nazar aati hai, customer ko nahi.</p></div>`;
+  let sales=0,cost=0,unk=0,disc=0;
+  live.forEach(x=>{let known=false;(x.lines||[]).forEach(l=>{const c=C[l.id];if(typeof c==="number"){sales+=l.price*l.qty;cost+=c*l.qty;known=true}else unk+=l.qty});if(known&&x.voucher)disc+=x.voucher.discount||0});
+  const profit=sales-cost-disc,pct=sales?Math.round(profit/sales*100):0;
+  return `<div class="card"><h2>Munafa (andaza)</h2><div class="stats" style="grid-template-columns:1fr 1fr">${statCard("Munafa",money(profit),pct+"% of sales")}${statCard("Cost",money(cost),"jin ki cost likhi hai")}</div><p class="mute sm" style="margin:10px 0 0">Delivery ka kharcha shamil nahi. ${unk?unk+" item(s) ki cost nahi likhi, wo hisab mein nahi.":"Bike hue sab items ki cost likhi hai."}${disc?" Vouchers ka discount ("+money(disc)+") nikal diya gaya.":""}</p></div>`;
+}
+function cityCard(live){
+  const m={};live.forEach(x=>{const raw=String((x.customer&&x.customer.city)||"").trim();if(!raw)return;const k=raw.toLowerCase(),e=m[k]||(m[k]={name:raw.charAt(0).toUpperCase()+raw.slice(1),n:0,t:0});e.n++;e.t+=(x.totals&&x.totals.total)||0});
+  const top=Object.values(m).sort((a,b)=>b.t-a.t).slice(0,6);if(!top.length)return "";const mx=Math.max(1,...top.map(c=>c.t));
+  return `<div class="card"><h2>Shehar ke hisab se sales</h2>${top.map(c=>`<div style="margin-bottom:10px"><div class="row g"><span>${esc(c.name)}</span><b>${c.n} order${c.n===1?"":"s"}</b></div><div class="meter"><i style="width:${Math.round(c.t/mx*100)}%"></i></div><div class="mute sm">${money(c.t)}</div></div>`).join("")}</div>`;
+}
 /* ---------- Install this admin panel as an app (https only) ---------- */
 let DEF=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();DEF=e});
