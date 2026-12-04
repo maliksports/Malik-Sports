@@ -178,6 +178,114 @@ html.is-app { overscroll-behavior: none; -webkit-tap-highlight-color: transparen
 @media (min-width: 768px) { .is-app #wa-float { bottom: 2rem; } }
 </style>
 
+<style id="r3-css">
+/* ===== Round 3: header, floating tab bar, product photos and product styles ===== */
+#app-header { box-shadow: 0 1px 0 rgb(var(--c-surface-variant) / .8); }
+#app-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, #00fe66, rgba(0,254,102,0) 55%); pointer-events: none; }
+.hdr-sub { font-size: 10px; letter-spacing: .26em; text-transform: uppercase; color: rgb(var(--c-outline)); margin-top: 4px; font-weight: 600; }
+#bag-count { background: #00fe66; color: #00210c; box-shadow: 0 0 0 2px rgb(var(--c-surface)); }
+#bottom-nav { padding-inline: 12px !important; }
+.dock { display: flex; align-items: stretch; gap: 4px; height: 66px; padding: 6px; margin: 0 auto 10px; max-width: 460px; border-radius: 24px; background: rgb(var(--c-surface) / .94); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: 0 10px 34px rgba(0,0,0,.18), 0 0 0 1px rgb(var(--c-surface-variant)); }
+.dock a { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 18px; font-size: 11px; line-height: 1; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: rgb(var(--c-on-surface-variant)); transition: background .2s, color .2s, transform .15s; }
+.dock a:active { transform: scale(.94); }
+.dock a[aria-current="page"] { background: rgb(var(--c-secondary-container)); color: rgb(var(--c-on-secondary)); }
+.dock a[aria-current="page"] .material-symbols-outlined { font-variation-settings: 'FILL' 1; color: #00fe66; }
+html:not(.dark) .dock a[aria-current="page"] .material-symbols-outlined { color: #00fe66; }
+.dock a[aria-current="page"]::after { content: ""; position: absolute; bottom: 4px; width: 14px; height: 3px; border-radius: 3px; background: #00fe66; }
+.dock .dc { position: absolute; top: 5px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 4px; border-radius: 99px; background: #00fe66; color: #00210c; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px rgb(var(--c-surface)); letter-spacing: 0; }
+.dock a[aria-current="page"] .dc { box-shadow: 0 0 0 2px rgb(var(--c-secondary-container)); }
+@media (min-width: 768px) { .dock { display: none; } }
+/* product grids: the owner picks the style in admin > Settings (grid, list, big, tiles, magazine) */
+.pgrid { display: grid; gap: 12px; width: 100%; }
+.pgrid.s-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pgrid.s-list { grid-template-columns: minmax(0, 1fr); }
+.pgrid.s-big { grid-template-columns: minmax(0, 1fr); }
+.pgrid.s-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pgrid.s-mag { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pgrid.s-mag > :first-child { grid-column: 1 / -1; }
+@media (min-width: 640px) { .pgrid.s-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pgrid.s-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pgrid.s-big { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pgrid.s-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pgrid.s-mag { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .pgrid.s-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .pgrid.s-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); } .pgrid.s-big { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pgrid.s-mag { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.pc { position: relative; display: flex; flex-direction: column; background: rgb(var(--c-surface-container)); border-radius: 16px; padding: 8px; overflow: hidden; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 6px 18px rgba(0,0,0,.06); transition: transform .18s ease, box-shadow .18s ease; }
+.pc:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(0,0,0,.08), 0 12px 26px rgba(0,0,0,.12); }
+.pc .pp { position: relative; width: 100%; background: rgb(var(--c-surface-container-lowest)); border-radius: 12px; overflow: hidden; }
+.pc .pp.fixed-h { display: block; }
+.pc .pp img.pimg { display: block; width: 100%; height: 100%; object-position: center; }
+.pc .pp img.pnat { display: block; width: 100%; height: auto; max-height: 420px; object-fit: contain; }
+.pc .pp .art { width: 100%; height: 100%; padding: 10px; }
+.pc .pn { font-weight: 700; font-size: 15px; line-height: 1.25; color: rgb(var(--c-on-surface)); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pc .ps { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--c-outline)); }
+.pc .pr { font-family: Anton, Impact, sans-serif; font-size: 19px; letter-spacing: .01em; color: rgb(var(--c-on-surface)); font-variant-numeric: tabular-nums; }
+.pc .pt { position: absolute; top: 14px; left: 14px; z-index: 3; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.pc .ph2 { position: absolute; top: 12px; right: 12px; z-index: 3; width: 32px; height: 32px; border-radius: 99px; background: rgb(var(--c-surface) / .92); color: rgb(var(--c-on-surface)); display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.pc .padd { width: 38px; height: 38px; border-radius: 12px; background: rgb(var(--c-secondary-container)); color: rgb(var(--c-on-secondary)); display: flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 2px 8px rgba(0,0,0,.2); transition: transform .12s; }
+.pc .padd:active { transform: scale(.9); }
+.pc .sold { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--c-error)); background: rgb(var(--c-error-container)); padding: 5px 9px; border-radius: 8px; }
+.pc .stars { display: flex; align-items: center; gap: 3px; font-size: 12px; color: rgb(var(--c-on-surface)); }
+.pc .stars i { color: #f5b301; font-style: normal; }
+.pc .stars small { color: rgb(var(--c-outline)); font-size: 11px; }
+/* list style: photo on the left, details on the right */
+.pc.v-list { flex-direction: row; gap: 12px; align-items: stretch; padding: 8px; }
+.pc.v-list .pp { width: 38%; max-width: 170px; flex: none; align-self: flex-start; }
+.pc.v-list .pt { top: 14px; left: 14px; }
+.pc.v-list .ph2 { top: 12px; right: 12px; left: auto; }
+.pc.v-list .pbody { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 4px 36px 2px 0; }
+/* big style: one large card per row */
+.pc.v-big { padding: 10px; border-radius: 20px; }
+.pc.v-big .pn { font-size: 19px; }
+.pc.v-big .pr { font-size: 26px; }
+/* tiles: just the photo, the name and the price */
+.pc.v-tile { padding: 6px; border-radius: 14px; }
+.pc.v-tile .pn { font-size: 13px; -webkit-line-clamp: 1; }
+.pc.v-tile .pr { font-size: 16px; }
+.pc.v-tile .padd { width: 32px; height: 32px; border-radius: 10px; }
+.pc.v-tile .pt { top: 10px; left: 10px; font-size: 9px; padding: 2px 6px; }
+.pc.v-tile .ph2 { top: 9px; right: 9px; width: 28px; height: 28px; }
+/* magazine: the first product is shown big (a hero card) */
+.pc.v-hero { flex-direction: column; border-radius: 22px; padding: 10px; background: rgb(var(--c-secondary-container)); color: rgb(var(--c-on-secondary)); }
+.pc.v-hero .pn, .pc.v-hero .pr { color: rgb(var(--c-on-secondary)); }
+.pc.v-hero .ps { color: rgb(var(--c-on-secondary) / .7); }
+.pc.v-hero .stars { color: rgb(var(--c-on-secondary)); }
+.pc.v-hero .stars small { color: rgb(var(--c-on-secondary) / .6); }
+.pc.v-hero .padd { background: #00fe66; color: #00210c; }
+.pc.v-hero .pn { font-size: 22px; }
+.pc.v-hero .pr { font-size: 30px; }
+/* the whole picture on the product page and in zoom (never cropped) */
+.pfull { background: rgb(var(--c-surface-container-lowest)); border-radius: 16px; padding: 12px; display: flex; align-items: center; justify-content: center; position: relative; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.08); cursor: zoom-in; }
+.pfull img { display: block; max-width: 100%; max-height: 72vh; width: auto; height: auto; object-fit: contain; border-radius: 8px; }
+.pfull .art { width: min(100%, 420px); aspect-ratio: 4 / 3; }
+#zoom .zwrap { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 56px 12px 24px; }
+#zoom .zimg { display: block; max-width: 100%; max-height: calc(100vh - 90px); width: auto; height: auto; object-fit: contain; background: #fff; border-radius: 10px; cursor: zoom-in; touch-action: pinch-zoom; }
+#zoom .zimg.big { max-width: none; max-height: none; cursor: zoom-out; border-radius: 0; }
+#zoom .zart { width: min(92vw, 520px); aspect-ratio: 4 / 3; background: #fff; border-radius: 12px; padding: 12px; }
+#zoom .zsz { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(255,255,255,.14); color: #fff; font-size: 12px; padding: 5px 12px; border-radius: 99px; letter-spacing: .04em; pointer-events: none; }
+/* ===== owner edit mode (open the shop with ?edit=1) ===== */
+.ed-pick, .ed-pickr { display: none; position: absolute; z-index: 25; top: 12px; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: .04em; padding: 8px 12px; border-radius: 99px; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+.ed-pick { left: 12px; background: #00fe66; color: #00210c; }
+.ed-pickr { left: 12px; top: 54px; background: #fff; color: #111; }
+.ed-on .ed-pick, .ed-on .ed-pickr { display: inline-flex; }
+.ed-on #hero-box { padding-top: 108px; }
+.ed-on [data-ed] { outline: 2px dashed #00b84d; outline-offset: 3px; cursor: pointer !important; border-radius: 4px; }
+.ed-on [data-ed]:hover { background: rgba(0,254,102,.16); }
+.ed-on [data-ed].ed-chg { outline-style: solid; outline-color: #ff9f0a; }
+.ed-on #bottom-nav, .ed-on #wa-float, .ed-on #product-bar, .ed-on #lang-btn, .ed-on #install-item, .ed-on .install-banner { display: none !important; }
+.ed-on main { padding-bottom: 170px !important; }
+#ed-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 400; background: #0b0d0c; color: #fff; padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 -10px 30px rgba(0,0,0,.35); font-family: "Space Grotesk", system-ui, sans-serif; }
+#ed-bar b { display: block; font-size: 11px; letter-spacing: .2em; color: #00fe66; }
+#ed-bar span#ed-n { display: block; font-size: 13px; color: #d7dbd8; margin-top: 2px; }
+#ed-bar button { border: 0; border-radius: 12px; padding: 12px 16px; font-weight: 800; font-size: 14px; cursor: pointer; font-family: inherit; }
+#ed-save { background: #00fe66; color: #00210c; } #ed-save:disabled { opacity: .35; cursor: not-allowed; } #ed-exit { background: #2a2d2b; color: #fff; }
+#ed-modal, #ed-login { position: fixed; inset: 0; z-index: 500; background: rgba(0,0,0,.6); display: flex; align-items: flex-start; justify-content: center; padding: 70px 14px 14px; font-family: "Space Grotesk", system-ui, sans-serif; }
+#ed-login { align-items: center; padding-top: 14px; background: rgba(0,0,0,.82); }
+.ed-card { width: 100%; max-width: 440px; background: #fff; color: #111; border-radius: 18px; padding: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+html.dark .ed-card { background: #1d1d1d; color: #f2f2f2; }
+.ed-card h3 { margin: 0 0 4px; font-size: 18px; } .ed-card p { margin: 0 0 10px; font-size: 13px; color: #666; } html.dark .ed-card p { color: #aaa; }
+.ed-card textarea, .ed-card input { width: 100%; border: 1px solid #cfcfcf; border-radius: 12px; padding: 11px 12px; font: inherit; font-size: 16px; background: transparent; color: inherit; margin: 0 0 8px; }
+.ed-card label { display: block; font-size: 13px; font-weight: 700; margin: 6px 0 2px; }
+.ed-a { display: flex; gap: 8px; margin-top: 8px; } .ed-a button { flex: 1; border: 0; border-radius: 12px; padding: 12px; font-weight: 800; font-size: 14px; cursor: pointer; font-family: inherit; background: #eee; color: #111; } .ed-a .pri { background: #111; color: #fff; } html.dark .ed-a button { background: #333; color: #fff; } html.dark .ed-a .pri { background: #00fe66; color: #00210c; }
+.ed-m { font-size: 12px; color: #777; margin-bottom: 4px; display: flex; justify-content: space-between; gap: 8px; } .ed-m span:last-child { text-align: right; }
+.ed-err { color: #b00020; font-size: 13px; min-height: 18px; margin: 2px 0 6px; }
+#ed-toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 600; background: #00fe66; color: #00210c; font-weight: 800; padding: 10px 16px; border-radius: 12px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.3); max-width: calc(100vw - 28px); }
+</style>
 <style>[hidden]{display:none!important}</style>
 <script>
 /* ============ EMAIL SETUP: paste your 3 EmailJS values between the quotes ============ */
@@ -222,10 +330,11 @@ window.MS_NTFY = "malik-sports-akivmv6xef29q7w357";
 window.MS_HTTPS_URL = "https://maliksports.github.io/Malik-Sports/";   // the https address of your site (installing as an app works only on https)
 window.MS_FORCE_HTTPS = false;   // true = http par aane wale visitor apne aap https par chale jayenge. Pehle browser mein https:// wala address khol kar dekh lein ke wo khulta hai, phir true karein.
 try { if (window.MS_FORCE_HTTPS && location.protocol === "http:" && !/^(localhost|127\.|\[::1\])/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash); } catch (e) {}
-window.MS_VERSION = "2026-11-29";   // sirf nishan: Help page ke neeche likha nazar aata hai, taake pata chale nayi file lagi ya purani
+window.MS_VERSION = "2026-12-04";   // sirf nishan: Help page ke neeche likha nazar aata hai, taake pata chale nayi file lagi ya purani
 window.MS_GA = "";   // Google Analytics ID (jaise G-XXXXXXXXXX). Khali = analytics band. Bharne se pehle apni privacy ka khayal rakhein.
 try { var _ga = String(window.MS_GA || ""); if (/^G-[A-Z0-9]{6,14}$/.test(_ga)) { var _gs = document.createElement("script"); _gs.async = true; _gs.src = "https://www.googletagmanager.com/gtag/js?id=" + _ga; document.head.appendChild(_gs); window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); }; window.gtag("js", new Date()); window.gtag("config", _ga, { anonymize_ip: true }); } } catch (e) {}
 /* ============ SHARED DATABASE: paste your Firebase database address between the quotes ============ */
+window.MS_KEY = "AIzaSyCKHqm-_cjIxPJp403wB-1A8g5nF43P_GY";   // Firebase web key (public, same as in admin.html). Used only for the owner login when you open the shop with ?edit=1
 window.MS_DB = "https://malik-sports-default-rtdb.firebaseio.com";   // e.g. https://malik-sports-default-rtdb.firebaseio.com
 /* ============ Do not edit below this line ============ */
 (function () {
@@ -306,30 +415,30 @@ function msSha256(s){
 <header id="app-header" class="fixed top-0 inset-x-0 z-50 bg-surface/85 backdrop-blur-xl" style="padding-top:env(safe-area-inset-top,0px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))">
   <div class="wrap h-16 flex items-center justify-between gap-space-md">
     <div class="flex items-center gap-space-sm min-w-0">
-      <button id="back-btn" type="button" data-act="back" hidden aria-label="Go back" class="w-11 h-11 -ml-2 rounded-xl flex items-center justify-center hover:bg-surface-container active:scale-95 transition-all"><span class="material-symbols-outlined">arrow_back</span></button>
+      <button id="back-btn" type="button" data-act="back" hidden aria-label="Go back" class="w-10 h-10 -ml-1 rounded-full bg-surface-container flex items-center justify-center hover:bg-surface-container-high active:scale-95 transition-all"><span class="material-symbols-outlined">arrow_back</span></button>
       <a id="logo-mark" href="#home" aria-label="Malik Sports home" class="block shrink-0">
-        <svg width="36" height="36" class="keep" aria-hidden="true"><use href="#ms-logo"/></svg>
+        <svg width="40" height="40" class="keep" aria-hidden="true"><use href="#ms-logo"/></svg>
       </a>
-      <span id="hdr-title" class="font-headline-sm text-[20px] uppercase tracking-wider truncate md:hidden">Home</span>
+      <span class="flex flex-col leading-none min-w-0 md:hidden"><span id="hdr-title" class="font-headline-sm text-[19px] uppercase tracking-wider truncate leading-none">Home</span><span class="hdr-sub" data-ms="notr">Malik Sports</span></span>
       <span class="hidden md:block font-headline-md text-[26px] uppercase tracking-wider leading-none">Malik Sports</span>
     </div>
     <nav class="hidden md:flex items-center gap-1" aria-label="Main">
-      <a href="#home" data-tab="home" class="px-4 py-2 rounded-xl font-label-lg text-label-lg uppercase tracking-wider transition-colors">Home</a>
-      <a href="#shop" data-tab="shop" class="px-4 py-2 rounded-xl font-label-lg text-label-lg uppercase tracking-wider transition-colors">Shop</a>
-      <a href="#track" data-tab="track" class="px-4 py-2 rounded-xl font-label-lg text-label-lg uppercase tracking-wider transition-colors">Track</a>
-      <a href="#cart" data-tab="cart" class="px-4 py-2 rounded-xl font-label-lg text-label-lg uppercase tracking-wider transition-colors">Cart</a>
+      <a href="#home" data-tab="home" class="px-4 py-2 rounded-full font-label-lg text-label-lg uppercase tracking-wider transition-colors">Home</a>
+      <a href="#shop" data-tab="shop" class="px-4 py-2 rounded-full font-label-lg text-label-lg uppercase tracking-wider transition-colors">Shop</a>
+      <a href="#track" data-tab="track" class="px-4 py-2 rounded-full font-label-lg text-label-lg uppercase tracking-wider transition-colors">Track</a>
+      <a href="#cart" data-tab="cart" class="px-4 py-2 rounded-full font-label-lg text-label-lg uppercase tracking-wider transition-colors">Cart</a>
     </nav>
     <div class="flex items-center gap-space-xs shrink-0">
-      <button type="button" id="lang-btn" data-ms="notr" data-act="lang" aria-label="Change language" class="h-9 px-2.5 rounded-full border border-surface-variant text-[12px] font-bold uppercase tracking-wider hover:bg-surface-container transition-colors">Roman</button>
-      <a href="#cart" aria-label="Open cart" class="relative flex items-center justify-center w-11 h-11 rounded-xl hover:bg-surface-container transition-colors">
+      <button type="button" id="lang-btn" data-ms="notr" data-act="lang" aria-label="Change language" class="h-10 px-3.5 rounded-full bg-surface-container text-[12px] font-bold uppercase tracking-wider hover:bg-surface-container-high transition-colors">Roman</button>
+      <a href="#cart" aria-label="Open cart" class="relative flex items-center justify-center w-10 h-10 rounded-full bg-surface-container hover:bg-surface-container-high transition-colors">
         <span class="material-symbols-outlined">shopping_bag</span>
-        <span id="bag-count" class="absolute top-1 right-1 bg-secondary-container text-on-secondary font-label-md w-5 h-5 rounded-full flex items-center justify-center font-bold text-[11px] transition-transform">0</span>
+        <span id="bag-count" class="absolute -top-1 -right-1 font-label-md min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center font-bold text-[11px] transition-transform">0</span>
       </a>
       <div class="relative">
-        <button type="button" id="more-btn" data-act="more" aria-label="More options" aria-haspopup="true" aria-expanded="false" class="relative flex items-center justify-center w-11 h-11 rounded-xl hover:bg-surface-container transition-colors">
+        <button type="button" id="more-btn" data-act="more" aria-label="More options" aria-haspopup="true" aria-expanded="false" class="relative flex items-center justify-center w-10 h-10 rounded-full bg-surface-container hover:bg-surface-container-high transition-colors">
           <span class="material-symbols-outlined">more_vert</span>
         </button>
-        <div id="more-menu" hidden role="menu" class="absolute right-0 top-12 w-60 bg-surface rounded-xl shadow-2xl border border-surface-variant py-1 z-[70]">
+        <div id="more-menu" hidden role="menu" class="absolute right-0 top-12 w-60 bg-surface rounded-2xl shadow-2xl border border-surface-variant py-1 z-[70]">
           <button type="button" role="menuitem" data-act="go" data-r="support" class="w-full flex items-center gap-space-sm px-space-md py-3 text-left text-body-sm font-bold hover:bg-surface-container"><span class="material-symbols-outlined text-[22px]">support_agent</span><span class="flex-1">Help &amp; Support</span></button>
           <button type="button" role="menuitem" data-act="go" data-r="track" class="w-full flex items-center gap-space-sm px-space-md py-3 text-left text-body-sm font-bold hover:bg-surface-container"><span class="material-symbols-outlined text-[22px]">local_shipping</span>Track order</button>
           <button type="button" role="menuitem" id="install-item" data-act="install" class="w-full flex items-center gap-space-sm px-space-md py-3 text-left text-body-sm font-bold hover:bg-surface-container"><span class="material-symbols-outlined text-[22px]">install_mobile</span>Install app</button>
@@ -356,18 +465,19 @@ function msSha256(s){
         <button type="button" data-act="install-dismiss" aria-label="Not now" class="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center opacity-75 hover:opacity-100"><span class="material-symbols-outlined text-[20px]">close</span></button>
       </div>
     </div>
-      <div class="relative w-full rounded-2xl overflow-hidden bg-surface-container-lowest p-gutter md:p-12 flex flex-col justify-end min-h-[320px] md:min-h-[440px] mb-space-lg shadow-xl" style="background-image:radial-gradient(120% 90% at 85% 12%,rgba(0,0,0,.08),transparent 55%),linear-gradient(180deg,#ffffff,#f1f1f1)">
-        <div id="hero-art" class="absolute right-[-14px] top-3 md:right-10 md:top-8 w-64 md:w-[28rem] pointer-events-none" aria-hidden="true"></div>
+      <div id="hero-box" class="relative w-full rounded-2xl overflow-hidden bg-surface-container-lowest p-gutter md:p-12 flex flex-col justify-end min-h-[320px] md:min-h-[440px] mb-space-lg shadow-xl" style="background-image:radial-gradient(120% 90% at 85% 12%,rgba(0,0,0,.08),transparent 55%),linear-gradient(180deg,#ffffff,#f1f1f1)">
+        <button type="button" class="ed-pick" data-ed-pick="hero_img"><span>&#128247;</span> Hero photo badlein</button><button type="button" class="ed-pickr" data-ed-reset="hero_img">&#8634; Original photo</button>
+        <div id="hero-art" data-ed-img="hero_img" class="absolute right-[-14px] top-3 md:right-10 md:top-8 w-64 md:w-[28rem] pointer-events-none" aria-hidden="true"></div>
         <div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/60 to-transparent"></div>
         <div class="relative z-10 flex flex-col items-start gap-space-sm">
           <div class="inline-flex items-center gap-space-xs px-space-sm py-space-xs bg-secondary-container/10 border border-secondary-container text-secondary-container rounded text-label-md uppercase font-bold tracking-wider">
-            <span class="material-symbols-outlined text-[16px]">bolt</span><span>New Season Drop</span>
+            <span class="material-symbols-outlined text-[16px]">bolt</span><span data-ed="hero_tag">New Season Drop</span>
           </div>
-          <h1 class="font-headline-lg text-headline-lg md:text-headline-xl uppercase text-on-surface tracking-wide">Power Your <span class="text-secondary-container">Game</span></h1>
-          <p class="text-body-sm md:text-body-lg text-on-surface-variant max-w-[280px] md:max-w-md">Engineered for absolute performance. Gear up with elite equipment designed to dominate.</p>
+          <h1 class="font-headline-lg text-headline-lg md:text-headline-xl uppercase text-on-surface tracking-wide"><span data-ed="hero_t1">Power Your</span> <span class="text-secondary-container" data-ed="hero_t2">Game</span></h1>
+          <p data-ed="hero_p" class="text-body-sm md:text-body-lg text-on-surface-variant max-w-[280px] md:max-w-md">Engineered for absolute performance. Gear up with elite equipment designed to dominate.</p>
           <div class="flex items-center gap-space-md mt-space-sm w-full md:w-auto">
             <button type="button" data-act="explore" class="flex-1 md:flex-none bg-secondary-container text-on-secondary font-label-lg text-label-lg px-space-lg py-space-md rounded-xl font-bold uppercase transition-transform active:scale-95 flex items-center justify-center gap-space-sm shadow-[0_0_20px_rgba(0,0,0,0.25)]">
-              <span>Explore Gear</span><span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+              <span data-ed="hero_btn">Explore Gear</span><span class="material-symbols-outlined text-[18px]">arrow_forward</span>
             </button>
           </div>
         </div>
@@ -375,10 +485,10 @@ function msSha256(s){
       <div id="trust" class="grid grid-cols-2 md:grid-cols-4 gap-space-sm mb-space-lg"></div>
       <div id="home-pills" class="w-full overflow-x-auto no-scrollbar mb-space-lg"></div>
       <div id="featured" class="flex items-center justify-between mb-space-md scroll-mt-20">
-        <h2 class="font-headline-sm text-headline-sm uppercase text-on-surface">Latest Gear</h2>
-        <a href="#shop" data-act="all-gear" class="text-label-md text-secondary-container uppercase tracking-wider font-bold">View All</a>
+        <h2 class="font-headline-sm text-headline-sm uppercase text-on-surface" data-ed="home_h">Latest Gear</h2>
+        <a href="#shop" data-act="all-gear" class="text-label-md text-secondary-container uppercase tracking-wider font-bold" data-ed="home_all">View All</a>
       </div>
-      <div id="home-grid" class="grid grid-cols-2 md:grid-cols-4 gap-space-md w-full"></div>
+      <div id="home-grid" class="pgrid s-grid"></div>
       <footer id="site-footer" class="mt-space-xl pt-space-lg pb-space-md border-t border-surface-variant"></footer>
     </section>
 
@@ -395,8 +505,8 @@ function msSha256(s){
       <div class="flex flex-col gap-space-md mb-space-lg">
         <div class="flex items-center justify-between gap-space-md">
           <div>
-            <h1 class="font-headline-md text-headline-md text-on-surface uppercase tracking-wider">Catalog</h1>
-            <p class="text-body-sm text-on-surface-variant">Elite gear engineered for peak performance.</p>
+            <h1 class="font-headline-md text-headline-md text-on-surface uppercase tracking-wider" data-ed="shop_h">Catalog</h1>
+            <p class="text-body-sm text-on-surface-variant" data-ed="shop_p">Elite gear engineered for peak performance.</p>
           </div>
           <div class="flex items-center gap-space-xs bg-surface-container px-space-sm py-space-xs rounded-xl shrink-0">
             <span class="material-symbols-outlined text-secondary-container text-[16px]">bolt</span>
@@ -421,7 +531,7 @@ function msSha256(s){
           <span class="material-symbols-outlined text-[16px]" style="font-variation-settings:'FILL' 1">local_fire_department</span><span>Trending Drops</span>
         </div>
       </div>
-      <div id="shop-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-space-md"></div>
+      <div id="shop-grid" class="pgrid s-grid"></div>
       <div id="shop-empty" hidden class="flex flex-col items-center justify-center py-16 text-center">
         <div class="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center mb-space-md text-outline"><span class="material-symbols-outlined text-[32px]">sports_cricket</span></div>
         <h3 class="font-headline-sm text-on-surface text-xl mb-1">No gear found</h3>
@@ -537,12 +647,12 @@ function msSha256(s){
 
 <div id="product-bar" hidden class="fixed bottom-0 inset-x-0 z-50 flex gap-space-sm px-space-md pt-space-sm bg-surface/95 backdrop-blur-xl border-t border-surface-variant" style="padding-bottom:max(12px,env(safe-area-inset-bottom))"></div>
 
-<nav id="bottom-nav" aria-label="Main" class="fixed bottom-0 inset-x-0 z-50 md:hidden bg-surface/90 backdrop-blur-xl" style="padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))">
-  <div class="flex justify-around items-center h-20">
-    <a href="#home" data-tab="home" class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 transition-all rounded-xl"><span class="material-symbols-outlined">home</span><span class="text-label-md">Home</span></a>
-    <a href="#shop" data-tab="shop" class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 transition-all rounded-xl"><span class="material-symbols-outlined">storefront</span><span class="text-label-md">Shop</span></a>
-    <a href="#track" data-tab="track" class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 transition-all rounded-xl"><span class="material-symbols-outlined">local_shipping</span><span class="text-label-md">Track</span></a>
-    <a href="#cart" data-tab="cart" class="flex flex-col items-center justify-center gap-space-xs w-16 h-16 transition-all rounded-xl"><span class="material-symbols-outlined">shopping_cart</span><span class="text-label-md">Cart</span></a>
+<nav id="bottom-nav" aria-label="Main" class="fixed bottom-0 inset-x-0 z-50 md:hidden" style="padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))">
+  <div class="dock">
+    <a href="#home" data-tab="home"><span class="material-symbols-outlined">home</span><span>Home</span></a>
+    <a href="#shop" data-tab="shop"><span class="material-symbols-outlined">storefront</span><span>Shop</span></a>
+    <a href="#track" data-tab="track"><span class="material-symbols-outlined">local_shipping</span><span>Track</span></a>
+    <a href="#cart" data-tab="cart"><span class="material-symbols-outlined">shopping_cart</span><span>Cart</span><span id="dock-count" class="dc" hidden>0</span></a>
   </div>
 </nav>
 
@@ -616,7 +726,7 @@ function msSha256(s){
       '<circle cx="38" cy="78" r="4" fill="#000000" opacity=".85"/><circle cx="122" cy="78" r="4" fill="#000000" opacity=".85"/>', "Kit bag"); }
   };
   var art = function (t) { return ART[t](); };
-  var pic = function (p) { return p.img ? '<img src="' + p.img + '" alt="' + String(p.name).replace(/"/g, "&quot;") + '" class="absolute inset-0 w-full h-full object-cover">' : art(p.type); };
+  var pic = function (p) { return p.img ? '<img src="' + p.img + '" alt="' + String(p.name).replace(/"/g, "&quot;") + '" class="absolute inset-0 w-full h-full ' + (SET && SET.pf === "cover" ? "object-cover" : "object-contain") + '">' : art(p.type); };
 
   /* ---------- Catalog ---------- */
   var CATS = [["all","All Gear"],["bats","Bats"],["balls","Balls"],["footballs","Footballs"],["footwear","Footwear"],["gloves","Gloves"],["helmets","Helmets"],["accessories","Accessories"]];
@@ -744,8 +854,7 @@ function msSha256(s){
       var on = a.dataset.tab === R.tab;
       var inBottom = !!a.closest("#bottom-nav");
       if (inBottom) {
-        ACTIVE_BOTTOM.forEach(function (c) { a.classList.toggle(c, on); });
-        a.classList.toggle("text-on-surface-variant", !on);
+        /* the floating tab bar is styled by CSS from aria-current */
       } else {
         a.classList.toggle("text-secondary-container", on);
         a.classList.toggle("bg-surface-container", on);
@@ -755,6 +864,7 @@ function msSha256(s){
     });
     var n = units(S.cart), b = $("#bag-count");
     b.textContent = n; b.hidden = n === 0;
+    var dc = $("#dock-count"); if (dc) { dc.textContent = n > 99 ? "99+" : n; dc.hidden = n === 0; }
     renderBanner(); langUI(); themeUI();
     var w = $("#wa-float"); if (w) { w.hidden = r === "checkout" || r === "product" || r === "order" || r === "support"; w.href = waLink("Hi Malik Sports, I need some help."); }
   }
@@ -766,20 +876,36 @@ function msSha256(s){
       return '<button type="button" data-act="cat" data-cat="' + c[0] + '" class="' + (target === "home" ? "px-space-lg py-space-sm" : "px-space-md py-2") + ' rounded-xl text-label-lg whitespace-nowrap uppercase tracking-wider transition-all ' + (on ? "bg-secondary-container text-on-secondary font-bold shadow-md" : "bg-surface-container text-on-surface hover:bg-surface-bright") + '">' + c[1] + '</button>';
     }).join("");
   }
-  function card(p) {
-    return '<article data-act="open" data-id="' + p.id + '" role="link" tabindex="0" class="cursor-pointer flex flex-col justify-between bg-surface-container rounded-xl p-space-sm relative group overflow-hidden shadow-md">' +
-      '<span class="absolute top-3 left-3 z-10 ' + TONE[p.tone] + ' text-[10px] font-bold uppercase px-2 py-0.5 rounded tracking-wider">' + p.tag + '</span>' +
-      heart(p.id, "absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-surface/85 text-on-surface flex items-center justify-center shadow-sm active:scale-90") +
-      '<div class="w-full h-36 bg-surface-container-lowest rounded-lg mb-space-sm overflow-hidden relative">' +
-        '<div class="w-full h-full pt-3 transition-transform duration-300 group-hover:scale-105">' + pic(p) + '</div>' +
-      '</div>' +
-      '<div class="flex flex-col flex-1 justify-between">' +
-        '<div><span class="text-outline text-[11px] uppercase tracking-wider">' + p.sub + '</span>' +
-        '<h3 class="font-headline-sm text-on-surface text-[15px] leading-snug line-clamp-2">' + p.name + '</h3>' +
-        '<div class="flex items-center gap-1 mt-1"><span class="material-symbols-outlined text-secondary-container text-[14px]" style="font-variation-settings:\'FILL\' 1">star</span><span class="text-label-md text-on-surface">' + p.rating.toFixed(1) + '</span><span class="text-outline text-[11px]">(' + p.reviews + ')</span></div></div>' +
-        '<div class="flex items-center justify-between mt-space-sm pt-2"><span class="font-headline-sm text-secondary-container text-lg tabular-nums">' + money(p.price) + '</span>' +
-        (soldOut(p) ? '<span class="text-[11px] font-bold uppercase tracking-wider text-error bg-error-container px-2 py-1 rounded">Sold out</span>' : '<button type="button" data-act="add" data-id="' + p.id + '" aria-label="Add ' + p.name + ' to cart" class="bg-secondary-container text-on-secondary p-2 rounded-lg hover:bg-secondary-fixed-dim transition-all shadow-sm active:scale-90"><span class="material-symbols-outlined text-[18px]">add_shopping_cart</span></button>') + '</div>' +
-      '</div></article>';
+  /* Product style (grid, list, big, tiles, magazine) and photo size/fit come from admin > Settings. */
+  var PSTYLES = ["grid", "list", "big", "tiles", "mag"];
+  function pstyle() { return PSTYLES.indexOf(SET && SET.style) > -1 ? SET.style : "grid"; }
+  function photoCfg() {
+    var z = SET && SET.pz, h = Number(SET && SET.ph), map = { s: 112, m: 150, l: 220 };
+    return { nat: z === "o", h: map[z] || (z === "c" && h >= 80 && h <= 480 ? Math.round(h) : 150), fit: SET && SET.pf === "cover" ? "cover" : "contain" };
+  }
+  function photo(p, v) {
+    var c = photoCfg(), k = { grid: 1, list: .85, tile: .8, big: 1.6, hero: 1.7 }[v] || 1, h = Math.round(c.h * k), nat = c.nat && p.img;
+    var inner = p.img
+      ? (nat ? '<img class="pnat" src="' + p.img + '" alt="' + String(p.name).replace(/"/g, "&quot;") + '" loading="lazy">' : '<img class="pimg" style="object-fit:' + c.fit + '" src="' + p.img + '" alt="' + String(p.name).replace(/"/g, "&quot;") + '" loading="lazy">')
+      : '<div class="art">' + art(p.type) + '</div>';
+    return '<div class="pp"' + (nat ? "" : ' style="height:' + h + 'px"') + '>' + inner + '</div>';
+  }
+  var CARDSTYLE = "grid";
+  function card(p, forced) {
+    var st = typeof forced === "string" ? forced : (CARDSTYLE === "tiles" ? "tile" : CARDSTYLE === "mag" ? "grid" : CARDSTYLE), out = soldOut(p);
+    var tag = p.tag ? '<span class="pt ' + TONE[p.tone] + '">' + p.tag + '</span>' : "";
+    var hrt = heart(p.id, "ph2 active:scale-90");
+    var stars = p.reviews ? '<div class="stars"><i>★</i><b>' + p.rating.toFixed(1) + '</b><small>(' + p.reviews + ')</small></div>' : "";
+    var buy = out ? '<span class="sold">Sold out</span>' : '<button type="button" data-act="add" data-id="' + p.id + '" aria-label="Add ' + p.name + ' to cart" class="padd"><span class="material-symbols-outlined text-[20px]">add_shopping_cart</span></button>';
+    var row = '<div class="flex items-center justify-between gap-2 mt-2"><span class="pr">' + money(p.price) + '</span>' + buy + '</div>';
+    var open = '<article data-act="open" data-id="' + p.id + '" role="link" tabindex="0" class="pc v-' + st + '">';
+    if (st === "tile") return open + tag + hrt + photo(p, st) + '<div class="px-1 pt-2"><h3 class="pn">' + p.name + '</h3>' + row + '</div></article>';
+    if (st === "list") return open + tag + hrt + photo(p, st) + '<div class="pbody"><div><span class="ps">' + p.sub + '</span><h3 class="pn">' + p.name + '</h3>' + stars + '</div>' + row + '</div></article>';
+    return open + tag + hrt + photo(p, st) + '<div class="flex flex-col flex-1 justify-between px-1 pt-2"><div><span class="ps">' + p.sub + '</span><h3 class="pn">' + p.name + '</h3>' + stars + '</div>' + row + '</div></article>';
+  }
+  function cardsHTML(list) {
+    CARDSTYLE = pstyle();
+    return list.map(function (p, i) { return card(p, CARDSTYLE === "mag" ? (i === 0 ? "hero" : "grid") : CARDSTYLE === "tiles" ? "tile" : CARDSTYLE); }).join("");
   }
 
   /* ---------- Home / Shop ---------- */
@@ -787,17 +913,18 @@ function msSha256(s){
     if (!$("#hero-art").firstChild) {
       $("#hero-art").innerHTML = '<div class="flex items-end"><div class="w-3/5">' + art("bat") + '</div><div class="w-2/5 -ml-6">' + art("football") + '</div></div>';
     }
-    $("#trust").innerHTML = [["local_shipping", "Free delivery", "On orders over " + money(FREE_AT)], ["payments", "Cash on delivery", "Pay when it arrives"], ["published_with_changes", "Easy exchange", "30-day guarantee"], ["support_agent", "WhatsApp support", "Quick replies"]].map(function (x) {
-      return '<div class="flex items-center gap-space-sm bg-surface-container rounded-xl p-space-sm md:p-space-md"><span class="material-symbols-outlined text-tertiary text-[26px]">' + x[0] + '</span><span class="flex flex-col leading-tight"><span class="text-label-lg uppercase tracking-wider font-bold text-on-surface">' + x[1] + '</span><span class="text-[12px] text-on-surface-variant">' + x[2] + '</span></span></div>';
+    $("#trust").innerHTML = [["local_shipping", "Free delivery", "On orders over " + money(FREE_AT)], ["payments", "Cash on delivery", "Pay when it arrives"], ["published_with_changes", "Easy exchange", "30-day guarantee"], ["support_agent", "WhatsApp support", "Quick replies"]].map(function (x, i) {
+      return '<div class="flex items-center gap-space-sm bg-surface-container rounded-xl p-space-sm md:p-space-md"><span class="material-symbols-outlined text-tertiary text-[26px]">' + x[0] + '</span><span class="flex flex-col leading-tight"><span data-ed="trust' + i + 't" class="text-label-lg uppercase tracking-wider font-bold text-on-surface">' + x[1] + '</span><span data-ed="trust' + i + 's" class="text-[12px] text-on-surface-variant">' + x[2] + '</span></span></div>';
     }).join("");
     var lk = "text-body-sm text-on-surface-variant hover:text-on-surface transition-colors";
     $("#site-footer").innerHTML = '<div class="grid md:grid-cols-3 gap-space-lg">' +
-      '<div><div class="flex items-center gap-space-sm">' + LOGO(44) + '<div class="font-headline-md text-[28px] uppercase tracking-wide leading-none">Malik Sports</div></div><p class="text-body-sm text-on-surface-variant mt-space-sm max-w-xs">Cricket, football and sports gear, delivered across Pakistan.</p></div>' +
+      '<div><div class="flex items-center gap-space-sm">' + LOGO(44) + '<div class="font-headline-md text-[28px] uppercase tracking-wide leading-none">Malik Sports</div></div><p data-ed="foot_p" class="text-body-sm text-on-surface-variant mt-space-sm max-w-xs">Cricket, football and sports gear, delivered across Pakistan.</p></div>' +
       '<div class="flex flex-col gap-space-xs"><span class="text-label-lg uppercase tracking-wider font-bold">Shop</span><a href="#shop" class="' + lk + '">All gear</a><a href="#track" class="' + lk + '">Track your order</a><a href="#support" class="' + lk + '">Help &amp; Support</a><a href="#cart" class="' + lk + '">Your cart</a><a href="#" data-act="install" id="install-foot" class="' + lk + '">Install app on your phone</a></div>' +
       '<div class="flex flex-col gap-space-xs"><span class="text-label-lg uppercase tracking-wider font-bold">Help</span><a href="' + waLink("Hi Malik Sports, I need some help.") + '" target="_blank" rel="noopener" class="' + lk + '">Chat on WhatsApp</a><span class="' + lk + '">Pay by Cash on Delivery, Easypaisa or JazzCash</span></div></div>' +
       '<p class="text-[12px] text-outline mt-space-lg">© ' + new Date().getFullYear() + ' Malik Sports. All rights reserved.</p>';
     $("#home-pills").innerHTML = '<div class="flex items-center gap-space-sm w-max">' + pills("none", "home") + '</div>';
-    $("#home-grid").innerHTML = FEATURED.map(function (id) { return card(P[id]); }).join("");
+    $("#home-grid").className = "pgrid s-" + pstyle();
+    $("#home-grid").innerHTML = cardsHTML(FEATURED.map(function (id) { return P[id]; }));
   }
   function renderShop() {
     $("#shop-pills").innerHTML = pills(ui.cat, "shop"); renderFilters();
@@ -811,7 +938,8 @@ function msSha256(s){
     if (SORT[ui.sort]) list = list.slice().sort(SORT[ui.sort]);
     var sb = $("#sort-by"); if (sb.value !== ui.sort) sb.value = ui.sort;
     $("#results-count").textContent = "Showing " + list.length + " high-performance item" + (list.length === 1 ? "" : "s");
-    $("#shop-grid").innerHTML = list.map(card).join("");
+    $("#shop-grid").className = "pgrid s-" + pstyle();
+    $("#shop-grid").innerHTML = cardsHTML(list);
     $("#shop-grid").hidden = list.length === 0;
     $("#shop-empty").hidden = list.length !== 0;
   }
@@ -1033,8 +1161,14 @@ function msSha256(s){
     var d = document.createElement("div"); d.id = "zoom"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", p.name);
     d.className = "fixed inset-0 z-[120] bg-black/90 overflow-auto";
     d.innerHTML = '<button type="button" data-act="zoom-close" aria-label="Close" class="fixed top-3 right-3 z-10 w-11 h-11 rounded-full bg-white text-black flex items-center justify-center shadow-xl" style="margin-top:env(safe-area-inset-top,0px)"><span class="material-symbols-outlined">close</span></button>' +
-      '<div data-act="zoom-close" class="min-h-full flex flex-col p-space-md"><div id="zoom-box" data-act="zoom-toggle" class="relative m-auto w-full max-w-3xl aspect-square bg-white rounded-xl overflow-hidden cursor-zoom-in"><div class="absolute inset-0 p-space-md">' + (p.img ? '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" class="w-full h-full object-contain">' : art(p.type)) + '</div></div></div>';
+      '<div data-act="zoom-close" class="zwrap">' + (p.img ? '<img id="zoom-img" data-act="zoom-toggle" class="zimg" style="margin:auto" src="' + esc(p.img) + '" alt="' + esc(p.name) + '">' : '<div class="zart" style="margin:auto">' + art(p.type) + '</div>') + '</div>' +
+      (p.img ? '<div class="zsz">Tap the picture to zoom in or out</div>' : "");
     document.body.appendChild(d); document.body.style.overflow = "hidden";
+  }
+  function zoomToggle() {
+    var im = $("#zoom-img"); if (!im) return;
+    if (im.classList.contains("big")) { im.classList.remove("big"); im.style.width = ""; return; }
+    var w = im.getBoundingClientRect().width; im.classList.add("big"); im.style.width = Math.round(Math.max(im.naturalWidth || 0, w * 2.2)) + "px";
   }
   function zoomClose() { var d = $("#zoom"); if (d) d.remove(); document.body.style.overflow = ""; }
 
@@ -1331,7 +1465,7 @@ function msSha256(s){
     var rel = CATALOG.filter(function (x) { return x.cat === p.cat && x.id !== p.id; }).slice(0, 4);
     var info = function (icon, html) { return '<div class="flex gap-space-sm"><span class="material-symbols-outlined text-tertiary">' + icon + '</span><span>' + html + '</span></div>'; };
     root.innerHTML =
-      '<div data-act="zoom" data-id="' + p.id + '" role="button" tabindex="0" aria-label="Zoom picture" class="relative w-full aspect-square sm:aspect-[16/10] bg-surface-container-lowest rounded-xl overflow-hidden shadow-md cursor-zoom-in"><span class="absolute bottom-2 right-2 z-10 w-9 h-9 rounded-full bg-surface/85 flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">zoom_in</span></span><span class="absolute top-3 left-3 z-10 ' + TONE[p.tone] + ' text-[11px] font-bold uppercase px-2.5 py-1 rounded tracking-wider">' + p.tag + '</span><div class="absolute inset-0 p-space-lg">' + pic(p) + '</div></div>' +
+      '<div data-act="zoom" data-id="' + p.id + '" role="button" tabindex="0" aria-label="Zoom picture" class="pfull"><span class="absolute bottom-3 right-3 z-10 w-9 h-9 rounded-full bg-surface/90 flex items-center justify-center shadow"><span class="material-symbols-outlined text-[20px]">zoom_in</span></span><span class="absolute top-3 left-3 z-10 ' + TONE[p.tone] + ' text-[11px] font-bold uppercase px-2.5 py-1 rounded tracking-wider">' + p.tag + '</span>' + (p.img ? '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '">' : '<div class="art">' + art(p.type) + '</div>') + '</div>' +
       '<div class="' + box + '"><span class="text-outline text-[12px] uppercase tracking-wider">' + cat + '</span><h1 class="font-headline-md text-headline-md text-on-surface leading-snug mt-1">' + p.name + '</h1>' +
         (p.reviews ? '<div class="flex items-center gap-1 mt-1"><span class="material-symbols-outlined text-secondary-container text-[16px]" style="font-variation-settings:\'FILL\' 1">star</span><span class="text-label-md text-on-surface">' + p.rating.toFixed(1) + '</span><span class="text-outline text-[12px]">(' + p.reviews + ' reviews)</span></div>' : '') +
         '<div class="font-headline-md text-headline-md text-secondary-container tabular-nums mt-space-sm">' + money(p.price) + '</div>' +
@@ -1345,7 +1479,7 @@ function msSha256(s){
         info("support_agent", '<a href="' + waLink("Hi Malik Sports, I have a question about: " + p.name + " (" + money(p.price) + ")") + '" target="_blank" rel="noopener" class="font-bold text-on-surface underline">Ask us on WhatsApp</a> about this item.') + '</div>' +
       '<div class="' + box + '"><h2 class="font-headline-sm text-[18px] mb-space-xs">Details</h2>' + det.map(function (m) { return '<div class="flex justify-between gap-space-md py-2.5 border-b border-surface-variant last:border-b-0 text-body-sm"><span class="text-on-surface-variant">' + m[0] + '</span><span class="text-on-surface font-semibold text-right">' + m[1] + '</span></div>'; }).join("") + '</div>' +
       (p.desc ? '<div class="' + box + '"><h2 class="font-headline-sm text-[18px] mb-space-xs">Description</h2><p class="text-body-sm text-on-surface-variant whitespace-pre-line leading-relaxed">' + esc(p.desc) + '</p></div>' : '') +
-      (rel.length ? '<h2 class="font-headline-sm text-[18px] mt-space-sm">You may also like</h2><div class="grid grid-cols-2 gap-space-sm">' + rel.map(card).join("") + '</div>' : '');
+      (rel.length ? '<h2 class="font-headline-sm text-[18px] mt-space-sm">You may also like</h2><div class="grid grid-cols-2 gap-space-sm">' + rel.map(function (x) { return card(x, "grid"); }).join("") + '</div>' : '');
     var bt = "flex-1 py-3.5 rounded-xl font-bold uppercase tracking-wider text-label-lg active:scale-95 transition-all";
     if (soldOut(p)) bar.innerHTML = '<button type="button" disabled class="' + bt + ' bg-surface-container-high text-outline cursor-not-allowed">Sold out</button><a href="' + waLink("Hi Malik Sports, please tell me when \"" + p.name + "\" is back in stock. (Ye maal wapas aaye to mujhe bata dein.)") + '" target="_blank" rel="noopener" class="' + bt + ' bg-secondary-container text-on-secondary text-center flex items-center justify-center gap-1"><span class="material-symbols-outlined text-[18px]">notifications_active</span>Notify me</a>';
     else bar.innerHTML = '<button type="button" data-act="add" data-id="' + p.id + '" class="' + bt + ' bg-surface-container-high text-on-surface">Add to cart</button><button type="button" data-act="buy" data-id="' + p.id + '" class="' + bt + ' bg-secondary-container text-on-secondary">Buy now</button>';
@@ -1450,7 +1584,7 @@ function msSha256(s){
       case "reorder": reorder(id); break;
       case "zoom": zoomOpen(id); break;
       case "zoom-close": zoomClose(); break;
-      case "zoom-toggle": { var zb = $("#zoom-box"); if (zb) zb.classList.toggle("zoom-on"); break; }
+      case "zoom-toggle": zoomToggle(); break;
       case "cust-edit": ["name", "phone", "email", "city", "address"].forEach(function (k) { var e2 = $("#f-" + k); if (e2) e2.value = ""; }); { var cn = $("#cust-note"); if (cn) cn.innerHTML = ""; var f1 = $("#f-name"); if (f1) f1.focus(); } break;
       case "cust-forget": try { localStorage.removeItem("ms-cust-pk"); } catch (x) {} ["name", "phone", "email", "city", "address"].forEach(function (k) { var e2 = $("#f-" + k); if (e2) e2.value = ""; }); { var cn2 = $("#cust-note"); if (cn2) cn2.innerHTML = ""; } toast("Your saved details were removed"); break;
       case "lang": toggleLang(); break;
@@ -1498,5 +1632,222 @@ function msSha256(s){
 })();
 </script>
 
+<script id="ms-content">
+/* Shop screen content: owner-edited texts and pictures (Firebase "content" + "cimg"), and the owner edit mode (open the shop with ?edit=1). */
+(function () {
+  "use strict";
+  var DB = String(window.MS_DB || "").replace(/\/+$/, ""), KEY = String(window.MS_KEY || "");
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var EDIT = /(?:^|[?&])edit=1(?:&|$)/.test(location.search);
+  var LIM = { hero_tag: 40, hero_t1: 40, hero_t2: 30, hero_p: 220, hero_btn: 30, home_h: 40, home_all: 20, shop_h: 40, shop_p: 120, foot_p: 200 };
+  var NAME = { hero_tag: "Hero ka chhota label", hero_t1: "Hero heading (pehla hissa)", hero_t2: "Hero heading (hara hissa)", hero_p: "Hero ki line", hero_btn: "Hero ka button", home_h: "Home ki heading", home_all: "View All link", shop_h: "Shop ki heading", shop_p: "Shop ki line", foot_p: "Neeche ki line (footer)" };
+  var limOf = function (k) { return LIM[k] || 60; };
+  var nameOf = function (k) { return NAME[k] || (/^trust\d+t$/.test(k) ? "Nishan ka title" : /^trust\d+s$/.test(k) ? "Nishan ki chhoti line" : "Text"); };
+  function rdc() { try { var v = JSON.parse(localStorage.getItem("ms-content-pk")); return v && typeof v === "object" && v.t && v.i ? v : { t: {}, i: {} }; } catch (e) { return { t: {}, i: {} }; } }
+  var C = rdc(), mod = { t: {}, i: {} }, tok = null, cur = null;
+  var imgOf = function (k) { try { return localStorage.getItem("ms-cimg-" + k) || ""; } catch (e) { return ""; } };
+  var effT = function (k) { return Object.prototype.hasOwnProperty.call(mod.t, k) ? mod.t[k] : C.t[k]; };
+  var effI = function (k) { return Object.prototype.hasOwnProperty.call(mod.i, k) ? mod.i[k] : (C.i[k] ? imgOf(k) : null); };
+  var changes = function () { return Object.keys(mod.t).length + Object.keys(mod.i).length; };
+
+  /* put the saved texts and pictures on the page (the shop redraws parts of itself, so this runs again after every redraw) */
+  function apply() {
+    $$("[data-ed]").forEach(function (el) {
+      var k = el.dataset.ed, v = effT(k);
+      if (typeof v === "string" && v !== "") {
+        if (el.dataset.o === undefined) el.dataset.o = el.textContent;
+        if (el.textContent !== v) el.textContent = v;
+        el.setAttribute("data-ms", "notr"); el.dataset.ov = "1";
+      } else {
+        if (el.dataset.o === undefined) el.dataset.o = el.textContent;
+        else if (el.dataset.ov) { el.textContent = el.dataset.o; el.removeAttribute("data-ms"); delete el.dataset.ov; }
+      }
+      el.classList.toggle("ed-chg", EDIT && Object.prototype.hasOwnProperty.call(mod.t, k));
+    });
+    var redraw = false;
+    $$("[data-ed-img]").forEach(function (el) {
+      var k = el.dataset.edImg, v = effI(k), sig = v ? v.length + ":" + v.slice(-20) : "";
+      if (v) {
+        if (el.dataset.sig !== sig) { el.innerHTML = ""; var im = document.createElement("img"); im.alt = ""; im.className = "w-full h-auto"; im.style.cssText = "max-height:300px;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.18))"; im.src = v; el.appendChild(im); el.dataset.sig = sig; }
+      } else if (el.dataset.sig) { el.innerHTML = ""; delete el.dataset.sig; redraw = true; }
+      var rb = $('[data-ed-reset="' + k + '"]'); if (rb) rb.hidden = !v;
+    });
+    if (redraw) try { window.dispatchEvent(new Event("hashchange")); } catch (e) {}
+  }
+  var pend = false;
+  function later() { if (pend) return; pend = true; setTimeout(function () { pend = false; apply(); }, 0); }
+  var mainEl = $("main"); if (mainEl) new MutationObserver(later).observe(mainEl, { childList: true, subtree: true });
+  apply();
+
+  /* customers: fetch the owner's content now and whenever the page comes back to the front */
+  function pull() {
+    if (!DB || (EDIT && changes())) return;
+    fetch(DB + "/content.json").then(function (r) { return r.ok ? r.json() : undefined; }).then(function (v) {
+      if (v === undefined) return;
+      if (v === null) { if (Object.keys(C.t).length || Object.keys(C.i).length) { Object.keys(C.i).forEach(function (k) { try { localStorage.removeItem("ms-cimg-" + k); } catch (e) {} }); C = { t: {}, i: {} }; try { localStorage.removeItem("ms-content-pk"); } catch (e) {} apply(); } return; }
+      var n; try { n = JSON.parse(v); } catch (e) { return; }
+      if (!n || typeof n !== "object") return; n.t = n.t && typeof n.t === "object" ? n.t : {}; n.i = n.i && typeof n.i === "object" ? n.i : {};
+      var need = Object.keys(n.i).filter(function (k) { return /^[A-Za-z0-9_]{1,40}$/.test(k) && (C.i[k] !== n.i[k] || !imgOf(k)); });
+      Promise.all(need.map(function (k) {
+        return fetch(DB + "/cimg/" + k + ".json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (typeof d === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(d)) { try { localStorage.setItem("ms-cimg-" + k, d); } catch (e) {} } }).catch(function () {});
+      })).then(function () {
+        Object.keys(C.i).forEach(function (k) { if (!(k in n.i)) { try { localStorage.removeItem("ms-cimg-" + k); } catch (e) {} } });
+        if (EDIT && changes()) return;
+        C = n; try { localStorage.setItem("ms-content-pk", JSON.stringify(C)); } catch (e) {} apply();
+      });
+    }).catch(function () {});
+  }
+  pull(); document.addEventListener("visibilitychange", function () { if (!document.hidden) pull(); });
+  if (!EDIT) return;
+
+  /* ================= owner edit mode ================= */
+  try { if (localStorage.getItem("ms-lang-pk") === "ur") { localStorage.setItem("ms-lang-pk", "en"); location.reload(); return; } } catch (e) {}
+  document.documentElement.classList.add("ed-on");
+  var mk = function (tag, id, html, cls) { var e = document.createElement(tag); if (id) e.id = id; if (cls) e.className = cls; e.innerHTML = html; document.body.appendChild(e); return e; };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
+  function toast(m) { var t = $("#ed-toast"); if (t) t.remove(); t = mk("div", "ed-toast", esc(m)); setTimeout(function () { if (t.parentNode) t.remove(); }, 3500); }
+  function bar() {
+    var n = changes(); $("#ed-n").textContent = n ? n + " badlaav (save nahi hue)" : "Hare dabbe wale text ya photo par dabayen";
+    $("#ed-save").disabled = !n || !tok;
+  }
+  var barEl = mk("div", "ed-bar", '<div><b>EDIT MODE</b><span id="ed-n"></span></div><div style="display:flex;gap:8px"><button type="button" id="ed-exit">Band karein</button><button type="button" id="ed-save" disabled>Save</button></div>');
+  bar();
+
+  function loginUI(msg) {
+    var o = $("#ed-login"); if (o) o.remove();
+    o = mk("div", "ed-login", '<div class="ed-card"><h3>Owner login</h3><p>Shop ki screen badalne ke liye apna admin <b>email aur password</b> dalein (wahi jo admin page par dalte hain).</p><label for="ed-em">Email</label><input id="ed-em" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"><label for="ed-pw">Password</label><input id="ed-pw" type="password" autocomplete="current-password"><div class="ed-err" id="ed-lerr" role="alert">' + esc(msg || "") + '</div><div class="ed-a"><button type="button" id="ed-lcancel">Wapas shop</button><button type="button" class="pri" id="ed-lgo">Login</button></div></div>');
+    setTimeout(function () { var e = $("#ed-em"); if (e) e.focus(); }, 60);
+  }
+  function doLogin() {
+    var em = ($("#ed-em").value || "").trim(), pw = $("#ed-pw").value || "", er = $("#ed-lerr"), b = $("#ed-lgo");
+    if (!em || !pw) { er.textContent = "Email aur password dono dalein."; return; }
+    if (!KEY) { er.textContent = "MS_KEY index.html mein missing hai."; return; }
+    b.disabled = true; b.textContent = "Check ho raha hai..."; er.textContent = "";
+    fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + encodeURIComponent(KEY), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: em, password: pw, returnSecureToken: true }) })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        if (!j || !j.idToken) throw new Error(/TOO_MANY/.test(String(j && j.error && j.error.message)) ? "many" : "login");
+        tok = j.idToken; var o = $("#ed-login"); if (o) o.remove(); bar(); toast("Login ho gaya. Ab text ya photo par dabayen.");
+      }).catch(function (x) {
+        b.disabled = false; b.textContent = "Login";
+        er.textContent = x && x.message === "login" ? "Email ya password ghalat hai." : x && x.message === "many" ? "Bohat zyada koshishein. Thori der baad dobara koshish karein." : "Internet ka masla hai. Check karke dobara koshish karein.";
+      });
+  }
+  loginUI();
+
+  /* text editing: the element on the page changes live, so it keeps its own font and style */
+  function openText(el) {
+    var k = el.dataset.ed; if (el.dataset.o === undefined) el.dataset.o = el.textContent; cur = k;
+    var o = $("#ed-modal"); if (o) o.remove();
+    var v = effT(k); v = typeof v === "string" && v !== "" ? v : el.dataset.o;
+    o = mk("div", "ed-modal", '<div class="ed-card"><h3>' + esc(nameOf(k)) + '</h3><p>Neeche likhein, upar page par saath saath badalta nazar aayega.</p><textarea id="ed-ta" rows="' + (limOf(k) > 80 ? 3 : 2) + '" maxlength="' + limOf(k) + '"></textarea><div class="ed-m"><span id="ed-cnt"></span><span>Original: ' + esc(el.dataset.o) + '</span></div><div class="ed-a"><button type="button" id="ed-orig">&#8634; Original wapas</button><button type="button" class="pri" id="ed-ok">Theek hai</button></div></div>');
+    var ta = $("#ed-ta"); ta.value = v; $("#ed-cnt").textContent = v.length + "/" + limOf(k);
+    setTimeout(function () { ta.focus(); ta.select(); }, 60);
+  }
+  function setText(k, val) {
+    val = String(val).replace(/[\r\n]+/g, " ").slice(0, limOf(k));
+    var orig = ($('[data-ed="' + k + '"]') || {}).dataset ? $('[data-ed="' + k + '"]').dataset.o : "";
+    if (val.trim() === "" || val === orig) { if (C.t[k] !== undefined) mod.t[k] = null; else delete mod.t[k]; }
+    else if (C.t[k] === val) delete mod.t[k]; else mod.t[k] = val;
+    apply(); bar();
+  }
+
+  /* pictures: shrink the chosen photo so it is small enough for the free database */
+  function compress(file, cb) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var im = new Image();
+      im.onload = function () {
+        var w = im.naturalWidth, h = im.naturalHeight, sc = Math.min(1, 900 / Math.max(w, h)), q = .82, out = "";
+        for (var i = 0; i < 7; i++) {
+          var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc)), cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
+          var cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cw, ch); cx.drawImage(im, 0, 0, cw, ch);
+          out = cv.toDataURL("image/jpeg", q); if (out.length < 170000) break; sc *= .8; q = Math.max(.6, q - .05);
+        }
+        cb(out.length < 240000 ? out : null);
+      };
+      im.onerror = function () { cb(null); }; im.src = fr.result;
+    };
+    fr.onerror = function () { cb(null); }; fr.readAsDataURL(file);
+  }
+  function pick(k) {
+    var f = $("#ed-file"); if (f) f.remove();
+    f = mk("input", "ed-file", ""); f.type = "file"; f.accept = "image/*"; f.style.display = "none";
+    f.onchange = function () {
+      var file = f.files && f.files[0]; if (!file) return; toast("Photo chhoti ki ja rahi hai...");
+      compress(file, function (d) { if (!d) { toast("Ye photo use nahi ho saki. Doosri photo chunen."); return; } mod.i[k] = d; apply(); bar(); toast("Photo badal gayi. Save dabana na bhoolein."); });
+    };
+    f.click();
+  }
+
+  /* saving to the shared database (the logged-in owner only) */
+  function put(path, body) {
+    return fetch(DB + "/" + path + ".json?auth=" + encodeURIComponent(tok), { method: "PUT", body: JSON.stringify(body) }).then(function (r) { if (r.status === 401 || r.status === 403) throw new Error("auth"); if (!r.ok) throw new Error("net"); });
+  }
+  function del(path) { return fetch(DB + "/" + path + ".json?auth=" + encodeURIComponent(tok), { method: "DELETE" }).then(function (r) { if (r.status === 401 || r.status === 403) throw new Error("auth"); }); }
+  function fresh() {
+    return fetch(DB + "/content.json").then(function (r) { return r.ok ? r.json() : undefined; }).then(function (v) {
+      if (v === null) { C = { t: {}, i: {} }; return; }
+      if (typeof v !== "string") return;
+      try { var n = JSON.parse(v); if (n && typeof n === "object") C = { t: n.t && typeof n.t === "object" ? n.t : {}, i: n.i && typeof n.i === "object" ? n.i : {} }; } catch (e) {}
+    }).catch(function () {});
+  }
+  function save() {
+    if (!tok || !changes()) return;
+    var b = $("#ed-save"); b.disabled = true; b.textContent = "Save ho raha hai...";
+    fresh().then(function () { return doSave(b); });
+  }
+  function doSave(b) {
+    var ct = JSON.parse(JSON.stringify(C.t)), ci = JSON.parse(JSON.stringify(C.i)), jobs = [], imgs = {};
+    Object.keys(mod.t).forEach(function (k) { if (mod.t[k] === null) delete ct[k]; else ct[k] = mod.t[k]; });
+    Object.keys(mod.i).forEach(function (k) {
+      if (mod.i[k] === null) { delete ci[k]; jobs.push(function () { return del("cimg/" + k); }); }
+      else { ci[k] = Date.now(); imgs[k] = mod.i[k]; jobs.push(function () { return put("cimg/" + k, mod.i[k]); }); }
+    });
+    jobs.reduce(function (p, j) { return p.then(j); }, Promise.resolve())
+      .then(function () { return put("content", JSON.stringify({ t: ct, i: ci })); })
+      .then(function () {
+        Object.keys(imgs).forEach(function (k) { try { localStorage.setItem("ms-cimg-" + k, imgs[k]); } catch (e) {} });
+        Object.keys(mod.i).forEach(function (k) { if (mod.i[k] === null) try { localStorage.removeItem("ms-cimg-" + k); } catch (e) {} });
+        C = { t: ct, i: ci }; try { localStorage.setItem("ms-content-pk", JSON.stringify(C)); } catch (e) {}
+        mod = { t: {}, i: {} }; b.textContent = "Save"; apply(); bar(); toast("Save ho gaya. Customers ko shop kholne par nazar aayega.");
+      }).catch(function (x) {
+        b.textContent = "Save"; bar();
+        if (x && x.message === "auth") { tok = null; bar(); loginUI("Save nahi hua. Ya to Firebase ke naye rules (firebase-rules.txt) publish nahi hue, ya login purana ho gaya. Rules publish ho chuke hon to dobara login karein."); }
+        else toast("Internet ka masla. Dobara Save dabayen.");
+      });
+  }
+
+  document.addEventListener("click", function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    if (t.closest("#ed-bar, #ed-modal .ed-card, #ed-login .ed-card")) return;
+    var m = $("#ed-modal"); if (m && t.closest("#ed-modal")) { m.remove(); return; }
+    var el = t.closest("[data-ed]"), pk = t.closest("[data-ed-pick]"), rs = t.closest("[data-ed-reset]");
+    if (!el && !pk && !rs) return;
+    e.preventDefault(); e.stopPropagation();
+    if (!tok) { loginUI(); return; }
+    if (rs) { mod.i[rs.dataset.edReset] = null; if (!C.i[rs.dataset.edReset]) delete mod.i[rs.dataset.edReset]; apply(); bar(); }
+    else if (pk) pick(pk.dataset.edPick);
+    else openText(el);
+  }, true);
+  document.addEventListener("click", function (e) {
+    var id = e.target && e.target.id; if (!id) return;
+    if (id === "ed-ok") { var o = $("#ed-modal"); if (o) o.remove(); }
+    else if (id === "ed-orig") { var k = cur, ta = $("#ed-ta"); var el = $('[data-ed="' + k + '"]'); setText(k, ""); if (ta && el) { ta.value = el.dataset.o; $("#ed-cnt").textContent = ta.value.length + "/" + limOf(k); } }
+    else if (id === "ed-save") save();
+    else if (id === "ed-exit") { if (!changes() || confirm("Save na hue badlaav chhod kar band karein?")) location.href = location.pathname; }
+    else if (id === "ed-lgo") doLogin();
+    else if (id === "ed-lcancel") location.href = location.pathname;
+  });
+  document.addEventListener("input", function (e) { if (e.target && e.target.id === "ed-ta") { setText(cur, e.target.value); $("#ed-cnt").textContent = e.target.value.length + "/" + limOf(cur); } });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && e.target && (e.target.id === "ed-em" || e.target.id === "ed-pw")) { e.preventDefault(); doLogin(); }
+    if (e.key === "Enter" && e.target && e.target.id === "ed-ta") { e.preventDefault(); var o = $("#ed-modal"); if (o) o.remove(); }
+    if (e.key === "Escape") { var m = $("#ed-modal"); if (m) m.remove(); }
+  });
+  window.addEventListener("beforeunload", function (e) { if (changes()) { e.preventDefault(); e.returnValue = ""; } });
+})();
+
+</script>
 </body>
 </html>

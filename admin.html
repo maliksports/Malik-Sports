@@ -93,6 +93,18 @@ textarea{resize:vertical}
 .tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--line)}.tl li{position:relative;padding:0 0 12px 12px}.tl li::before{content:"";position:absolute;left:-21px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
 #undo{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:401;display:flex;align-items:center;gap:12px;background:#2a292e;color:var(--fg);border:1px solid var(--acc);border-radius:14px;padding:10px 12px 10px 16px;box-shadow:0 12px 30px rgba(0,0,0,.5);width:max-content;max-width:calc(100vw - 24px);font-size:14px}#undo b{color:var(--acc)}
 .chkrow{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--fg);font-weight:600}.chkrow input{display:inline-block;width:22px;height:22px;margin:0;padding:0;accent-color:#00fe66;flex:none}
+.optgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin:2px 0 6px}
+.opt{position:relative;border:1px solid var(--line);border-radius:12px;padding:10px 8px;cursor:pointer;display:flex;flex-direction:column;gap:7px;align-items:center;font-size:12.5px;font-weight:700;text-align:center;background:var(--hi);color:var(--fg);line-height:1.25}
+.opt input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.opt.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset;color:var(--acc)}
+.opt small{font-weight:400;color:var(--mute);font-size:11px}
+.mini{display:grid;gap:3px;width:78px;height:52px}.mini i{display:block;background:#47464a;border-radius:3px}.opt.on .mini i{background:var(--acc);opacity:.85}
+.mini.g1{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}.mini.g2{grid-template-columns:1fr;grid-template-rows:1fr 1fr 1fr}.mini.g2 i{border-radius:3px}
+.mini.g3{grid-template-columns:1fr;grid-template-rows:2fr 1fr}.mini.g4{grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr}.mini.g5{grid-template-columns:1fr 1fr;grid-template-rows:2fr 1fr}.mini.g5 i:first-child{grid-column:1/-1}
+.mini.g2 i{display:flex;gap:3px;background:none!important;padding:0}.mini.g2 i::before{content:"";width:30%;background:#47464a;border-radius:3px}.mini.g2 i::after{content:"";flex:1;margin:3px 0;background:#47464a;border-radius:3px;opacity:.6}.opt.on .mini.g2 i::before,.opt.on .mini.g2 i::after{background:var(--acc)}
+.phbar{height:14px;display:flex;align-items:flex-end;gap:10px;margin:10px 0 2px}.phbox{background:var(--hi);border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:12px;width:120px;transition:height .15s}
+.rng{width:100%;accent-color:#00fe66;margin:8px 0 0}
+.sethead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}.sethead h2{margin:0}
 /* App mode + install sheet */
 #boot-splash{display:none}
 .is-app #boot-splash{display:flex;position:fixed;inset:0;z-index:300;background:radial-gradient(ellipse 90% 50% at 50% 38%,rgba(0,254,102,.20),rgba(0,254,102,.05) 55%,transparent 78%),#0c0c0f;align-items:center;justify-content:center;flex-direction:column;gap:18px;transition:opacity .3s}
@@ -160,7 +172,7 @@ window.MS_HTTPS_URL = "https://maliksports.github.io/Malik-Sports/";   // the ht
 window.MS_ADMIN_URL = "https://maliksports.github.io/Malik-Sports/admin.html";   // admin app yahin se install hoti hai. Shop aur admin ek hi address par hon to Chrome dono ko ek hi app maanta hai ("already installed"), isliye admin ka address shop se ALAG rakhein. Khali ("") karein to isi address se install hogi.
 window.MS_FORCE_HTTPS = false;   // true = http par aane wale visitor apne aap https par chale jayenge. Pehle browser mein https:// wala address khol kar dekh lein ke wo khulta hai, phir true karein.
 try { if (window.MS_FORCE_HTTPS && location.protocol === "http:" && !/^(localhost|127\.|\[::1\])/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash); } catch (e) {}
-window.MS_VERSION = "2026-11-29";   // sirf nishan: upload ke baad admin ke neeche likha nazar aata hai, taake pata chale nayi file lagi ya purani
+window.MS_VERSION = "2026-12-04";   // sirf nishan: upload ke baad admin ke neeche likha nazar aata hai, taake pata chale nayi file lagi ya purani
 /* ============ SHARED DATABASE: paste your 2 Firebase values between the quotes ============ */
 window.MS_DB = "https://malik-sports-default-rtdb.firebaseio.com";   // e.g. https://malik-sports-default-rtdb.firebaseio.com
 window.MS_KEY = "AIzaSyCKHqm-_cjIxPJp403wB-1A8g5nF43P_GY";   // e.g. AIzaSy...
@@ -500,15 +512,60 @@ function noteSheet(x){
 }
 /* Packing slip (A5) for the parcel */
 const SLIPLOGO=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="34" height="34"><defs><radialGradient id="slg" cx="256" cy="240" r="270" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00fe66" stop-opacity=".26"/><stop offset=".55" stop-color="#00fe66" stop-opacity=".08"/><stop offset="1" stop-color="#00fe66" stop-opacity="0"/></radialGradient></defs><rect width="512" height="512" rx="116" fill="#111115"/><rect width="512" height="512" rx="116" fill="url(#slg)"/><g transform="translate(0.00 10.00) scale(1.0)"><path d="M146 322V112L256 244L366 112V322" fill="none" stroke="#00fe66" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/><rect x="209.0" y="402" width="22" height="22" rx="11.0" fill="#e9ecea"/><rect x="245.0" y="382" width="22" height="42" rx="11.0" fill="#e9ecea"/><rect x="281.0" y="358" width="22" height="66" rx="11.0" fill="#00fe66"/></g></svg>`;
-const SLIPCSS=`@page{size:A5;margin:10mm}*{box-sizing:border-box}body{font:13px/1.45 Arial,Helvetica,sans-serif;color:#000;margin:0}.top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}.shop{font-size:20px;font-weight:700}.id{font-size:20px;font-weight:700;text-align:right}.box{border:1px solid #000;border-radius:4px;padding:8px 10px;margin:8px 0}.lbl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#444}.nm{font-size:16px;font-weight:700}table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border-bottom:1px solid #999;padding:5px 4px;text-align:left;vertical-align:top}th{font-size:11px}tr.t td{border-bottom:0;padding:2px 4px}tr.g td{font-weight:700;font-size:15px;border-top:2px solid #000;border-bottom:0}.due{font-size:17px;font-weight:700;border:2px solid #000;padding:8px;text-align:center;margin-top:10px}.sm{font-size:11px;color:#333;margin-top:8px}.pg{page-break-after:always}.pg:last-child{page-break-after:auto}.shop{display:flex;align-items:center;gap:8px}`;
+const SLIPCSS=`@page{size:A5;margin:7mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font:12.5px/1.45 Arial,Helvetica,sans-serif;color:#141516;margin:0}
+.pg{page-break-after:always;position:relative}.pg:last-child{page-break-after:auto}
+.hd{background:#0b0d0c;color:#fff;border-radius:10px 10px 0 0;padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.br{display:flex;align-items:center;gap:9px}.br svg{display:block}
+.wm{font-family:Anton,Impact,"Arial Black",sans-serif;font-size:21px;letter-spacing:.06em;text-transform:uppercase;line-height:1}
+.tg{font-size:8.6px;letter-spacing:.2em;text-transform:uppercase;color:#7ef5ac;margin-top:3px}
+.ti{text-align:right}.ti .k{font-size:8.6px;letter-spacing:.2em;text-transform:uppercase;color:#9aa19d}.ti .n{font-family:Anton,Impact,"Arial Black",sans-serif;font-size:21px;letter-spacing:.04em;line-height:1.05}
+.ac{height:5px;background:linear-gradient(90deg,#00fe66,#00c853 55%,#0b0d0c)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 8px}
+.chip{border:1px solid #cfd3d0;border-radius:99px;padding:3px 10px;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#2b2e2c;background:#f6f7f6}
+.chip.g{background:#d9fbe6;border-color:#8be0ae;color:#06612b}.chip.y{background:#fff1c9;border-color:#f0cf74;color:#6a4800}.chip.k{background:#0b0d0c;border-color:#0b0d0c;color:#7ef5ac}
+.two{display:flex;gap:8px}.card{flex:1;border:1px solid #d3d7d4;border-radius:9px;padding:8px 10px;min-width:0}
+.lbl{font-size:8.6px;letter-spacing:.18em;text-transform:uppercase;color:#6a706c;font-weight:700;margin-bottom:3px}
+.nm{font-size:16px;font-weight:700;line-height:1.2}.ph{font-size:13px;font-weight:700;margin-top:2px;letter-spacing:.02em}.ad{margin-top:2px;word-break:break-word}.ct{display:inline-block;margin-top:3px;background:#0b0d0c;color:#fff;border-radius:5px;padding:1px 8px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.kv{display:flex;justify-content:space-between;gap:8px;padding:2.5px 0;border-bottom:1px dashed #d3d7d4;font-size:11.5px}.kv:last-child{border-bottom:0}.kv span:first-child{color:#6a706c}.kv b{text-align:right;word-break:break-all}
+table{width:100%;border-collapse:separate;border-spacing:0;margin:9px 0 0;border:1px solid #d3d7d4;border-radius:9px;overflow:hidden}
+th{background:#0b0d0c;color:#fff;font-size:9px;letter-spacing:.16em;text-transform:uppercase;padding:6px 8px;text-align:left}
+td{padding:6px 8px;vertical-align:top;border-top:1px solid #e3e6e4}tr:nth-child(even) td{background:#f7f8f7}
+.it{font-weight:700;font-size:12.5px}.iu{font-size:10.5px;color:#6a706c;margin-top:1px}
+.qt{display:inline-block;min-width:24px;text-align:center;background:#0b0d0c;color:#fff;border-radius:6px;padding:1px 6px;font-weight:700}
+.tot{margin:8px 0 0 auto;width:62%;border:1px solid #d3d7d4;border-radius:9px;overflow:hidden}
+.tot .r{display:flex;justify-content:space-between;padding:4px 10px;font-size:12px}.tot .r+.r{border-top:1px solid #eceeed}.tot .gt{background:#0b0d0c;color:#fff;font-size:15px;font-weight:700;padding:7px 10px}.tot .gt span:last-child{color:#7ef5ac}
+.due{margin-top:10px;border-radius:10px;padding:10px 12px;text-align:center;font-size:16px;font-weight:700;letter-spacing:.03em}
+.due.cod{background:#0b0d0c;color:#fff;box-shadow:inset 0 0 0 2px #00fe66}.due.cod b{color:#7ef5ac}.due.ok{background:#d9fbe6;color:#06612b;box-shadow:inset 0 0 0 2px #00b04a}.due.no{background:#fff1c9;color:#6a4800;box-shadow:inset 0 0 0 2px #e2b400}
+.due small{display:block;font-size:10px;font-weight:400;letter-spacing:.04em;margin-top:2px;opacity:.85}
+.ft{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px;padding-top:9px;border-top:2px solid #0b0d0c}
+.ft .tx{font-size:10.5px;color:#454a47;line-height:1.5}.ft .tx b{color:#141516}
+.bc{text-align:center}.bc svg{display:block;margin:0 auto}.bc div{font-size:9px;letter-spacing:.22em;margin-top:2px;color:#454a47}
+.cut{margin-top:9px;border-top:1px dashed #9aa19d;text-align:center;font-size:8.6px;letter-spacing:.22em;text-transform:uppercase;color:#9aa19d;padding-top:3px}`;
+/* Code 39 barcode of the order number (n = narrow, w = wide) */
+const C39={"0":"nnnwwnwnn","1":"wnnwnnnnw","2":"nnwwnnnnw","3":"wnwwnnnnn","4":"nnnwwnnnw","5":"wnnwwnnnn","6":"nnwwwnnnn","7":"nnnwnnwnw","8":"wnnwnnwnn","9":"nnwwnnwnn","A":"wnnnnwnnw","B":"nnwnnwnnw","C":"wnwnnwnnn","D":"nnnnwwnnw","E":"wnnnwwnnn","F":"nnwnwwnnn","G":"nnnnnwwnw","H":"wnnnnwwnn","I":"nnwnnwwnn","J":"nnnnwwwnn","K":"wnnnnnnww","L":"nnwnnnnww","M":"wnwnnnnwn","N":"nnnnwnnww","O":"wnnnwnnwn","P":"nnwnwnnwn","Q":"nnnnnnwww","R":"wnnnnnwwn","S":"nnwnnnwwn","T":"nnnnwnwwn","U":"wwnnnnnnw","V":"nwwnnnnnw","W":"wwwnnnnnn","X":"nwnnwnnnw","Y":"wwnnwnnnn","Z":"nwwnwnnnn","-":"nwnnnnwnw",".":"wwnnnnwnn"," ":"nwwnnnwnn","*":"nwnnwnwnn"};
+function barcode(txt,h){
+  const s="*"+String(txt||"").toUpperCase().replace(/[^0-9A-Z\-. ]/g,"")+"*",N=1.5,W=3.6;let x=0,r="";
+  for(const ch of s){const p=C39[ch];if(!p)continue;for(let i=0;i<9;i++){const w=p[i]==="w"?W:N;if(i%2===0)r+=`<rect x="${x.toFixed(2)}" y="0" width="${w}" height="${h}" fill="#0b0d0c"/>`;x+=w}x+=N}
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.min(x,170).toFixed(0)}" height="${h}" viewBox="0 0 ${x.toFixed(2)} ${h}" preserveAspectRatio="none">${r}</svg>`;
+}
+function fmtWa(n){n=String(n||"").replace(/\D/g,"");return /^92\d{10}$/.test(n)?"+92 "+n.slice(2,5)+" "+n.slice(5):n}
 function slipPart(x){
   const c=x.customer||{},T=x.totals||{},cod=x.pay&&x.pay.method==="cod",shop=(window.MS_EMAIL&&window.MS_EMAIL.shop)||"Malik Sports",pm=esc(PAYN[x.pay.method]||x.pay.method);
-  const when=new Date(x.placedAt).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
-  const rows=(x.lines||[]).map(l=>`<tr><td>${esc(l.name)}</td><td style="text-align:center">${l.qty}</td><td style="text-align:right">${money(l.price*l.qty)}</td></tr>`).join("");
-  const due=cod?`COLLECT ON DELIVERY: ${money(T.total)}`:x.payOk?`PREPAID (${pm}) - collect Rs 0`:`PAYMENT NOT VERIFIED YET (${pm})`;
-  const line=(k,v)=>`<tr class="t"><td colspan="2" style="text-align:right">${k}</td><td style="text-align:right">${v}</td></tr>`;
-  const ship=(T.shipping||0)+(T.tax||0);
-  return `<section class="pg"><div class="top"><div><div class="shop">${SLIPLOGO}<span>${esc(shop)}</span></div><div class="sm" style="margin:2px 0 0">Packing slip</div></div><div><div class="id">#${esc(x.id)}</div><div class="sm" style="margin:2px 0 0;text-align:right">${esc(when)}</div></div></div><div class="box"><div class="lbl">Ship to</div><div class="nm">${esc(c.name)}</div><div>${esc(c.phone)}</div><div>${esc(c.address)}</div><div><b>${esc(c.city)}</b></div></div><table><tr><th>Item</th><th style="text-align:center;width:36px">Qty</th><th style="text-align:right;width:80px">Amount</th></tr>${rows}${line("Subtotal",money(T.sub))}${x.voucher?line("Voucher "+esc(x.voucher.code),"-"+money(x.voucher.discount)):""}${line("Delivery",money(ship))}<tr class="g"><td colspan="2" style="text-align:right">Total</td><td style="text-align:right">${money(T.total)}</td></tr></table><div class="due">${due}</div>${(x.courier||x.tracking)?`<div class="sm">Courier: <b>${esc(x.courier||"-")}</b>${x.tracking?" · Tracking: <b>"+esc(x.tracking)+"</b>":""}</div>`:""}<div class="sm">Thank you for shopping with ${esc(shop)}.</div></section>`;
+  const when=new Date(x.placedAt),d1=when.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}),t1=when.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+  const rows=(x.lines||[]).map(l=>`<tr><td><div class="it">${esc(l.name)}</div><div class="iu">${money(l.price)} each</div></td><td style="text-align:center"><span class="qt">${l.qty}</span></td><td style="text-align:right;font-weight:700">${money(l.price*l.qty)}</td></tr>`).join("");
+  const nItems=(x.lines||[]).reduce((s,l)=>s+(l.qty||0),0),ship=(T.shipping||0)+(T.tax||0),exp=x.delivery==="express";
+  const due=cod?`<div class="due cod">COLLECT ON DELIVERY<br><b style="font-size:21px">${money(T.total)}</b><small>Cash Rs ${Math.round(T.total).toLocaleString("en-PK")} lein, receipt customer ko dein</small></div>`
+    :x.payOk?`<div class="due ok">PREPAID via ${pm} &middot; COLLECT Rs 0<small>Payment verify ho chuki hai</small></div>`
+    :`<div class="due no">PAYMENT NOT VERIFIED YET (${pm})<small>Dispatch se pehle payment check karein</small></div>`;
+  const kv=(k,v)=>v?`<div class="kv"><span>${k}</span><b>${v}</b></div>`:"";
+  const wa=fmtWa(setts().wa||SETD.wa),chip=(t,k)=>`<span class="chip${k?" "+k:""}">${t}</span>`;
+  return `<section class="pg"><div class="hd"><div class="br">${SLIPLOGO.replace('width="34" height="34"','width="40" height="40"')}<div><div class="wm">${esc(shop)}</div><div class="tg">Cricket &middot; Football &middot; Sports</div></div></div><div class="ti"><div class="k">Order slip</div><div class="n">#${esc(x.id)}</div></div></div><div class="ac"></div>
+<div class="chips">${cod?chip("Cash on delivery","k"):x.payOk?chip("Paid &middot; "+pm,"g"):chip("Payment pending &middot; "+pm,"y")}${chip(exp?"Express delivery":"Standard delivery",exp?"y":"")}${chip(nItems+" item"+(nItems===1?"":"s"))}</div>
+<div class="two"><div class="card" style="flex:1.35"><div class="lbl">Ship to</div><div class="nm">${esc(c.name)}</div><div class="ph">${esc(c.phone)}</div><div class="ad">${esc(c.address)}</div><div class="ct">${esc(c.city)}</div></div><div class="card"><div class="lbl">Order details</div>${kv("Date",esc(d1))}${kv("Time",esc(t1))}${kv("Payment",pm)}${kv("Courier",esc(x.courier||""))}${kv("Tracking",esc(x.tracking||""))}</div></div>
+<table><tr><th>Item</th><th style="text-align:center;width:42px">Qty</th><th style="text-align:right;width:84px">Amount</th></tr>${rows}</table>
+<div class="tot"><div class="r"><span>Subtotal</span><span>${money(T.sub)}</span></div>${x.voucher?`<div class="r"><span>Voucher ${esc(x.voucher.code)}</span><span>-${money(x.voucher.discount)}</span></div>`:""}<div class="r"><span>Delivery</span><span>${ship?money(ship):"FREE"}</span></div><div class="r gt"><span>Total</span><span>${money(T.total)}</span></div></div>
+${due}
+<div class="ft"><div class="tx"><b>Thank you for shopping with ${esc(shop)}!</b><br>Exchange 30 din ke andar, ye slip sath rakhein.<br>Madad: WhatsApp ${esc(wa)}</div><div class="bc">${barcode(x.id,34)}<div>${esc(x.id)}</div></div></div></section>`;
 }
 function slipHTML(x){return slipsHTML([x])}
 function slipsHTML(list){return `<!doctype html><html><head><meta charset="utf-8"><title>Slips</title><style>${SLIPCSS}</style></head><body>${list.map(slipPart).join("")}</body></html>`}
@@ -763,7 +820,31 @@ document.addEventListener("click",e=>{
     wr("ms-products-pk",P);main();toast(hit.length+" product(s) ke price badal gaye");
   }
   else if(a==="setsave"){saveSettings()}
-  else if(a==="setreset"){if(confirm("Sab settings default par wapas karein? (delivery, WhatsApp, payment numbers, announcement)")){wr("ms-settings-pk",{});main();toast("Settings default par wapas")}}
+  else if(a==="setmenu"){
+    sheet(`<p class="mute" style="margin:0">Settings ke options</p>`,"Settings menu",`<div class="dlg-acts"><button class="btn bad" data-a="setreset">Reset settings</button><button class="btn" data-a="shopedit">Shop ki main screen edit karein</button><button class="btn" data-a="sheet-close">Band karein</button></div>`);
+  }
+  else if(a==="setreset"){
+    sheet(`<p style="margin:0 0 10px"><b>Reset settings:</b> delivery, WhatsApp, payment numbers, announcement, products ka style aur photo size, sab <b>pehle wali (default) settings</b> par wapas chale jayenge. Shop ki edit ki hui text/photo is se nahi badlegi.</p><p style="margin:0 0 10px">Pakki tasdeeq ke liye apne admin login ka <b>Email</b> aur <b>Password</b> dalein.</p><label for="dem">Email<input id="dem" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"></label><label for="dpw" style="margin-top:10px">Password<input id="dpw" type="password" autocomplete="current-password"></label><div id="derr" class="err" role="alert"></div>`,
+      "Settings reset karein",`<div class="dlg-acts"><button class="btn bad" data-a="setreset-go">Haan, reset karein</button><button class="btn" data-a="sheet-close">Nahi, rehne dein</button></div>`);
+    setTimeout(()=>{const e=$("#dem");if(e)e.focus()},60);
+  }
+  else if(a==="setreset-go"){
+    const em=($("#dem")||{}).value,pw=($("#dpw")||{}).value,er=$("#derr");
+    if(!em||!pw){er.textContent="Email aur password dono dalein.";return}
+    const back=m=>{t.disabled=false;t.textContent="Haan, reset karein";er.textContent=m};
+    t.disabled=true;t.textContent="Check ho raha hai…";er.textContent="";
+    msVerify(em.trim(),pw).then(()=>{
+      wr("ms-settings-pk",{});const o=$("#install-sheet");if(o)o.remove();main();toast("Settings reset ho gayi (default par wapas)");
+    },x=>{
+      const m=x&&x.message;
+      back(m==="login"?"Email ya password ghalat hai. Settings nahi badli.":m==="many"?"Bohat zyada koshishein ho gayin. Thori der baad dobara koshish karein.":m==="setup"?"Setup values admin.html ke upar missing hain.":"Internet ka masla hai. Check karke dobara koshish karein.");
+    });
+  }
+  else if(a==="shopedit"){
+    const o=$("#install-sheet");if(o)o.remove();
+    let u="index.html?edit=1";try{u=new URL("index.html?edit=1",location.href).href}catch(e){}
+    const w=window.open(u,"_blank");if(!w)toast("Popup block hua. Browser mein popup allow karein.");
+  }
   else if(a==="tab"){tab=v;try{history.replaceState(null,"","#"+v)}catch(e){}main()}
   else if(a==="flt"){flt=v;main()}
   else if(a==="st"){
@@ -845,15 +926,25 @@ const costs=()=>{const c=rd("ms-costs-pk",{});return c&&typeof c==="object"&&!Ar
 const costNote=p=>{const c=costs()[p.id];return typeof c==="number"?` · Cost ${money(c)} · Munafa <b style="color:${p.price-c>=0?"var(--acc)":"var(--err)"}">${money(p.price-c)}</b>`:""};
 
 /* Settings tab */
+const STYLES=[["grid","Grid","2 column",'<div class="mini g1"><i></i><i></i><i></i><i></i></div>'],["list","List","photo side par",'<div class="mini g2"><i></i><i></i><i></i></div>'],["big","Bada","ek ek bada card",'<div class="mini g3"><i></i><i></i></div>'],["tiles","Tiles","chhote, tez",'<div class="mini g4"><i></i><i></i><i></i><i></i><i></i><i></i></div>'],["mag","Magazine","pehla bada",'<div class="mini g5"><i></i><i></i><i></i></div>']];
+const PSIZES=[["s","Chhota","112 px"],["m","Darmiyana","150 px"],["l","Bada","220 px"],["c","Custom","apni marzi"],["o","Original","poori, apni shakal"]];
+function phTxt(z,h){return z==="c"?(h||150)+" px":z==="o"?"photo apni asli shakal mein":({s:112,m:150,l:220}[z]||150)+" px"}
 function settingsView(){
   const s=setts(),val=(k,d)=>esc(s[k]!==undefined&&s[k]!==null&&s[k]!==""?s[k]:d),ep=(s.easypaisa&&s.easypaisa.no)||SETD.ep,jc=(s.jazzcash&&s.jazzcash.no)||SETD.jc;
-  return (window.msRulesOld?`<div class="card" style="box-shadow:inset 0 0 0 1px var(--err)"><b style="color:var(--err)">Settings online save nahi ho sakti</b><p class="mute sm" style="margin:6px 0 0">Firebase ke naye <b>rules</b> (firebase-rules.txt) publish karna baqi hai. Publish karne ke baad page refresh karein.</p></div>`:"")+
-  `<div class="card"><h2>Delivery</h2><p class="mute sm" style="margin:-4px 0 12px">Shop ke cart, checkout aur Help page mein ye raqam nazar aati hain.</p><div class="grid"><label>Standard delivery (Rs)<input id="st-ship" type="number" min="0" step="1" inputmode="numeric" value="${val("ship",SETD.ship)}"></label><label>Express delivery (Rs)<input id="st-exp" type="number" min="0" step="1" inputmode="numeric" value="${val("exp",SETD.exp)}"></label><label>Free delivery is raqam se upar (Rs)<input id="st-free" type="number" min="1" step="1" inputmode="numeric" value="${val("free",SETD.free)}"></label></div></div>
+  const sty=STYLES.some(x=>x[0]===s.style)?s.style:"grid",pz=PSIZES.some(x=>x[0]===s.pz)?s.pz:"m",ph=Math.min(480,Math.max(80,Number(s.ph)||150)),pf=s.pf==="cover"?"cover":"contain";
+  return `<div class="sethead"><div><h2>Settings</h2><div class="mute sm">Shop ki saari settings yahan hain</div></div><button class="btn kebab" data-a="setmenu" aria-label="Settings menu" aria-haspopup="dialog">&#8942;</button></div>`+(window.msRulesOld?`<div class="card" style="box-shadow:inset 0 0 0 1px var(--err)"><b style="color:var(--err)">Settings online save nahi ho sakti</b><p class="mute sm" style="margin:6px 0 0">Firebase ke naye <b>rules</b> (firebase-rules.txt) publish karna baqi hai. Publish karne ke baad page refresh karein.</p></div>`:"")+
+  `<div class="card"><h2>Shop ki screen</h2><button class="btn pri" data-a="shopedit" style="width:100%">&#9998; Main screen edit karein</button><p class="mute sm" style="margin:8px 0 0">Shop khulega. Wahan koi bhi text ya photo par dabayen aur badal dein (heading, line, hero ki photo). Pehli baar email aur password dalna hoga.</p></div>
+  <div class="card"><h2>Products ka style</h2><p class="mute sm" style="margin:-4px 0 10px">Home aur Shop page par products customer ko is tarah nazar aayenge. Chun kar neeche Save dabayen.</p><div class="optgrid" id="st-styles">${STYLES.map(x=>`<label class="opt${x[0]===sty?" on":""}"><input type="radio" name="st-style" value="${x[0]}"${x[0]===sty?" checked":""}>${x[3]}<span>${x[1]}<br><small>${x[2]}</small></span></label>`).join("")}</div></div>
+  <div class="card"><h2>Photo ka size</h2><p class="mute sm" style="margin:-4px 0 10px">Products ki photo cards mein kitni bari dikhe. Photo kholne (zoom) par hamesha poori photo nazar aati hai.</p><div class="optgrid" id="st-sizes">${PSIZES.map(x=>`<label class="opt${x[0]===pz?" on":""}"><input type="radio" name="st-pz" value="${x[0]}"${x[0]===pz?" checked":""}><span>${x[1]}<br><small>${x[2]}</small></span></label>`).join("")}</div>
+  <div id="st-phwrap"${pz==="c"?"":" hidden"}><label for="st-ph" style="margin-top:12px">Custom photo ki unchai: <b id="st-phv">${ph} px</b></label><input id="st-ph" class="rng" type="range" min="80" max="480" step="10" value="${ph}"></div>
+  <div class="phbar"><div class="phbox" id="st-phbox" style="height:${pz==="o"?60:Math.round(({s:112,m:150,l:220}[pz]||ph)*.4)}px">${phTxt(pz,ph)}</div><span class="mute sm">andaza (preview)</span></div>
+  <h2 style="margin-top:16px;font-size:18px">Photo card mein kaise baithe</h2><div class="optgrid" id="st-fits"><label class="opt${pf==="contain"?" on":""}"><input type="radio" name="st-pf" value="contain"${pf==="contain"?" checked":""}><span>Poori photo<br><small>kuch kate nahi (behtar)</small></span></label><label class="opt${pf==="cover"?" on":""}"><input type="radio" name="st-pf" value="cover"${pf==="cover"?" checked":""}><span>Card bhar dein<br><small>kinare kat sakte hain</small></span></label></div></div>
+  <div class="card"><h2>Delivery</h2><p class="mute sm" style="margin:-4px 0 12px">Shop ke cart, checkout aur Help page mein ye raqam nazar aati hain.</p><div class="grid"><label>Standard delivery (Rs)<input id="st-ship" type="number" min="0" step="1" inputmode="numeric" value="${val("ship",SETD.ship)}"></label><label>Express delivery (Rs)<input id="st-exp" type="number" min="0" step="1" inputmode="numeric" value="${val("exp",SETD.exp)}"></label><label>Free delivery is raqam se upar (Rs)<input id="st-free" type="number" min="1" step="1" inputmode="numeric" value="${val("free",SETD.free)}"></label></div></div>
   <div class="card"><h2>WhatsApp aur payment numbers</h2><div class="grid"><label>WhatsApp number (92 se shuru)<input id="st-wa" inputmode="numeric" maxlength="15" value="${val("wa",SETD.wa)}" placeholder="923330666674"></label><label>Easypaisa number<input id="st-ep" maxlength="20" value="${esc(ep)}"></label><label>JazzCash number<input id="st-jc" maxlength="20" value="${esc(jc)}"></label></div></div>
   <div class="card"><h2>Announcement aur shop band</h2><label class="chkrow"><input id="st-annon" type="checkbox"${s.annOn?" checked":""}>Shop ke upar announcement dikhayein</label><label style="margin-top:10px">Announcement likhein<input id="st-ann" maxlength="200" value="${esc(s.ann||"")}" placeholder="jaise: Eid sale! EID10 code se 10% off"></label>
   <label class="chkrow" style="margin-top:16px"><input id="st-closed" type="checkbox"${s.closed?" checked":""}>Shop abhi band hai (peela notice dikhayein)</label><label style="margin-top:10px">Band hone ka message (khali = default)<input id="st-cmsg" maxlength="200" value="${esc(s.closedMsg||"")}" placeholder="jaise: Shop Peer tak band hai"></label></div>
   <div class="card"><h2>Kam stock ka alert</h2><label>Jab stock itna ya is se kam ho jaye (phone par alert aayega)<input id="st-low" type="number" min="0" step="1" inputmode="numeric" value="${val("lowAt",SETD.lowAt)}"></label></div>
-  <p id="st-err" class="err" role="alert"></p><div class="acts" style="margin-top:0"><button class="btn pri" data-a="setsave">Settings save karein</button><button class="btn" data-a="setreset">Default par wapas</button></div>
+  <p id="st-err" class="err" role="alert"></p><div class="acts" style="margin-top:0"><button class="btn pri" data-a="setsave" style="width:100%">Settings save karein</button></div>
   <p class="mute sm">Save karne ke baad customers ko naya set-up shop kholne par nazar aata hai (shop apne aap check karta hai).</p>`;
 }
 function saveSettings(){
@@ -865,6 +956,9 @@ function saveSettings(){
   const o={wa,annOn:$("#st-annon").checked,ann:($("#st-ann").value||"").trim().slice(0,200),closed:$("#st-closed").checked,closedMsg:($("#st-cmsg").value||"").trim().slice(0,200)};
   if(ship!==null)o.ship=ship;if(exp!==null)o.exp=exp;if(free!==null)o.free=free;if(low!==null)o.lowAt=low;
   if(ep)o.easypaisa={no:ep};if(jc)o.jazzcash={no:jc};
+  const pick=(n,d)=>{const e=document.querySelector(`input[name="${n}"]:checked`);return e?e.value:d};
+  const sty=pick("st-style","grid"),pz=pick("st-pz","m"),pf=pick("st-pf","contain");
+  if(STYLES.some(x=>x[0]===sty)&&sty!=="grid")o.style=sty;if(PSIZES.some(x=>x[0]===pz)&&pz!=="m")o.pz=pz;if(pz==="c")o.ph=Math.min(480,Math.max(80,Math.round(Number($("#st-ph").value)||150)));if(pf==="cover")o.pf="cover";
   wr("ms-settings-pk",o);toast("Settings save ho gayi");main();
 }
 
@@ -964,7 +1058,18 @@ function sheet(html,title,foot){
   document.body.appendChild(d);
 }
 document.addEventListener("click",e=>{if(e.target&&e.target.id==="install-sheet")e.target.remove()});
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&(e.target.id==="dpw"||e.target.id==="dem")){e.preventDefault();const b=$("[data-a=odel-go]");if(b&&!b.disabled)b.click()}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&(e.target.id==="dpw"||e.target.id==="dem")){e.preventDefault();const b=$("[data-a=odel-go],[data-a=setreset-go]");if(b&&!b.disabled)b.click()}});
+/* Settings tab: radio options light up, the custom photo slider shows its value */
+document.addEventListener("change",e=>{
+  const t=e.target;if(!t||t.tagName!=="INPUT"||t.type!=="radio"||!t.closest(".optgrid"))return;
+  t.closest(".optgrid").querySelectorAll(".opt").forEach(l=>l.classList.toggle("on",l.contains(t)&&t.checked));
+  if(t.name==="st-pz"){const w=$("#st-phwrap");if(w)w.hidden=t.value!=="c";phPrev()}
+});
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="st-ph")phPrev()});
+function phPrev(){
+  const z=(document.querySelector('input[name="st-pz"]:checked')||{}).value||"m",r=$("#st-ph"),h=r?Number(r.value):150,b=$("#st-phbox"),v=$("#st-phv");
+  if(v)v.textContent=h+" px";if(b){b.style.height=(z==="o"?60:Math.round(({s:112,m:150,l:220}[z]||h)*.4))+"px";b.textContent=phTxt(z,h)}
+}
 /* Shop app and admin app must live on different addresses, or Chrome treats them as one app. */
 function adminHome(){
   try{
