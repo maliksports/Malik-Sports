@@ -3,7 +3,7 @@
    admin.html is never cached, so you always see live orders.
    If the internet is off, BOTH the shop and the admin app open the friendly offline page (offline.html)
    instead of a browser error. The offline page is saved on the phone the first time the app is opened online. */
-var V = "ms-v5";
+var V = "ms-v6";
 var OFFLINE = "offline.html";
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(V).then(function (c) { return c.add(new Request(OFFLINE, { cache: "reload" })).catch(function () {}); }).then(function () { return self.skipWaiting(); }));

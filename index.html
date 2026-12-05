@@ -286,6 +286,100 @@ html.dark .ed-card { background: #1d1d1d; color: #f2f2f2; }
 .ed-err { color: #b00020; font-size: 13px; min-height: 18px; margin: 2px 0 6px; }
 #ed-toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 600; background: #00fe66; color: #00210c; font-weight: 800; padding: 10px 16px; border-radius: 12px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.3); max-width: calc(100vw - 28px); }
 </style>
+<style id="r4-css">
+/* ===== Round 4: navigation, search, snackbar, sale chips ===== */
+#app-header { transition: transform .28s cubic-bezier(.4,0,.2,1); will-change: transform; }
+#app-header.hdr-hide { transform: translateY(-105%); }
+@media (min-width: 768px) { #app-header.hdr-hide { transform: none; } }
+@media (max-width: 379px) { #lang-btn { display: none; } }
+@media (max-width: 767px) { body.on-stack #lang-btn { display: none; } }
+.so-none .material-symbols-outlined { display: flex !important; justify-content: center; }
+:focus-visible { outline: 2px solid #00707e; outline-offset: 2px; }
+html.dark :focus-visible { outline-color: #00fe66; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+.sbar { display: flex; align-items: center; gap: 10px; width: 100%; height: 48px; padding: 0 14px; margin-bottom: 14px; border-radius: 14px; background: rgb(var(--c-surface-container)); color: rgb(var(--c-on-surface-variant)); text-align: left; font-size: 14px; box-shadow: inset 0 0 0 1px rgb(var(--c-surface-variant)); transition: box-shadow .15s, transform .12s; }
+.sbar:hover { box-shadow: inset 0 0 0 2px rgb(var(--c-secondary-container)); }
+.sbar:active { transform: scale(.99); }
+.sbar .sbar-t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sbar-k { display: none; font-size: 11px; font-weight: 800; border: 1px solid rgb(var(--c-outline)); border-radius: 6px; padding: 1px 7px; color: rgb(var(--c-outline)); }
+@media (min-width: 768px) { .sbar-k { display: inline-block; } }
+html.so-lock { overflow: hidden; }
+#search-ov { position: fixed; inset: 0; z-index: 130; background: rgb(var(--c-surface)); display: flex; flex-direction: column; animation: r4in .18s ease-out; }
+@keyframes r4in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.so-top { display: flex; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top,0px) + 10px) 12px 10px; border-bottom: 1px solid rgb(var(--c-surface-variant)); }
+.so-x { width: 42px; height: 42px; border-radius: 99px; display: flex; align-items: center; justify-content: center; background: rgb(var(--c-surface-container)); flex: none; }
+.so-field { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 8px 0 12px; border-radius: 14px; background: rgb(var(--c-surface-container)); box-shadow: inset 0 0 0 2px rgb(var(--c-secondary-container)); }
+.so-field input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; box-shadow: none; font-size: 16px; color: rgb(var(--c-on-surface)); padding: 0; }
+.so-field input::-webkit-search-cancel-button { display: none; }
+.so-field > button { width: 30px; height: 30px; border-radius: 99px; display: flex; align-items: center; justify-content: center; background: rgb(var(--c-surface-variant)); flex: none; }
+.so-body { flex: 1; overflow: auto; padding: 6px 14px calc(env(safe-area-inset-bottom,0px) + 24px); max-width: 720px; width: 100%; margin: 0 auto; }
+.so-h { display: flex; align-items: center; justify-content: space-between; margin: 16px 0 8px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgb(var(--c-outline)); }
+.so-h button { font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: none; color: rgb(var(--c-on-surface)); text-decoration: underline; }
+.so-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.so-chips button { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 99px; background: rgb(var(--c-surface-container)); font-size: 13px; font-weight: 700; color: rgb(var(--c-on-surface)); }
+.so-chips button .material-symbols-outlined { font-size: 16px; color: rgb(var(--c-outline)); }
+.so-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; border-radius: 14px; text-align: left; }
+.so-row:hover, .so-row:active { background: rgb(var(--c-surface-container)); }
+.so-pic { position: relative; width: 56px; height: 56px; border-radius: 12px; background: rgb(var(--c-surface-container-lowest)); overflow: hidden; flex: none; box-shadow: inset 0 0 0 1px rgb(var(--c-surface-variant)); }
+.so-pic > div { position: absolute; inset: 0; padding: 3px; }
+.so-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.so-t b { font-size: 14px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.so-t small { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--c-outline)); }
+.so-p { font-family: Anton, Impact, sans-serif; font-size: 16px; white-space: nowrap; text-align: right; line-height: 1.05; }
+.so-p s { display: block; font-family: Inter, system-ui, sans-serif; font-size: 11px; font-weight: 600; color: rgb(var(--c-outline)); }
+.so-all { display: block; width: 100%; margin-top: 12px; padding: 14px; border-radius: 14px; background: rgb(var(--c-secondary-container)); color: rgb(var(--c-on-secondary)); font-weight: 800; text-transform: uppercase; letter-spacing: .06em; font-size: 13px; }
+.so-none { text-align: center; padding: 36px 12px; color: rgb(var(--c-on-surface-variant)); font-size: 14px; line-height: 1.5; }
+.so-none .material-symbols-outlined { font-size: 40px; color: rgb(var(--c-outline)); display: block; margin: 0 auto 8px; }
+#snack { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom,0px) + 92px); transform: translate(-50%, 16px); opacity: 0; pointer-events: none; z-index: 62; display: flex; align-items: center; gap: 10px; width: min(92vw, 420px); padding: 8px; border-radius: 16px; background: #141414; color: #fff; box-shadow: 0 12px 36px rgba(0,0,0,.34); transition: opacity .2s, transform .2s; }
+#snack.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+#snack .sn-pic { position: relative; width: 42px; height: 42px; border-radius: 10px; background: #fff; overflow: hidden; flex: none; display: flex; align-items: center; justify-content: center; }
+#snack .sn-pic img { width: 100%; height: 100%; object-fit: contain; }
+#snack .sn-pic > div { position: absolute; inset: 0; padding: 2px; }
+#snack .sn-ic { width: 42px; height: 42px; border-radius: 10px; background: rgba(255,255,255,.12); display: flex; align-items: center; justify-content: center; flex: none; }
+#snack .sn-t { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+#snack .sn-t b { font-size: 13px; }
+#snack .sn-t small { font-size: 12px; opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#snack > button { flex: none; padding: 10px 14px; border-radius: 12px; background: #00fe66; color: #00210c; font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+@media (min-width: 768px) { #snack { bottom: 24px; } }
+#to-top { position: fixed; left: 14px; bottom: calc(env(safe-area-inset-bottom,0px) + 92px); z-index: 45; width: 44px; height: 44px; border-radius: 99px; background: rgb(var(--c-surface)); color: rgb(var(--c-on-surface)); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(0,0,0,.25), inset 0 0 0 1px rgb(var(--c-surface-variant)); opacity: 0; transform: translateY(10px) scale(.9); pointer-events: none; transition: opacity .2s, transform .2s; }
+#to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+@media (min-width: 768px) { #to-top { bottom: 24px; left: 24px; } }
+.pc .pp .psale { position: absolute; left: 6px; bottom: 6px; z-index: 2; background: #e11d48; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 6px; }
+.pc .pp .plow { position: absolute; right: 6px; bottom: 6px; z-index: 2; background: rgb(var(--c-error-container)); color: rgb(var(--c-error)); font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; }
+.pc .pr { display: flex; flex-direction: column; line-height: 1.05; }
+.pc .pr s, .pw { font-family: Inter, system-ui, sans-serif; font-size: 11px; font-weight: 600; color: rgb(var(--c-outline)); text-decoration: line-through; letter-spacing: 0; }
+</style>
+<style id="r4b-css">
+/* ===== Round 4 (2): rails, sale banner, receipt ===== */
+.rail { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 8px; -webkit-overflow-scrolling: touch; }
+.rail-i { flex: none; width: 168px; scroll-snap-align: start; display: flex; }
+.rail-i > .pc { width: 100%; }
+.saleb { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 8px; border-radius: 14px; background: linear-gradient(90deg, #e11d48, #9f1239); color: #fff; font-size: 14px; }
+.saleb b { font-weight: 800; }
+.saleb .sb-cd { flex: none; text-align: right; line-height: 1.1; }
+.saleb .sb-cd small { display: block; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
+.sv-note { margin-top: 10px; padding: 8px 12px; border-radius: 10px; text-align: center; font-size: 12px; font-weight: 800; background: rgb(var(--c-primary-container)); color: rgb(var(--c-secondary-container)); }
+#rcpt { display: none; }
+@media print {
+  body.print-rcpt > *:not(#rcpt) { display: none !important; }
+  body.print-rcpt #rcpt { display: block !important; position: static; }
+  @page { margin: 12mm; }
+}
+#rcpt { background: #fff; color: #111; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.45; max-width: 640px; margin: 0 auto; }
+#rcpt .rc-head { display: flex; align-items: center; gap: 12px; border-bottom: 3px solid #111; padding-bottom: 10px; }
+#rcpt .rc-head h1 { margin: 0; font-size: 22px; letter-spacing: .04em; text-transform: uppercase; }
+#rcpt .rc-head small { color: #555; display: block; }
+#rcpt .rc-meta { display: flex; justify-content: space-between; gap: 16px; margin: 14px 0; }
+#rcpt .rc-meta div { flex: 1; }
+#rcpt h2 { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #555; margin: 0 0 4px; }
+#rcpt table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+#rcpt th { text-align: left; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #555; border-bottom: 1px solid #111; padding: 6px 4px; }
+#rcpt td { padding: 7px 4px; border-bottom: 1px solid #ddd; vertical-align: top; }
+#rcpt .r { text-align: right; white-space: nowrap; }
+#rcpt .rc-tot td { border: 0; padding: 3px 4px; }
+#rcpt .rc-grand td { border-top: 2px solid #111; font-size: 16px; font-weight: 800; padding-top: 8px; }
+#rcpt .rc-foot { margin-top: 18px; padding-top: 10px; border-top: 1px dashed #999; text-align: center; color: #444; font-size: 12px; }
+</style>
 <style>[hidden]{display:none!important}</style>
 <script>
 /* ============ EMAIL SETUP: paste your 3 EmailJS values between the quotes ============ */
@@ -330,7 +424,7 @@ window.MS_NTFY = "malik-sports-akivmv6xef29q7w357";
 window.MS_HTTPS_URL = "https://maliksports.github.io/Malik-Sports/";   // the https address of your site (installing as an app works only on https)
 window.MS_FORCE_HTTPS = false;   // true = http par aane wale visitor apne aap https par chale jayenge. Pehle browser mein https:// wala address khol kar dekh lein ke wo khulta hai, phir true karein.
 try { if (window.MS_FORCE_HTTPS && location.protocol === "http:" && !/^(localhost|127\.|\[::1\])/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash); } catch (e) {}
-window.MS_VERSION = "2026-12-04";   // sirf nishan: Help page ke neeche likha nazar aata hai, taake pata chale nayi file lagi ya purani
+window.MS_VERSION = "2026-12-05";   // sirf nishan: Help page ke neeche likha nazar aata hai, taake pata chale nayi file lagi ya purani
 window.MS_GA = "";   // Google Analytics ID (jaise G-XXXXXXXXXX). Khali = analytics band. Bharne se pehle apni privacy ka khayal rakhein.
 try { var _ga = String(window.MS_GA || ""); if (/^G-[A-Z0-9]{6,14}$/.test(_ga)) { var _gs = document.createElement("script"); _gs.async = true; _gs.src = "https://www.googletagmanager.com/gtag/js?id=" + _ga; document.head.appendChild(_gs); window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); }; window.gtag("js", new Date()); window.gtag("config", _ga, { anonymize_ip: true }); } } catch (e) {}
 /* ============ SHARED DATABASE: paste your Firebase database address between the quotes ============ */
@@ -425,11 +519,13 @@ function msSha256(s){
     <nav class="hidden md:flex items-center gap-1" aria-label="Main">
       <a href="#home" data-tab="home" class="px-4 py-2 rounded-full font-label-lg text-label-lg uppercase tracking-wider transition-colors">Home</a>
       <a href="#shop" data-tab="shop" class="px-4 py-2 rounded-full font-label-lg text-label-lg uppercase tracking-wider transition-colors">Shop</a>
+      <a href="#saved" data-tab="saved" class="px-4 py-2 rounded-full font-label-lg text-label-lg uppercase tracking-wider transition-colors">Saved</a>
       <a href="#track" data-tab="track" class="px-4 py-2 rounded-full font-label-lg text-label-lg uppercase tracking-wider transition-colors">Track</a>
       <a href="#cart" data-tab="cart" class="px-4 py-2 rounded-full font-label-lg text-label-lg uppercase tracking-wider transition-colors">Cart</a>
     </nav>
     <div class="flex items-center gap-space-xs shrink-0">
-      <button type="button" id="lang-btn" data-ms="notr" data-act="lang" aria-label="Change language" class="h-10 px-3.5 rounded-full bg-surface-container text-[12px] font-bold uppercase tracking-wider hover:bg-surface-container-high transition-colors">Roman</button>
+      <button type="button" id="search-btn" data-act="search-open" aria-label="Search products" class="flex items-center justify-center w-10 h-10 rounded-full bg-surface-container hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined">search</span></button>
+      <button type="button" id="lang-btn" data-ms="notr" data-act="lang" aria-label="Change language" class="h-10 px-2.5 rounded-full bg-surface-container text-[12px] font-bold uppercase tracking-wider hover:bg-surface-container-high transition-colors">Roman</button>
       <a href="#cart" aria-label="Open cart" class="relative flex items-center justify-center w-10 h-10 rounded-full bg-surface-container hover:bg-surface-container-high transition-colors">
         <span class="material-symbols-outlined">shopping_bag</span>
         <span id="bag-count" class="absolute -top-1 -right-1 font-label-md min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center font-bold text-[11px] transition-transform">0</span>
@@ -441,6 +537,8 @@ function msSha256(s){
         <div id="more-menu" hidden role="menu" class="absolute right-0 top-12 w-60 bg-surface rounded-2xl shadow-2xl border border-surface-variant py-1 z-[70]">
           <button type="button" role="menuitem" data-act="go" data-r="support" class="w-full flex items-center gap-space-sm px-space-md py-3 text-left text-body-sm font-bold hover:bg-surface-container"><span class="material-symbols-outlined text-[22px]">support_agent</span><span class="flex-1">Help &amp; Support</span></button>
           <button type="button" role="menuitem" data-act="go" data-r="track" class="w-full flex items-center gap-space-sm px-space-md py-3 text-left text-body-sm font-bold hover:bg-surface-container"><span class="material-symbols-outlined text-[22px]">local_shipping</span>Track order</button>
+          <button type="button" role="menuitem" data-act="go" data-r="saved" class="w-full flex items-center gap-space-sm px-space-md py-3 text-left text-body-sm font-bold hover:bg-surface-container"><span class="material-symbols-outlined text-[22px]">favorite</span>Saved items</button>
+          <button type="button" role="menuitem" data-act="share-shop" class="w-full flex items-center gap-space-sm px-space-md py-3 text-left text-body-sm font-bold hover:bg-surface-container"><span class="material-symbols-outlined text-[22px]">share</span>Share this shop</button>
           <button type="button" role="menuitem" id="install-item" data-act="install" class="w-full flex items-center gap-space-sm px-space-md py-3 text-left text-body-sm font-bold hover:bg-surface-container"><span class="material-symbols-outlined text-[22px]">install_mobile</span>Install app</button>
           <button type="button" role="menuitem" data-act="lang" class="w-full flex items-center gap-space-sm px-space-md py-3 text-left text-body-sm font-bold hover:bg-surface-container"><span class="material-symbols-outlined text-[22px]">translate</span><span id="lang-label" data-ms="notr">Roman Urdu</span></button>
           <button type="button" role="menuitem" data-act="theme" class="w-full flex items-center gap-space-sm px-space-md py-3 text-left text-body-sm font-bold hover:bg-surface-container"><span id="theme-icon" class="material-symbols-outlined text-[22px]">dark_mode</span><span id="theme-label">Dark mode</span></button>
@@ -457,6 +555,7 @@ function msSha256(s){
 
     <!-- HOME -->
     <section id="view-home" hidden class="flex flex-col w-full pt-space-md">
+      <button type="button" data-act="search-open" class="sbar" aria-label="Search products"><span class="material-symbols-outlined">search</span><span class="sbar-t">Search bats, balls, shoes...</span><span class="sbar-k" data-ms="notr">/</span></button>
       <div class="install-banner" hidden>
       <div class="flex items-center gap-space-sm bg-secondary-container text-on-secondary rounded-xl p-space-sm mb-space-md">
         <img src="icon-192.png?v=2" alt="" width="40" height="40" class="w-10 h-10 rounded-lg shrink-0">
@@ -484,11 +583,13 @@ function msSha256(s){
       </div>
       <div id="trust" class="grid grid-cols-2 md:grid-cols-4 gap-space-sm mb-space-lg"></div>
       <div id="home-pills" class="w-full overflow-x-auto no-scrollbar mb-space-lg"></div>
+      <div id="home-deals"></div>
       <div id="featured" class="flex items-center justify-between mb-space-md scroll-mt-20">
         <h2 class="font-headline-sm text-headline-sm uppercase text-on-surface" data-ed="home_h">Latest Gear</h2>
         <a href="#shop" data-act="all-gear" class="text-label-md text-secondary-container uppercase tracking-wider font-bold" data-ed="home_all">View All</a>
       </div>
       <div id="home-grid" class="pgrid s-grid"></div>
+      <div id="home-rv"></div>
       <footer id="site-footer" class="mt-space-xl pt-space-lg pb-space-md border-t border-surface-variant"></footer>
     </section>
 
@@ -520,7 +621,7 @@ function msSha256(s){
           <button id="clear-search" type="button" data-act="clear-search" hidden aria-label="Clear search" class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">close</span></button>
         </div>
         <label class="sr-only" for="sort-by">Sort products</label>
-        <select id="sort-by" class="bg-surface-container text-on-surface text-body-md px-4 py-3 rounded-xl focus:outline-none focus:ring-1 focus:ring-tertiary sm:w-56 shrink-0"><option value="featured">Sort: Newest</option><option value="low">Price: Low to high</option><option value="high">Price: High to low</option><option value="rated">Top rated</option><option value="az">Name: A to Z</option></select>
+        <select id="sort-by" class="bg-surface-container text-on-surface text-body-md px-4 py-3 rounded-xl focus:outline-none focus:ring-1 focus:ring-tertiary sm:w-56 shrink-0"><option value="featured">Sort: Newest</option><option value="low">Price: Low to high</option><option value="high">Price: High to low</option><option value="rated">Top rated</option><option value="sale">Biggest discount</option><option value="az">Name: A to Z</option></select>
         </div>
         <div id="shop-pills" class="flex gap-space-sm overflow-x-auto no-scrollbar pb-2 md:flex-wrap md:overflow-visible"></div>
         <div id="shop-filters" class="flex flex-wrap items-center gap-space-xs"></div>
@@ -574,7 +675,7 @@ function msSha256(s){
               <label id="opt-standard" class="delivery-option flex items-center justify-between gap-space-md p-space-md rounded-lg cursor-pointer transition-all">
                 <div class="flex items-center gap-space-md min-w-0">
                   <input type="radio" name="delivery" value="standard" class="w-4 h-4 accent-secondary-container">
-                  <div class="flex flex-col"><span class="font-headline-sm text-[15px] text-on-surface">Standard Delivery</span><span class="text-body-sm text-on-surface-variant text-[12px]">Arrives in 4–6 working days</span></div>
+                  <div class="flex flex-col"><span class="font-headline-sm text-[15px] text-on-surface">Standard Delivery</span><span id="eta-standard" class="text-body-sm text-on-surface-variant text-[12px]">Arrives in 4–6 working days</span></div>
                 </div>
                 <span id="price-standard" class="text-label-lg font-bold text-secondary-container uppercase tracking-wider shrink-0">FREE</span>
               </label>
@@ -583,7 +684,7 @@ function msSha256(s){
                   <input type="radio" name="delivery" value="express" class="w-4 h-4 accent-secondary-container">
                   <div class="flex flex-col">
                     <div class="flex items-center gap-space-xs flex-wrap"><span class="font-headline-sm text-[15px] text-on-surface">Express Delivery</span><span class="bg-tertiary/10 text-tertiary text-[10px] px-1 rounded font-bold uppercase tracking-wider">Fastest</span></div>
-                    <span class="text-body-sm text-on-surface-variant text-[12px]">Arrives in 2–4 working days</span>
+                    <span id="eta-express" class="text-body-sm text-on-surface-variant text-[12px]">Arrives in 2–4 working days</span>
                   </div>
                 </div>
                 <span id="price-express" class="text-label-lg font-bold text-on-surface shrink-0">Rs 350</span>
@@ -612,6 +713,7 @@ function msSha256(s){
               <span class="flex items-center gap-space-xs font-bold">Order Now<span class="material-symbols-outlined text-[20px]">arrow_forward</span></span>
               <span id="checkout-total" class="font-bold text-[20px] tabular-nums">Rs 0</span>
             </button>
+            <button id="wa-order" type="button" data-act="wa-order" class="w-full border border-surface-variant text-on-surface py-3 px-space-md rounded font-bold text-[14px] uppercase tracking-wider flex items-center justify-center gap-space-xs active:scale-[0.98] transition-all disabled:opacity-50"><span class="material-symbols-outlined text-[20px]">chat</span>Order on WhatsApp</button>
             <div class="flex items-center justify-between flex-wrap gap-space-sm pt-1">
               <div class="flex items-center gap-1 text-on-surface-variant"><span class="material-symbols-outlined text-[15px] text-secondary-container">lock</span><span class="text-label-md text-[11px] uppercase tracking-wider">Secure Checkout</span></div>
               <div class="flex items-center gap-1.5 opacity-80">
@@ -626,6 +728,8 @@ function msSha256(s){
     </section>
 
     <!-- TRACK -->
+    <section id="view-saved" hidden class="w-full pt-space-md"><div id="saved-body" class="flex flex-col gap-space-md"></div></section>
+
     <section id="view-track" hidden class="w-full pt-space-md"><div id="track-body" class="max-w-2xl mx-auto flex flex-col gap-space-md"></div></section>
 
     <!-- HELP & SUPPORT -->
@@ -651,10 +755,14 @@ function msSha256(s){
   <div class="dock">
     <a href="#home" data-tab="home"><span class="material-symbols-outlined">home</span><span>Home</span></a>
     <a href="#shop" data-tab="shop"><span class="material-symbols-outlined">storefront</span><span>Shop</span></a>
+    <a href="#saved" data-tab="saved"><span class="material-symbols-outlined">favorite</span><span id="dock-saved-t" data-ms="notr">Saved</span><span id="saved-count" class="dc" hidden>0</span></a>
     <a href="#track" data-tab="track"><span class="material-symbols-outlined">local_shipping</span><span>Track</span></a>
     <a href="#cart" data-tab="cart"><span class="material-symbols-outlined">shopping_cart</span><span>Cart</span><span id="dock-count" class="dc" hidden>0</span></a>
   </div>
 </nav>
+
+<button type="button" id="to-top" data-act="to-top" aria-label="Back to top"><span class="material-symbols-outlined">arrow_upward</span></button>
+<div id="snack" role="status" aria-live="polite"></div>
 
 <div id="toast" role="status" aria-live="polite" class="fixed left-1/2 -translate-x-1/2 translate-y-4 opacity-0 z-[60] max-w-[calc(100vw-2rem)] bg-secondary-container text-on-secondary px-space-md py-3 rounded-xl shadow-2xl flex items-center gap-space-sm transition-all duration-300 pointer-events-none">
   <span class="material-symbols-outlined text-[18px]" style="font-variation-settings:'FILL' 1">check_circle</span>
@@ -832,7 +940,7 @@ function msSha256(s){
 
   /* ---------- Routing ---------- */
   var ROUTES = {
-    home: { title: "Home", tab: "home" }, shop: { title: "Shop", tab: "shop" }, cart: { title: "Cart", tab: "cart" },
+    home: { title: "Home", tab: "home" }, shop: { title: "Shop", tab: "shop" }, saved: { title: "Saved", tab: "saved" }, cart: { title: "Cart", tab: "cart" },
     track: { title: "Track order", tab: "track" }, support: { title: "Help & Support", tab: "support", stack: true },
     checkout: { title: "Checkout", tab: "cart", stack: true }, order: { title: "Order placed", tab: "shop", stack: true }, product: { title: "Product", tab: "shop", stack: true }
   };
@@ -847,6 +955,7 @@ function msSha256(s){
     var mm = $("#more-menu"); if (mm) { mm.hidden = true; $("#more-btn").setAttribute("aria-expanded", "false"); }
     var mw = $("#more-wa"); if (mw) mw.href = waLink("Hi Malik Sports, I need some help.");
     $("#back-btn").hidden = !R.stack;
+    document.body.classList.toggle("on-stack", !!R.stack);
     $("#logo-mark").classList.toggle("hidden", !!R.stack);
     $("#logo-mark").classList.add("md:block");
     $("#bottom-nav").classList.toggle("hidden", !!R.stack);
@@ -865,13 +974,14 @@ function msSha256(s){
     var n = units(S.cart), b = $("#bag-count");
     b.textContent = n; b.hidden = n === 0;
     var dc = $("#dock-count"); if (dc) { dc.textContent = n > 99 ? "99+" : n; dc.hidden = n === 0; }
+    var sc = $("#saved-count"); if (sc) { var fn = favs().length; sc.textContent = fn > 99 ? "99+" : fn; sc.hidden = fn === 0; }
     renderBanner(); langUI(); themeUI();
     var w = $("#wa-float"); if (w) { w.hidden = r === "checkout" || r === "product" || r === "order" || r === "support"; w.href = waLink("Hi Malik Sports, I need some help."); }
   }
 
   /* ---------- Shared pieces ---------- */
   function pills(active, target) {
-    return CATS.concat(favs().length ? [["fav", "Saved (" + favs().length + ")"]] : []).map(function (c) {
+    return CATS.concat(anySale() ? [["sale", "On sale"]] : [], favs().length ? [["fav", "Saved (" + favs().length + ")"]] : []).map(function (c) {
       var on = c[0] === active;
       return '<button type="button" data-act="cat" data-cat="' + c[0] + '" class="' + (target === "home" ? "px-space-lg py-space-sm" : "px-space-md py-2") + ' rounded-xl text-label-lg whitespace-nowrap uppercase tracking-wider transition-all ' + (on ? "bg-secondary-container text-on-secondary font-bold shadow-md" : "bg-surface-container text-on-surface hover:bg-surface-bright") + '">' + c[1] + '</button>';
     }).join("");
@@ -888,7 +998,7 @@ function msSha256(s){
     var inner = p.img
       ? (nat ? '<img class="pnat" src="' + p.img + '" alt="' + String(p.name).replace(/"/g, "&quot;") + '" loading="lazy">' : '<img class="pimg" style="object-fit:' + c.fit + '" src="' + p.img + '" alt="' + String(p.name).replace(/"/g, "&quot;") + '" loading="lazy">')
       : '<div class="art">' + art(p.type) + '</div>';
-    return '<div class="pp"' + (nat ? "" : ' style="height:' + h + 'px"') + '>' + inner + '</div>';
+    return '<div class="pp"' + (nat ? "" : ' style="height:' + h + 'px"') + '>' + inner + chips(p) + '</div>';
   }
   var CARDSTYLE = "grid";
   function card(p, forced) {
@@ -897,7 +1007,7 @@ function msSha256(s){
     var hrt = heart(p.id, "ph2 active:scale-90");
     var stars = p.reviews ? '<div class="stars"><i>★</i><b>' + p.rating.toFixed(1) + '</b><small>(' + p.reviews + ')</small></div>' : "";
     var buy = out ? '<span class="sold">Sold out</span>' : '<button type="button" data-act="add" data-id="' + p.id + '" aria-label="Add ' + p.name + ' to cart" class="padd"><span class="material-symbols-outlined text-[20px]">add_shopping_cart</span></button>';
-    var row = '<div class="flex items-center justify-between gap-2 mt-2"><span class="pr">' + money(p.price) + '</span>' + buy + '</div>';
+    var row = '<div class="flex items-center justify-between gap-2 mt-2"><span class="pr"><b class="font-normal">' + money(p.price) + '</b>' + (saleOf(p) ? '<s>' + money(p.was) + '</s>' : '') + '</span>' + buy + '</div>';
     var open = '<article data-act="open" data-id="' + p.id + '" role="link" tabindex="0" class="pc v-' + st + '">';
     if (st === "tile") return open + tag + hrt + photo(p, st) + '<div class="px-1 pt-2"><h3 class="pn">' + p.name + '</h3>' + row + '</div></article>';
     if (st === "list") return open + tag + hrt + photo(p, st) + '<div class="pbody"><div><span class="ps">' + p.sub + '</span><h3 class="pn">' + p.name + '</h3>' + stars + '</div>' + row + '</div></article>';
@@ -916,15 +1026,20 @@ function msSha256(s){
     $("#trust").innerHTML = [["local_shipping", "Free delivery", "On orders over " + money(FREE_AT)], ["payments", "Cash on delivery", "Pay when it arrives"], ["published_with_changes", "Easy exchange", "30-day guarantee"], ["support_agent", "WhatsApp support", "Quick replies"]].map(function (x, i) {
       return '<div class="flex items-center gap-space-sm bg-surface-container rounded-xl p-space-sm md:p-space-md"><span class="material-symbols-outlined text-tertiary text-[26px]">' + x[0] + '</span><span class="flex flex-col leading-tight"><span data-ed="trust' + i + 't" class="text-label-lg uppercase tracking-wider font-bold text-on-surface">' + x[1] + '</span><span data-ed="trust' + i + 's" class="text-[12px] text-on-surface-variant">' + x[2] + '</span></span></div>';
     }).join("");
-    var lk = "text-body-sm text-on-surface-variant hover:text-on-surface transition-colors";
-    $("#site-footer").innerHTML = '<div class="grid md:grid-cols-3 gap-space-lg">' +
+    var lk = "text-body-sm text-on-surface-variant hover:text-on-surface transition-colors", vc = visitCol(lk);
+    $("#site-footer").innerHTML = '<div class="grid ' + (vc ? "md:grid-cols-4" : "md:grid-cols-3") + ' gap-space-lg">' +
       '<div><div class="flex items-center gap-space-sm">' + LOGO(44) + '<div class="font-headline-md text-[28px] uppercase tracking-wide leading-none">Malik Sports</div></div><p data-ed="foot_p" class="text-body-sm text-on-surface-variant mt-space-sm max-w-xs">Cricket, football and sports gear, delivered across Pakistan.</p></div>' +
       '<div class="flex flex-col gap-space-xs"><span class="text-label-lg uppercase tracking-wider font-bold">Shop</span><a href="#shop" class="' + lk + '">All gear</a><a href="#track" class="' + lk + '">Track your order</a><a href="#support" class="' + lk + '">Help &amp; Support</a><a href="#cart" class="' + lk + '">Your cart</a><a href="#" data-act="install" id="install-foot" class="' + lk + '">Install app on your phone</a></div>' +
-      '<div class="flex flex-col gap-space-xs"><span class="text-label-lg uppercase tracking-wider font-bold">Help</span><a href="' + waLink("Hi Malik Sports, I need some help.") + '" target="_blank" rel="noopener" class="' + lk + '">Chat on WhatsApp</a><span class="' + lk + '">Pay by Cash on Delivery, Easypaisa or JazzCash</span></div></div>' +
-      '<p class="text-[12px] text-outline mt-space-lg">© ' + new Date().getFullYear() + ' Malik Sports. All rights reserved.</p>';
+      '<div class="flex flex-col gap-space-xs"><span class="text-label-lg uppercase tracking-wider font-bold">Help</span><a href="' + waLink("Hi Malik Sports, I need some help.") + '" target="_blank" rel="noopener" class="' + lk + '">Chat on WhatsApp</a><a href="' + waLink("Hi Malik Sports, please send me new offers and sale alerts.") + '" target="_blank" rel="noopener" class="' + lk + '">Get offers on WhatsApp</a><a href="#support" class="' + lk + '">Exchange and return policy</a><span class="' + lk + '">Pay by Cash on Delivery, Easypaisa or JazzCash</span></div>' + vc + '</div>' +
+      '<div class="flex flex-wrap gap-1.5 mt-space-lg">' + ["COD", "EASYPAISA", "JAZZCASH", "30-DAY EXCHANGE"].map(function (x) { return '<span data-ms="notr" class="bg-surface-container text-on-surface text-[10px] font-bold px-2 py-1 rounded">' + x + '</span>'; }).join("") + '</div>' +
+      '<p class="text-[12px] text-outline mt-space-md">© ' + new Date().getFullYear() + ' Malik Sports. All rights reserved.</p>';
     $("#home-pills").innerHTML = '<div class="flex items-center gap-space-sm w-max">' + pills("none", "home") + '</div>';
     $("#home-grid").className = "pgrid s-" + pstyle();
     $("#home-grid").innerHTML = cardsHTML(FEATURED.map(function (id) { return P[id]; }));
+    var deals = CATALOG.filter(function (x) { return saleOf(x) > 0 && !soldOut(x); }).sort(function (a, b) { return saleOf(b) - saleOf(a); }).slice(0, 8);
+    $("#home-deals").innerHTML = deals.length ? rail("Hot deals", deals, "mb-space-lg") : "";
+    var rv = rvList();
+    $("#home-rv").innerHTML = rv.length ? rail("Recently viewed", rv, "mt-space-lg") : "";
   }
   function renderShop() {
     $("#shop-pills").innerHTML = pills(ui.cat, "shop"); renderFilters();
@@ -932,9 +1047,9 @@ function msSha256(s){
     $("#clear-search").hidden = !ui.q;
     var q = ui.q.toLowerCase().trim();
     var list = CATALOG.filter(function (p) {
-      return (ui.cat === "all" || (ui.cat === "fav" ? isFav(p.id) : p.cat === ui.cat)) && priceOk(p) && (!ui.stock || !soldOut(p)) && (!q || (p.name + " " + p.sub + " " + p.cat + " " + p.keys).toLowerCase().indexOf(q) > -1);
+      return (ui.cat === "all" || (ui.cat === "fav" ? isFav(p.id) : ui.cat === "sale" ? saleOf(p) > 0 : p.cat === ui.cat)) && priceOk(p) && (!ui.stock || !soldOut(p)) && matchQ(p, q);
     });
-    var SORT = { low: function (a, b) { return a.price - b.price; }, high: function (a, b) { return b.price - a.price; }, rated: function (a, b) { return b.rating - a.rating || b.reviews - a.reviews; }, az: function (a, b) { return String(a.name).localeCompare(String(b.name)); } };
+    var SORT = { low: function (a, b) { return a.price - b.price; }, high: function (a, b) { return b.price - a.price; }, sale: function (a, b) { return saleOf(b) - saleOf(a); }, rated: function (a, b) { return b.rating - a.rating || b.reviews - a.reviews; }, az: function (a, b) { return String(a.name).localeCompare(String(b.name)); } };
     if (SORT[ui.sort]) list = list.slice().sort(SORT[ui.sort]);
     var sb = $("#sort-by"); if (sb.value !== ui.sort) sb.value = ui.sort;
     $("#results-count").textContent = "Showing " + list.length + " high-performance item" + (list.length === 1 ? "" : "s");
@@ -954,8 +1069,8 @@ function msSha256(s){
         '<div class="flex flex-col flex-1 min-w-0 justify-between">' +
           '<div><div class="flex items-start justify-between gap-space-xs"><h2 class="font-headline-sm text-[17px] leading-tight text-on-surface truncate">' + p.cartName + '</h2>' +
           '<button type="button" data-act="remove" data-id="' + p.id + '" aria-label="Remove ' + p.cartName + '" class="text-on-surface-variant hover:text-error transition-colors p-1"><span class="material-symbols-outlined text-[18px]">close</span></button></div>' +
-          '<div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1">' + meta + '</div>' + stockNote(p, l.qty) + '</div>' +
-          '<div class="flex items-center justify-between pt-space-xs mt-1"><span class="font-headline-md text-[22px] text-secondary-container tracking-tight tabular-nums">' + money(p.price * l.qty) + '</span>' +
+          '<div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1">' + meta + '</div>' + stockNote(p, l.qty) + '<button type="button" data-act="later" data-id="' + p.id + '" class="mt-1 text-[12px] font-bold underline text-on-surface-variant inline-flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">favorite</span>Move to saved</button></div>' +
+          '<div class="flex items-center justify-between pt-space-xs mt-1"><span class="flex flex-col leading-none"><span class="font-headline-md text-[22px] text-secondary-container tracking-tight tabular-nums">' + money(p.price * l.qty) + '</span>' + (saleOf(p) ? '<s class="pw mt-1">' + money(p.was * l.qty) + '</s>' : '') + '</span>' +
           '<div class="flex items-center bg-surface-container-lowest rounded p-0.5">' +
             '<button type="button" data-act="qty" data-id="' + p.id + '" data-d="-1" aria-label="Decrease quantity" class="w-8 h-8 flex items-center justify-center text-on-surface hover:text-secondary-container active:scale-90 transition-transform"><span class="material-symbols-outlined text-[16px]">remove</span></button>' +
             '<span class="text-label-md text-on-surface font-bold px-2 w-8 text-center tabular-nums">' + l.qty + '</span>' +
@@ -989,7 +1104,7 @@ function msSha256(s){
       (t.tax ? row("Tax", money(t.tax)) : "") +
       '<div class="h-px bg-surface-variant my-space-xs"></div>' +
       '<div class="flex items-baseline justify-between gap-space-sm pt-space-xs"><div class="flex flex-col"><span class="font-headline-sm text-[18px] uppercase tracking-wide text-on-surface font-bold">Total Amount</span><span class="text-on-surface-variant text-[11px]">Delivery included</span></div>' +
-      '<div class="flex flex-col items-end"><span class="font-headline-md text-headline-md text-secondary-container leading-none tabular-nums">' + money(t.total) + '</span><span class="text-tertiary uppercase text-[10px] tracking-widest mt-1">PKR</span></div></div>';
+      '<div class="flex flex-col items-end"><span class="font-headline-md text-headline-md text-secondary-container leading-none tabular-nums">' + money(t.total) + '</span><span class="text-tertiary uppercase text-[10px] tracking-widest mt-1">PKR</span></div></div>' + saveNote();
     var pin = $("#promo-input"), pb = $("#promo-btn"), pm = $("#promo-msg");
     pin.value = S.promo || pin.value; pin.readOnly = !!S.promo; pb.textContent = S.promo ? "Remove" : "Apply"; pb.dataset.act = S.promo ? "remove-promo" : "apply-promo";
     var fx = S.promo ? findVoucher(S.promo).v : null, ex = S.cart.filter(function (l) { return !okFor(P[l.id], fx); }).map(function (l) { return P[l.id].cartName; });
@@ -997,6 +1112,8 @@ function msSha256(s){
     pm.className = "text-body-sm mt-space-xs min-h-[20px] " + (S.promo && t.discount > 0 ? "text-secondary-container font-semibold" : S.promo && !S.cart.length ? "text-on-surface-variant" : "text-error");
     $("#checkout-total").textContent = money(t.total);
     $("#checkout-btn").disabled = S.cart.length === 0;
+    var wo = $("#wa-order"); if (wo) wo.disabled = S.cart.length === 0;
+    var e1 = $("#eta-standard"), e2 = $("#eta-express"); if (e1) e1.textContent = "Arrives " + etaRange("standard"); if (e2) e2.textContent = "Arrives " + etaRange("express");
   }
 
   /* ---------- Checkout & order confirmation ---------- */
@@ -1044,9 +1161,10 @@ function msSha256(s){
     var s = STATUS[live()[o.id] || o.status] || STATUS.pending, c = o.customer;
     root.innerHTML = '<div class="bg-surface-container rounded-xl p-space-lg text-center shadow-xl"><div class="flex items-center justify-center gap-2 mb-space-sm">' + LOGO(30) + '<span class="font-headline-sm text-[14px] uppercase tracking-wider">Malik Sports</span></div><div class="w-14 h-14 rounded-full bg-secondary-container text-on-secondary flex items-center justify-center mx-auto mb-space-sm"><span class="material-symbols-outlined text-[32px]">check</span></div><h1 class="font-headline-md text-headline-md uppercase">Order placed</h1><p class="text-on-surface-variant mt-1">Order <b class="text-on-surface">#' + esc(o.id) + '</b> · <b id="live-s" class="' + s[1] + '">' + s[0] + '</b></p><p class="text-body-sm text-on-surface-variant mt-space-sm">We will call or message ' + esc(c.name) + ' on ' + esc(c.phone) + ' to confirm.</p></div>' +
       '<div class="bg-surface-container rounded-xl p-space-md flex flex-col gap-space-xs text-body-sm">' + o.lines.map(function (l) { return '<div class="flex justify-between gap-space-sm"><span class="truncate">' + esc(l.name) + ' × ' + l.qty + '</span><span class="tabular-nums">' + money(l.price * l.qty) + '</span></div>'; }).join("") + (o.voucher ? '<div class="flex justify-between gap-space-sm text-secondary-container"><span>Voucher ' + esc(o.voucher.code) + '</span><span class="tabular-nums">-' + money(o.voucher.discount) + '</span></div>' : '') + '<div class="h-px bg-surface-variant my-space-xs"></div><div class="flex justify-between font-bold text-[18px]"><span>Total</span><span class="text-secondary-container tabular-nums">' + money(o.totals.total) + '</span></div></div>' +
-      '<div class="bg-surface-container rounded-xl p-space-md text-body-sm text-on-surface-variant"><p>Deliver to: <span class="text-on-surface">' + esc(c.address) + ', ' + esc(c.city) + '</span></p><p class="mt-1">Payment: <span class="text-on-surface">' + esc(payName(o.pay.method)) + (o.pay.txn ? ' · ID ' + esc(o.pay.txn) : '') + '</span></p></div>' +
+      '<div class="bg-surface-container rounded-xl p-space-md text-body-sm text-on-surface-variant"><p>Deliver to: <span class="text-on-surface">' + esc(c.address) + ', ' + esc(c.city) + '</span></p>' + (["pending", "confirmed", "dispatched"].indexOf(live()[o.id] || o.status) > -1 ? '<p class="mt-1">Estimated delivery: <span class="text-on-surface">' + etaRange(o.delivery, new Date(o.placedAt)) + '</span></p>' : '') + '<p class="mt-1">Payment: <span class="text-on-surface">' + esc(payName(o.pay.method)) + (o.pay.txn ? ' · ID ' + esc(o.pay.txn) : '') + '</span></p></div>' +
       '<div class="grid sm:grid-cols-2 gap-space-sm"><button type="button" data-act="track-order" class="w-full bg-secondary-container text-on-secondary py-3 rounded-xl font-bold flex items-center justify-center gap-space-xs"><span class="material-symbols-outlined text-[20px]">local_shipping</span>Track this order</button>' +
       '<a href="' + waLink("Hi Malik Sports, my order is #" + o.id + " (" + money(o.totals.total) + ").") + '" target="_blank" rel="noopener" class="w-full bg-surface-container-high text-on-surface py-3 rounded-xl font-bold flex items-center justify-center gap-space-xs"><span class="material-symbols-outlined text-[20px]">chat</span>Message us on WhatsApp</a></div>' +
+      '<button type="button" data-act="print-rcpt" data-id="' + esc(o.id) + '" class="w-full border border-surface-variant text-on-surface py-3 rounded-xl font-bold flex items-center justify-center gap-space-xs"><span class="material-symbols-outlined text-[20px]">receipt_long</span>Save receipt (PDF)</button>' +
       '<button type="button" data-act="go" data-r="shop" class="w-full bg-surface-container text-on-surface py-3 rounded-xl font-bold">Keep shopping</button>';
     liveOrder(o);
   }
@@ -1133,6 +1251,7 @@ function msSha256(s){
     var el = $("#site-banner"); if (!el) return;
     var h = "";
     if (SET.closed) h += '<div class="flex items-start gap-space-sm bg-[#fff3c4] text-[#5c4300] rounded-xl p-space-sm mb-space-sm text-body-sm"><span class="material-symbols-outlined text-[20px]">storefront</span><b class="flex-1"' + (SET.closedMsg ? ' data-ms="notr"' : '') + '>' + esc(SET.closedMsg || "The shop is closed for now. You can still place an order; we will dispatch it when we reopen.") + '</b></div>';
+    if (saleLeft()) h += '<div class="saleb"><span class="material-symbols-outlined text-[22px]">bolt</span><b class="flex-1 min-w-0" data-ms="notr">' + esc(SET.saleText || "Flash sale") + '</b><span class="sb-cd"><small>Ends in</small><b id="sale-cd" class="tabular-nums">' + cdText(saleLeft()) + '</b></span></div>';
     if (SET.annOn && SET.ann) h += '<div class="flex items-center gap-space-sm bg-secondary-container text-on-secondary rounded-xl p-space-sm mb-space-sm text-body-sm"><span class="material-symbols-outlined text-[20px]">campaign</span><b class="flex-1" data-ms="notr">' + esc(SET.ann) + '</b></div>';
     if (el.innerHTML !== h) el.innerHTML = h;
   }
@@ -1248,6 +1367,7 @@ function msSha256(s){
   var LANG = "en"; try { LANG = localStorage.getItem("ms-lang-pk") === "ur" ? "ur" : "en"; } catch (e) {}
   /* To fix a wording: change the Roman Urdu on the right of a line. To translate a new English line: add  "English text": "Roman Urdu",  */
   var UR = {"Help & Support": "Madad aur Support", "Track order": "Order track karein", "Install app": "App install karein", "The shop is closed for now. You can still place an order; we will dispatch it when we reopen.": "Shop abhi band hai. Aap phir bhi order de sakte hain; shop khulte hi hum bhej denge.", "Get the Malik Sports app": "Malik Sports ka app lein", "Faster, full screen, one tap from your home screen": "Tez, poori screen, home screen se ek tap par", "Install": "Install karein", "New Season Drop": "Naye Season ka Saman", "Power Your": "Apni", "Game": "Game Ko Power Dein", "Engineered for absolute performance. Gear up with elite equipment designed to dominate.": "Behtareen performance ke liye banaya gaya. Top darje ka saman lein jo aap ko jeetne mein madad de.", "Explore Gear": "Saman dekhein", "Pay when it arrives": "Saman milne par paise dein", "Easy exchange": "Aasan exchange", "30-day guarantee": "30 din ki guarantee", "Quick replies": "Jaldi jawab", "All Gear": "Sara Saman", "Footwear": "Joote", "Latest Gear": "Naya Saman", "View All": "Sab dekhein", "New Drop": "Naya", "Handcrafted": "Haath se bana", "Best Seller": "Sab se zyada bikne wala", "Safety Gear": "Hifazati saman", "Waterproof": "Paani se mehfooz", "Gear Bag": "Kit bag", "Cricket, football and sports gear, delivered across Pakistan.": "Cricket, football aur sports ka saman, poore Pakistan mein delivery.", "All gear": "Sara saman", "Track your order": "Apna order track karein", "Your cart": "Aap ka cart", "Install app on your phone": "Phone mein app install karein", "Help": "Madad", "Chat on WhatsApp": "WhatsApp par baat karein", "Pay by Cash on Delivery, Easypaisa or JazzCash": "Cash on Delivery, Easypaisa ya JazzCash se payment karein", "© 2026 Malik Sports. All rights reserved.": "© 2026 Malik Sports. Tamam haqooq mehfooz hain.", "Elite gear engineered for peak performance.": "Behtareen performance ke liye top darje ka saman.", "Sort products": "Saman ki tarteeb", "Sort: Newest": "Tarteeb: Sab se naya", "Price: Low to high": "Qeemat: Kam se zyada", "Price: High to low": "Qeemat: Zyada se kam", "Top rated": "Sab se behtareen rating", "Name: A to Z": "Naam: A se Z", "Trending Drops": "Mashhoor Saman", "No gear found": "Koi saman nahi mila", "Nothing matches that search or category. Try another keyword.": "Is search ya category mein kuch nahi mila. Koi aur lafz try karein.", "Reset Filters": "Filter hata dein", "Any price": "Koi bhi qeemat", "Up to Rs 5,000": "Rs 5,000 tak", "In stock only": "Sirf maujood", "Search bats, balls, footwear, gear...": "Bat, ball, joote, saman dhoondhein...", "Search gear": "Saman dhoondhein", "Clear search": "Search saaf karein", "My Cart": "Mera Cart", "Clear All": "Sab hata dein", "Apply": "Lagayein", "Across Pakistan": "Poore Pakistan mein", "Arrives in 4–6 working days": "4–6 kaam ke dinon mein pohnchta hai", "Fastest": "Sab se tez", "Arrives in 2–4 working days": "2–4 kaam ke dinon mein pohnchta hai", "Order Summary": "Order ka khulasa", "100% Certified": "100% Asli", "Genuine English Willow & Pro Test match gear": "Asli English Willow aur Pro Test match ka saman", "30-Day Guarantee": "30 din ki guarantee", "Easy exchange and return policy": "Aasan exchange aur wapsi ki policy", "Order Now": "Abhi order karein", "Secure Checkout": "Mehfooz Checkout", "Free delivery unlocked!": "Free delivery mil gayi!", "Cart Subtotal": "Cart ka subtotal", "Total Amount": "Kul raqam", "Delivery included": "Delivery shamil", "Weight:": "Wazan:", "Enter voucher code": "Voucher code likhein", "Your cart is empty": "Aap ka cart khali hai", "Browse gear": "Saman dekhein", "Decrease quantity": "Miqdar kam karein", "Increase quantity": "Miqdar barhayein", "Sold out. Please remove this item.": "Khatam ho gaya hai. Is item ko hata dein.", "Your details": "Aap ki tafseel", "Name": "Naam", "Whatsapp Phone number": "WhatsApp phone number", "City": "Shehar", "Address": "Pata", "Payment method": "Payment ka tareeqa", "Pay the rider in cash when your parcel arrives": "Parcel milne par rider ko cash dein", "Send the money from your Easypaisa app": "Apne Easypaisa app se paise bhejein", "Send the money from your JazzCash app": "Apne JazzCash app se paise bhejein", "Pay in cash when your order arrives.": "Order milne par cash dein.", "Total": "Kul", "Remember my details on this phone for next time": "Agli baar ke liye meri tafseel is phone par yaad rakhein", "(kept only on your phone, not in our database)": "(sirf aap ke phone mein rehti hai, hamare database mein nahi)", "Place order": "Order karein", "Enter your name": "Apna naam likhein", "Enter your email address": "Apna email likhein", "Enter your city": "Apna shehar likhein", "House, street, area": "Ghar, gali, ilaqa", "Enter your name.": "Apna naam likhein.", "Enter a valid mobile number, like 03XX XXXXXXX.": "Durust mobile number likhein, jaise 03XX XXXXXXX.", "Enter a valid email address.": "Durust email address likhein.", "Enter your address.": "Apna pata likhein.", "Enter your city.": "Apna shehar likhein.", "Enter the transaction ID from your payment.": "Payment ki transaction ID likhein.", "Your voucher has expired. Please check your cart.": "Aap ka voucher expire ho gaya hai. Cart check karein.", "Send": "Bhejein:", "to Easypaisa number": "is Easypaisa number par", "to JazzCash number": "is JazzCash number par", ", then enter the transaction ID below.": ", phir neeche transaction ID likhein.", "Copy number": "Number copy karein", "Copy amount": "Raqam copy karein", "Welcome back,": "Khush aamdeed,", "! We filled in your details.": "! Aap ki tafseel bhar di gayi hai.", "Change": "Tabdeel karein", "Forget me": "Mujhe bhool jayein", "Enter a voucher code.": "Voucher code likhein.", "That voucher code is not valid.": "Ye voucher code durust nahi.", "This voucher has expired.": "Ye voucher expire ho gaya hai.", "Could not check the voucher. Check your internet and try again.": "Voucher check nahi ho saka. Internet check kar ke dobara koshish karein.", "Order placed": "Order ho gaya", "Deliver to:": "Delivery ka pata:", "Track this order": "Is order ko track karein", "Keep shopping": "Khareedari jaari rakhein", "Message us on WhatsApp": "WhatsApp par message karein", "No order to show": "Dikhane ke liye koi order nahi", "Waiting for confirmation": "Confirmation ka intezar", "Confirmed": "Confirm ho gaya", "On the way": "Raaste mein", "Delivered": "Pohanch gaya", "Returned": "Wapas aa gaya", "Refunded": "Paise wapas", "Cancelled": "Cancel ho gaya", "We have your order and will confirm it soon.": "Humein aap ka order mil gaya hai, jaldi confirm karenge.", "Your gear is being packed.": "Aap ka saman pack ho raha hai.", "Your parcel is with the courier.": "Aap ka parcel courier ke paas hai.", "Enjoy your gear!": "Apne saman se lutf uthayein!", "This order was cancelled. If you did not expect this, please contact us.": "Ye order cancel ho gaya hai. Agar aap ko ummeed nahi thi to hum se rabta karein.", "Your refund has been processed.": "Aap ke paise wapas kar diye gaye hain.", "We have received your return. We will contact you about your refund.": "Humein aap ka wapas kiya hua saman mil gaya hai. Refund ke baare mein hum rabta karenge.", "Enter your order number and phone number.": "Apna order number aur phone number likhein.", "Checking your order…": "Aap ka order check ho raha hai…", "Could not reach the shop right now. Check your internet and try again.": "Abhi shop tak rasai nahi hui. Internet check kar ke dobara koshish karein.", "Order tracking is not available right now. Please message us on WhatsApp.": "Order tracking abhi dastyab nahi. Barah-e-karam WhatsApp par message karein.", "We could not find an order with that number and phone. Check both and try again.": "Is number aur phone par koi order nahi mila. Dono check kar ke dobara koshish karein.", "Need help? WhatsApp us": "Madad chahiye? WhatsApp karein", "Enter the order number from your order page or email, and the phone number you ordered with.": "Apne order page ya email wala order number, aur jis phone number se order kiya wo likhein.", "My orders on this phone": "Is phone par mere orders", "Hide": "Chhupayein", "Show my orders on this phone": "Is phone par mere orders dikhayein", "Order again": "Dobara order karein", "Copy tracking number": "Tracking number copy karein", "Open courier website": "Courier ki website kholein", "Saved": "Save ho gaya", "Save": "Save karein", "Share": "Share karein", "Pay with:": "Payment:", "Ask us on WhatsApp": "WhatsApp par poochhein", "about this item.": "is item ke baare mein.", "Easy exchange and return policy.": "Aasan exchange aur wapsi ki policy.", "Details": "Tafseel", "Type": "Qism", "Weight": "Wazan", "You may also like": "Ye bhi pasand aa sakta hai", "Add to cart": "Cart mein dalein", "Buy now": "Abhi khareedein", "Sold out": "Khatam", "Notify me": "Mujhe batayein", "Voucher codes do not apply to this item.": "Is item par voucher code nahi lagta.", "Product not found": "Product nahi mila", "Zoom picture": "Tasveer bari karein", "Go back": "Wapas", "Open cart": "Cart kholein", "More options": "Mazeed", "Not now": "Abhi nahi", "Chat with Malik Sports on WhatsApp": "Malik Sports se WhatsApp par baat karein", "Close": "Band karein", "Save this item": "Is item ko save karein", "Remove from saved items": "Save kiye hue items se hatayein", "Saved to your list": "Aap ki list mein save ho gaya", "Removed from saved items": "Save list se hata diya", "Link copied. Paste it to share.": "Link copy ho gaya. Share karne ke liye paste karein.", "Number copied": "Number copy ho gaya", "Amount copied": "Raqam copy ho gayi", "Tracking number copied": "Tracking number copy ho gaya", "Copied": "Copy ho gaya", "Your saved details were removed": "Aap ki save ki hui tafseel hata di gayi", "The app is already installed.": "App pehle se install hai.", "App installed. Open it from your home screen.": "App install ho gaya. Home screen se kholein.", "These items are not available right now": "Ye items abhi dastyab nahi", "Back to English": "Wapas English mein", "Having a problem? Tap it below to see the answer. (Masla dabayein, hal khul jayega.)": "Koi masla hai? Neeche masle par dabayein, hal khul jayega.", "Still need help? (Phir bhi masla hai?)": "Phir bhi madad chahiye?", "Write to us on WhatsApp and we will help you.": "Humein WhatsApp par likhein, hum madad karenge.", "Track my order": "Mera order track karein", "Go to my cart": "Mere cart par jayein", "Install Malik Sports app": "Malik Sports app install karein", "In Chrome tap the": "Chrome mein", "(top right) and choose": "(upar daen taraf) dabayein aur chunein", "or": "ya"};
+  (function () { var X = {"Search products": "Cheezein talash karein", "Search bats, balls, shoes...": "Balla, gend, joote talash karein...", "Saved": "Save kiye", "Search": "Talash", "Close search": "Talash band karein", "Clear search": "Talash saaf karein", "Back to top": "Upar jayein", "Recent searches": "Haal ki talash", "Clear": "Saaf karein", "Browse by category": "Qisam ke hisaab se dekhein", "Popular right now": "Abhi mashhoor", "See all in Shop": "Shop mein sab dekhein", "Nothing found. Try a shorter word, or ask us on WhatsApp.": "Kuch nahi mila. Chhota lafz try karein, ya hum se WhatsApp par poochein.", "Ask on WhatsApp": "WhatsApp par poochein", "Added to cart": "Cart mein dal diya", "View cart": "Cart dekhein", "Removed from cart": "Cart se hata diya", "Undo": "Wapas karein", "You are offline": "Aap offline hain", "Pages you opened before still work.": "Jo pages pehle khole thay wo ab bhi chalte hain.", "Back online": "Internet wapas aa gaya", "Item put back in your cart": "Item wapas cart mein rakh diya", "Moved to saved items": "Save kiye hue items mein bhej diya", "Saved items": "Save kiye hue items", "Add all to cart": "Sab cart mein dalein", "Nothing saved yet": "Abhi kuch save nahi kiya", "Tap the heart on any product to keep it here for later.": "Kisi bhi cheez ke dil par dabayein, wo baad ke liye yahan save ho jayegi.", "On sale": "Sale par", "Biggest discount": "Sab se zyada chhoot", "Hot deals": "Garam deals", "Recently viewed": "Haal mein dekhe", "Move to saved": "Save mein bhejein", "Ends in": "Khatam hone mein", "Order on WhatsApp": "WhatsApp par order karein", "Save receipt (PDF)": "Receipt save karein (PDF)", "Estimated delivery:": "Andaza shuda delivery:", "Share this shop": "Ye shop share karein", "Get offers on WhatsApp": "WhatsApp par offers payein", "Exchange and return policy": "Exchange aur wapsi ki policy", "Visit us": "Hum se milein", "Link copied. Paste it to share.": "Link copy ho gaya. Share karne ke liye paste karein."}; Object.keys(X).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(UR, k)) UR[k] = X[k]; }); })();
   var UR_RE = [
     [/^On orders over (Rs [\d,]+)$/, function (m) { return m[1] + " se upar ke orders par"; }],
     [/^\((\d+) Items?\)$/, function (m) { return "(" + m[1] + " item)"; }],
@@ -1271,6 +1391,16 @@ function msSha256(s){
     [/^(\d+) items? added to your cart(?: \((\d+) not available\))?$/, function (m) { return m[1] + " item cart mein dal diye gaye" + (m[2] ? " (" + m[2] + " dastyab nahi)" : ""); }],
     [/^Placed (.+)$/, function (m) { return "Order ka waqt: " + m[1]; }]
   ];
+  UR_RE.push(
+    [/^(\d+) results?$/, function (m) { return m[1] + " nateeje"; }],
+    [/^(\d+) items? you liked$/, function (m) { return m[1] + " pasandida item"; }],
+    [/^(\d+) in cart$/, function (m) { return "cart mein " + m[1]; }],
+    [/^You are saving (Rs [\d,]+) with sale prices$/, function (m) { return "Sale ki qeematon se aap ki bachat " + m[1]; }],
+    [/^You save (Rs [\d,]+)$/, function (m) { return "Aap ki bachat " + m[1]; }],
+    [/^-(\d+)% OFF$/, function (m) { return "-" + m[1] + "% chhoot"; }],
+    [/^Arrives (.+ - .+)$/, function (m) { return "Pohnchega: " + m[1]; }],
+    [/^(.+) \(standard\) or (.+) \(express\)\.$/, function (m) { return m[1] + " (standard) ya " + m[2] + " (express)."; }]
+  );
   var trTxt = new Map(), trAttr = new Map(), trObs = null;
   var TR_SKIP = "script,style,noscript,textarea,.material-symbols-outlined,[data-ms=notr]", TR_ATTRS = ["placeholder", "aria-label", "title"];
   var TR_OPT = { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: TR_ATTRS };
@@ -1323,6 +1453,7 @@ function msSha256(s){
     var ur = LANG === "ur", b = $("#lang-btn"), l = $("#lang-label");
     if (b) b.textContent = ur ? "English" : "Roman";
     if (l) l.textContent = ur ? "English" : "Roman Urdu";
+    var dsv = $("#dock-saved-t"); if (dsv) dsv.textContent = ur ? "Pasand" : "Saved";
     document.documentElement.setAttribute("data-lang", LANG);
   }
   function toggleLang() {
@@ -1454,26 +1585,211 @@ function msSha256(s){
     root.innerHTML = h;
   }
 
-  var RENDER = { home: renderHome, shop: renderShop, track: renderTrack, support: renderSupport, cart: renderCart, checkout: renderCheckout, order: renderOrder, product: renderProduct };
+
+  /* ================= Round 4: navigation, search and snackbar ================= */
+  /* A sale: the owner types an "old price" (was) that is higher than the real price. The cart always uses the real price. */
+  function saleOf(p) { return p && Number(p.was) > Number(p.price) && Number(p.price) > 0 ? Math.round((1 - p.price / p.was) * 100) : 0; }
+  function chips(p) {
+    var h = "", pc = saleOf(p);
+    if (pc && !soldOut(p)) h += '<span class="psale">-' + pc + '%</span>';
+    if (!soldOut(p) && typeof p.stock === "number" && p.stock <= 5) h += '<span class="plow">Only ' + p.stock + ' left</span>';
+    return h;
+  }
+  /* Search understands every word, plural words and common Roman Urdu words (balla, gend, joota ...). */
+  var SYN = { balla: "bat", bat: "bat willow", gend: "ball", joota: "shoe", jootay: "shoe", joote: "shoe", shoes: "shoe footwear spikes", dastana: "gloves", dastane: "gloves", glove: "gloves", topi: "helmet", thaila: "bag duffel", bag: "bag duffel kit", futbol: "football", kit: "kit bag duffel" };
+  function matchQ(p, q) {
+    var ws = String(q || "").toLowerCase().split(/\s+/).filter(Boolean); if (!ws.length) return true;
+    var hay = (p.name + " " + p.sub + " " + p.cat + " " + (p.keys || "")).toLowerCase();
+    return ws.every(function (w) {
+      if (hay.indexOf(w) > -1) return true;
+      if (w.length > 3 && w.slice(-1) === "s" && hay.indexOf(w.slice(0, -1)) > -1) return true;
+      return !!SYN[w] && SYN[w].split(" ").some(function (k) { return hay.indexOf(k) > -1; });
+    });
+  }
+  var RECENT_Q = "ms-recent-q";
+  function recentQ() { var l = rd(RECENT_Q, []); return Array.isArray(l) ? l.filter(function (x) { return typeof x === "string" && x; }).slice(0, 6) : []; }
+  function pushQ(q) {
+    q = String(q || "").trim().slice(0, 40); if (q.length < 2) return;
+    var l = recentQ().filter(function (x) { return x.toLowerCase() !== q.toLowerCase(); }); l.unshift(q); wr(RECENT_Q, l.slice(0, 6));
+  }
+  function soRow(p) {
+    var out = soldOut(p), pc = saleOf(p);
+    return '<button type="button" data-act="open" data-id="' + esc(p.id) + '" class="so-row"><span class="so-pic"><div>' + pic(p) + '</div></span><span class="so-t"><small>' + esc(p.sub || "") + '</small><b data-ms="notr">' + esc(p.name) + '</b></span>' +
+      '<span class="so-p">' + (out ? '<span class="text-error text-[11px] font-bold">Sold out</span>' : money(p.price) + (pc ? '<s>' + money(p.was) + '</s>' : '')) + '</span></button>';
+  }
+  function soBody() {
+    var inp = $("#so-input"), b = $("#so-body"); if (!inp || !b) return;
+    var q = inp.value.trim(); $("#so-clear").hidden = !q;
+    if (!q) {
+      var rq = recentQ(), top = CATALOG.slice().sort(function (x, y) { return (y.reviews || 0) - (x.reviews || 0); }).slice(0, 4);
+      b.innerHTML = (rq.length ? '<div class="so-h"><span>Recent searches</span><button type="button" data-act="search-forget">Clear</button></div><div class="so-chips">' + rq.map(function (x) { return '<button type="button" data-act="search-go" data-q="' + esc(x) + '"><span class="material-symbols-outlined">history</span><span data-ms="notr">' + esc(x) + '</span></button>'; }).join("") + '</div>' : "") +
+        '<div class="so-h"><span>Browse by category</span></div><div class="so-chips">' + CATS.slice(1).map(function (c) { return '<button type="button" data-act="search-cat" data-cat="' + c[0] + '">' + c[1] + '</button>'; }).join("") + '</div>' +
+        '<div class="so-h"><span>Popular right now</span></div>' + top.map(soRow).join("");
+      return;
+    }
+    var res = CATALOG.filter(function (p) { return matchQ(p, q); });
+    b.innerHTML = res.length
+      ? '<div class="so-h"><span>' + res.length + ' result' + (res.length === 1 ? "" : "s") + '</span></div>' + res.slice(0, 8).map(soRow).join("") + '<button type="button" data-act="search-go" data-q="' + esc(q) + '" class="so-all">See all in Shop</button>'
+      : '<div class="so-none"><span class="material-symbols-outlined">search_off</span>Nothing found. Try a shorter word, or ask us on WhatsApp.<br><a class="underline font-bold" href="' + waLink("Hi Malik Sports, I am looking for: " + q) + '" target="_blank" rel="noopener">Ask on WhatsApp</a></div>';
+  }
+  function openSearch(prefill) {
+    closeSearch();
+    var d = document.createElement("div"); d.id = "search-ov"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Search");
+    d.innerHTML = '<div class="so-top"><button type="button" data-act="search-close" aria-label="Close search" class="so-x"><span class="material-symbols-outlined">arrow_back</span></button>' +
+      '<div class="so-field"><span class="material-symbols-outlined text-outline">search</span><input id="so-input" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search bats, balls, shoes..." aria-label="Search products"><button type="button" id="so-clear" data-act="search-clear" hidden aria-label="Clear search"><span class="material-symbols-outlined text-[18px]">close</span></button></div></div><div id="so-body" class="so-body"></div>';
+    document.body.appendChild(d); document.documentElement.classList.add("so-lock");
+    var inp = $("#so-input"); inp.value = prefill || ""; soBody();
+    inp.addEventListener("input", soBody);
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); if (inp.value.trim()) searchGo(inp.value); } });
+    setTimeout(function () { inp.focus(); }, 30);
+  }
+  function closeSearch() { var d = $("#search-ov"); if (d) d.remove(); document.documentElement.classList.remove("so-lock"); }
+  function searchGo(q) {
+    q = String(q || "").trim(); if (!q) return;
+    pushQ(q); closeSearch(); ui.q = q; ui.cat = "all"; ui.price = "all"; ui.stock = false; go("shop");
+  }
+  document.addEventListener("keydown", function (e) {
+    var t = e.target, typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
+    if (e.key === "Escape") closeSearch();
+    if (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && !document.body.classList.contains("ed-on")) { e.preventDefault(); openSearch(); }
+  });
+
+  /* Snackbar: a small bar above the tab bar, with one button (View cart / Undo). */
+  var snT;
+  function snack(html, label, act) {
+    var el = $("#snack"); if (!el) return;
+    el.innerHTML = html + (label ? '<button type="button" data-act="' + act + '">' + label + '</button>' : "");
+    void el.offsetWidth; el.classList.add("on"); clearTimeout(snT); snT = setTimeout(snackHide, 4500);
+  }
+  function snackHide() { var el = $("#snack"); if (el) el.classList.remove("on"); }
+  function snackAdd(p) {
+    snack('<span class="sn-pic"><div>' + pic(p) + '</div></span><span class="sn-t"><b>Added to cart</b><small><span data-ms="notr">' + esc(p.name) + '</span> · <span>' + units(S.cart) + ' in cart</span></small></span>', "View cart", "go-cart");
+  }
+
+  /* Header hides while scrolling down and returns when scrolling up; back-to-top button. */
+  (function () {
+    var last = window.scrollY || 0, tick = false;
+    window.addEventListener("scroll", function () {
+      if (tick) return; tick = true;
+      requestAnimationFrame(function () {
+        tick = false;
+        var y = window.scrollY || 0, d = y - last, hdr = $("#app-header"), mm = $("#more-menu"), busy = (mm && !mm.hidden) || $("#search-ov");
+        if (y < 60 || busy || d < -8) hdr.classList.remove("hdr-hide"); else if (d > 8) hdr.classList.add("hdr-hide");
+        if (Math.abs(d) > 8) last = y;
+        var tt = $("#to-top"); if (tt) tt.classList.toggle("show", y > 900);
+      });
+    }, { passive: true });
+  })();
+  window.addEventListener("offline", function () { snack('<span class="sn-ic"><span class="material-symbols-outlined">wifi_off</span></span><span class="sn-t"><b>You are offline</b><small>Pages you opened before still work.</small></span>'); });
+  window.addEventListener("online", function () { toast("Back online"); });
+
+  /* Saved items page (the heart list) */
+  function renderSaved() {
+    var list = favs().map(function (id) { return P[id]; }).filter(Boolean), root = $("#saved-body");
+    root.innerHTML = '<div class="flex items-end justify-between gap-space-sm"><div><h1 class="font-headline-md text-headline-md uppercase leading-none">Saved items</h1><p class="text-body-sm text-on-surface-variant mt-1">' + list.length + ' item' + (list.length === 1 ? '' : 's') + ' you liked</p></div>' +
+      (list.length ? '<button type="button" data-act="saved-all" class="shrink-0 bg-secondary-container text-on-secondary px-3 py-2.5 rounded-xl text-label-lg font-bold uppercase tracking-wider flex items-center gap-1"><span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>Add all to cart</button>' : '') + '</div>' +
+      (list.length ? '<div class="pgrid s-' + pstyle() + '">' + cardsHTML(list) + '</div>'
+        : '<div class="flex flex-col items-center text-center bg-surface-container rounded-2xl py-12 px-space-md"><span class="material-symbols-outlined text-[44px] text-outline mb-space-sm">favorite</span><h2 class="font-headline-sm text-xl">Nothing saved yet</h2><p class="text-body-sm text-on-surface-variant mt-1 mb-space-md max-w-xs">Tap the heart on any product to keep it here for later.</p><button type="button" data-act="go" data-r="shop" class="' + BTN + '">Browse gear</button></div>');
+  }
+
+
+  /* ================= Round 4: sale, delivery date, rails, receipt ================= */
+  function anySale() { return CATALOG.some(function (x) { return saleOf(x) > 0; }); }
+  function saveNote() {
+    var sv = S.cart.reduce(function (a, l) { var q = P[l.id]; return a + (saleOf(q) ? (q.was - q.price) * l.qty : 0); }, 0);
+    return sv > 0 ? '<div class="sv-note">You are saving ' + money(sv) + ' with sale prices</div>' : "";
+  }
+  /* Delivery date: working days (Sundays skipped) counted from today, or from the day the order was placed. Owner can change the days in admin > Settings. */
+  function etaDays(k) {
+    var d = k === "express" ? [2, 4] : [4, 6], m = /^(\d{1,2})\s*[-–]\s*(\d{1,2})$/.exec(String(SET[k === "express" ? "etaE" : "etaS"] || "").trim());
+    if (m && +m[1] <= +m[2] && +m[2] <= 30) d = [+m[1], +m[2]];
+    return d;
+  }
+  function addWork(n, base) { var d = base && !isNaN(base) ? new Date(base) : new Date(); while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0) n--; } return d; }
+  var fmtD = function (d) { return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }); };
+  function etaRange(k, base) { var d = etaDays(k); return fmtD(addWork(d[0], base)) + " - " + fmtD(addWork(d[1], base)); }
+  /* Flash sale countdown (admin > Settings) */
+  function cdText(ms) { var t = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), x = t % 60, z = function (n) { return (n < 10 ? "0" : "") + n; }; return (d ? d + "d " : "") + z(h) + ":" + z(m) + ":" + z(x); }
+  function saleLeft() { var e = Number(SET.saleEnd); return SET.saleOn && e > Date.now() ? e - Date.now() : 0; }
+  setInterval(function () { var c = $("#sale-cd"); if (!c) return; var l = saleLeft(); if (l) c.textContent = cdText(l); else renderBanner(); }, 1000);
+  /* Recently viewed */
+  var RV = "ms-rv-pk";
+  function rvList() { var l = rd(RV, []); return Array.isArray(l) ? l.map(function (id) { return P[id]; }).filter(Boolean).slice(0, 8) : []; }
+  function pushRV(id) { var l = rd(RV, []); if (!Array.isArray(l)) l = []; l = l.filter(function (x) { return x !== id; }); l.unshift(id); wr(RV, l.slice(0, 12)); }
+  function rail(title, list, cls) {
+    return '<div class="' + (cls || "") + '"><div class="flex items-center justify-between mb-space-sm"><h2 class="font-headline-sm text-headline-sm uppercase text-on-surface">' + title + '</h2></div><div class="rail no-scrollbar">' +
+      list.map(function (x) { return '<div class="rail-i">' + card(x, "grid") + '</div>'; }).join("") + '</div></div>';
+  }
+  function visitCol(lk) {
+    var it = [];
+    if (SET.addr) it.push('<span class="' + lk + ' flex gap-1.5"><span class="material-symbols-outlined text-[18px] shrink-0">place</span><span data-ms="notr">' + esc(SET.addr) + '</span></span>');
+    if (SET.hours) it.push('<span class="' + lk + ' flex gap-1.5"><span class="material-symbols-outlined text-[18px] shrink-0">schedule</span><span data-ms="notr">' + esc(SET.hours) + '</span></span>');
+    [["ig", "Instagram"], ["fb", "Facebook"]].forEach(function (x) { var u = String(SET[x[0]] || ""); if (/^https:\/\/[^\s"'<>]{4,200}$/.test(u)) it.push('<a href="' + esc(u) + '" target="_blank" rel="noopener" class="' + lk + '" data-ms="notr">' + x[1] + '</a>'); });
+    return it.length ? '<div class="flex flex-col gap-space-xs"><span class="text-label-lg uppercase tracking-wider font-bold">Visit us</span>' + it.join("") + '</div>' : "";
+  }
+  /* Order on WhatsApp: the cart is turned into a message to the shop's number. */
+  function waOrder() {
+    if (!S.cart.length) return;
+    var t = totals(S.cart, S.delivery), L = ["Hi Malik Sports, I want to order:", ""];
+    S.cart.forEach(function (l, i) { var q = P[l.id]; L.push((i + 1) + ". " + q.cartName + " x " + l.qty + " = " + money(q.price * l.qty)); });
+    L.push("", "Subtotal: " + money(t.sub)); if (t.discount) L.push("Voucher " + t.code + ": -" + money(t.discount));
+    L.push("Delivery (" + (S.delivery === "express" ? "express" : "standard") + "): " + (t.shipping ? money(t.shipping) : "FREE"), "Total: " + money(t.total), "", "Please confirm availability. My name and address:");
+    window.open(waLink(L.join("\n")), "_blank", "noopener");
+  }
+  /* Receipt: a clean black-and-white page; the browser's print window can save it as a PDF. */
+  function rcptHTML(o) {
+    var c = o.customer || {}, t = o.totals || {}, sk = live()[o.id] || o.status, st = (STATUS[sk] || STATUS.pending)[0], d = new Date(o.placedAt);
+    var row = function (a, b, cls) { return '<tr class="rc-tot' + (cls ? " " + cls : "") + '"><td colspan="3" class="r">' + a + '</td><td class="r">' + b + '</td></tr>'; };
+    return '<div class="rc-head">' + LOGO(46) + '<div><h1>Malik Sports</h1><small>Order receipt' + (SET.addr ? ' · ' + esc(SET.addr) : '') + '</small></div></div>' +
+      '<div class="rc-meta"><div><h2>Order</h2><b>#' + esc(o.id) + '</b><br>' + esc(d.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })) + '<br>Status: ' + esc(st) + '</div>' +
+      '<div><h2>Deliver to</h2><b>' + esc(c.name || "") + '</b><br>' + esc(c.phone || "") + '<br>' + esc(c.address || "") + ', ' + esc(c.city || "") + '</div></div>' +
+      '<table><thead><tr><th>Item</th><th class="r">Price</th><th class="r">Qty</th><th class="r">Amount</th></tr></thead><tbody>' +
+      o.lines.map(function (l) { return '<tr><td>' + esc(l.name) + '</td><td class="r">' + money(l.price) + '</td><td class="r">' + l.qty + '</td><td class="r">' + money(l.price * l.qty) + '</td></tr>'; }).join("") +
+      row("Subtotal", money(t.sub || 0)) + (o.voucher ? row("Voucher " + esc(o.voucher.code), "-" + money(o.voucher.discount)) : "") + row("Delivery (" + (o.delivery === "express" ? "express" : "standard") + ")", (t.shipping || 0) ? money(t.shipping) : "FREE") + row("Total", money(t.total || 0), "rc-grand") + '</tbody></table>' +
+      '<p style="margin-top:12px"><b>Payment:</b> ' + esc(payName(o.pay.method)) + (o.pay.txn ? ' · ID ' + esc(o.pay.txn) : '') + '</p>' +
+      '<div class="rc-foot">Thank you for shopping with Malik Sports.<br>Questions? WhatsApp +' + esc(WA) + '</div>';
+  }
+  function printReceipt(id) {
+    var o = orders().filter(function (x) { return x.id === id; })[0]; if (!o) return;
+    var d = $("#rcpt"); if (!d) { d = document.createElement("div"); d.id = "rcpt"; document.body.appendChild(d); }
+    d.innerHTML = rcptHTML(o); document.body.classList.add("print-rcpt");
+    var done = function () { document.body.classList.remove("print-rcpt"); window.removeEventListener("afterprint", done); };
+    window.addEventListener("afterprint", done);
+    setTimeout(function () { window.print(); }, 60);
+  }
+  /* Policies in the Help Center */
+  FAQ.push({ t: "Our policies", i: "policy", q: [
+    ["Exchange and return policy", "If you are not happy with an item, message us on WhatsApp within <b>30 days</b> of delivery with your <b>order number</b> and clear photos, and we will help you with an exchange. If an item arrives damaged or wrong, we will fix it."],
+    ["Payment safety", "We never ask for card numbers, PINs or passwords. With <b>Cash on Delivery</b> you pay only when the parcel reaches you. With Easypaisa or JazzCash you send the money from your own app to the number shown at checkout."],
+    ["What do you keep about me? (Privacy)", "Your name, phone, address and email are used only to deliver your order and send you order updates. The tick box <b>Remember my details</b> keeps them on your own phone only, and you can remove them any time."]
+  ] });
+  FAQ_UR.push({ t: "Hamari policies", i: "policy", q: [
+    ["Exchange aur wapsi ki policy", "Agar aap ko koi item pasand na aaye to delivery ke <b>30 din</b> ke andar WhatsApp par apna <b>order number</b> aur saaf tasveerein bhejein, hum exchange mein madad karenge. Agar item kharab ya ghalat aaye to hum theek karenge."],
+    ["Payment ki hifazat", "Hum kabhi card number, PIN ya password nahi maangte. <b>Cash on Delivery</b> mein aap parcel milne par hi paise dete hain. Easypaisa ya JazzCash mein aap apni app se checkout par dikhaye gaye number par paise bhejte hain."],
+    ["Aap meri kya maloomat rakhte hain? (Privacy)", "Aap ka naam, phone, pata aur email sirf order pohnchane aur order ki updates bhejne ke liye istemal hota hai. <b>Remember my details</b> ka nishan aap ki maloomat sirf aap ke apne phone mein rakhta hai, aur aap jab chahein hata sakte hain."]
+  ] });
+  var RENDER = { home: renderHome, shop: renderShop, saved: renderSaved, track: renderTrack, support: renderSupport, cart: renderCart, checkout: renderCheckout, order: renderOrder, product: renderProduct };
   /* ---------- Product page: opens when a product card is tapped ---------- */
   function renderProduct() {
     var p = P[ui.productId], root = $("#product-body"), bar = $("#product-bar");
     if (!p) { root.innerHTML = '<div class="bg-surface-container rounded-xl p-space-lg text-center"><h2 class="font-headline-sm text-xl">Product not found</h2><button type="button" data-act="go" data-r="shop" class="' + BTN + '">Browse gear</button></div>'; return; }
     var cat = (CATS.filter(function (c) { return c[0] === p.cat; })[0] || [0, p.sub])[1], box = "bg-surface-container rounded-xl p-space-md";
-    var det = [["Category", cat]]; if (p.sub && p.sub !== cat) det.push(["Type", p.sub]);
+    pushRV(p.id); var det = [["Category", cat]]; if (p.sub && p.sub !== cat) det.push(["Type", p.sub]);
     (p.meta || []).forEach(function (m) { if (m[0] !== "Category") det.push(m); });
     var rel = CATALOG.filter(function (x) { return x.cat === p.cat && x.id !== p.id; }).slice(0, 4);
     var info = function (icon, html) { return '<div class="flex gap-space-sm"><span class="material-symbols-outlined text-tertiary">' + icon + '</span><span>' + html + '</span></div>'; };
     root.innerHTML =
+      '<nav aria-label="Breadcrumb" class="flex items-center gap-1 flex-wrap text-[12px] text-outline"><a href="#home" class="hover:underline">Home</a><span>&rsaquo;</span><button type="button" data-act="cat" data-cat="' + esc(p.cat) + '" class="hover:underline">' + cat + '</button><span>&rsaquo;</span><span class="truncate max-w-[55%] text-on-surface-variant" data-ms="notr">' + esc(p.name) + '</span></nav>' +
       '<div data-act="zoom" data-id="' + p.id + '" role="button" tabindex="0" aria-label="Zoom picture" class="pfull"><span class="absolute bottom-3 right-3 z-10 w-9 h-9 rounded-full bg-surface/90 flex items-center justify-center shadow"><span class="material-symbols-outlined text-[20px]">zoom_in</span></span><span class="absolute top-3 left-3 z-10 ' + TONE[p.tone] + ' text-[11px] font-bold uppercase px-2.5 py-1 rounded tracking-wider">' + p.tag + '</span>' + (p.img ? '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '">' : '<div class="art">' + art(p.type) + '</div>') + '</div>' +
       '<div class="' + box + '"><span class="text-outline text-[12px] uppercase tracking-wider">' + cat + '</span><h1 class="font-headline-md text-headline-md text-on-surface leading-snug mt-1">' + p.name + '</h1>' +
         (p.reviews ? '<div class="flex items-center gap-1 mt-1"><span class="material-symbols-outlined text-secondary-container text-[16px]" style="font-variation-settings:\'FILL\' 1">star</span><span class="text-label-md text-on-surface">' + p.rating.toFixed(1) + '</span><span class="text-outline text-[12px]">(' + p.reviews + ' reviews)</span></div>' : '') +
-        '<div class="font-headline-md text-headline-md text-secondary-container tabular-nums mt-space-sm">' + money(p.price) + '</div>' +
+        '<div class="flex items-end flex-wrap gap-x-3 gap-y-1 mt-space-sm"><span class="font-headline-md text-headline-md text-secondary-container tabular-nums leading-none">' + money(p.price) + '</span>' + (saleOf(p) ? '<s class="pw text-[15px]">' + money(p.was) + '</s><span class="bg-[#e11d48] text-white text-[12px] font-extrabold px-2 py-0.5 rounded-md">-' + saleOf(p) + '% OFF</span>' : '') + '</div>' + (saleOf(p) ? '<p class="text-body-sm font-bold text-secondary-container mt-1">You save ' + money(p.was - p.price) + '</p>' : '') +
         '<div class="flex gap-space-xs mt-space-sm"><button type="button" data-act="fav" data-id="' + p.id + '" class="inline-flex items-center gap-1 border border-surface-variant font-bold text-label-md px-3 py-2 rounded-lg"><span class="material-symbols-outlined text-[18px]" style="font-variation-settings:\'FILL\' ' + (isFav(p.id) ? 1 : 0) + '">favorite</span>' + (isFav(p.id) ? "Saved" : "Save") + '</button><button type="button" data-act="share" data-id="' + p.id + '" class="inline-flex items-center gap-1 border border-surface-variant font-bold text-label-md px-3 py-2 rounded-lg"><span class="material-symbols-outlined text-[18px]">share</span>Share</button></div>' +
         (soldOut(p) ? '<p class="text-body-sm text-error font-bold mt-1">Sold out</p>' : (typeof p.stock === "number" && p.stock <= 5 ? '<p class="text-body-sm text-error font-bold mt-1">Only ' + p.stock + ' left</p>' : '')) +
         (p.noVoucher ? '<p class="text-body-sm text-on-surface-variant mt-1">Voucher codes do not apply to this item.</p>' : '') + '</div>' +
       '<div class="' + box + ' flex flex-col gap-space-sm text-body-sm text-on-surface-variant">' +
         info("local_shipping", '<b class="text-on-surface">Delivery:</b> Standard ' + money(STANDARD) + ' (free over ' + money(FREE_AT) + '), Express ' + money(EXPRESS) + '.') +
+        info("event", '<b class="text-on-surface">Estimated delivery:</b> ' + etaRange("standard") + ' (standard) or ' + etaRange("express") + ' (express).') +
         info("payments", '<b class="text-on-surface">Pay with:</b> ' + METHODS.map(function (m) { return m[1]; }).join(", ") + '.') +
         info("published_with_changes", 'Easy exchange and return policy.') +
         info("support_agent", '<a href="' + waLink("Hi Malik Sports, I have a question about: " + p.name + " (" + money(p.price) + ")") + '" target="_blank" rel="noopener" class="font-bold text-on-surface underline">Ask us on WhatsApp</a> about this item.') + '</div>' +
@@ -1485,15 +1801,20 @@ function msSha256(s){
     else bar.innerHTML = '<button type="button" data-act="add" data-id="' + p.id + '" class="' + bt + ' bg-surface-container-high text-on-surface">Add to cart</button><button type="button" data-act="buy" data-id="' + p.id + '" class="' + bt + ' bg-secondary-container text-on-secondary">Buy now</button>';
     bar.hidden = false;
   }
+  var TRAIL = [], posHint = null;
+  try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
   function render() {
-    var r = route();
-    var changed = cur !== r;
-    if (changed) { if (cur) prev = cur; cur = r; }
-    ["home", "shop", "track", "support", "cart", "checkout", "order", "product"].forEach(function (v) { $("#view-" + v).hidden = v !== r; });
+    var r = route(), y0 = posHint != null ? posHint : (window.scrollY || 0), old = cur; posHint = null;
+    var changed = cur !== r, backTo = null;
+    if (changed) {
+      if (TRAIL.length && TRAIL[TRAIL.length - 1].r === r) backTo = TRAIL.pop().y; else if (old) { TRAIL.push({ r: old, y: y0 }); if (TRAIL.length > 20) TRAIL.shift(); }
+      if (cur) prev = cur; cur = r;
+    }
+    ["home", "shop", "saved", "track", "support", "cart", "checkout", "order", "product"].forEach(function (v) { $("#view-" + v).hidden = v !== r; });
     $("#product-bar").hidden = true;
     RENDER[r]();
     chrome(r);
-    if (changed) { window.scrollTo(0, 0); var v = $("#view-" + r); v.classList.remove("view-enter"); void v.offsetWidth; v.classList.add("view-enter"); }
+    if (changed) { window.scrollTo(0, backTo || 0); var hh = $("#app-header"); if (hh) hh.classList.remove("hdr-hide"); snackHide(); var v = $("#view-" + r); v.classList.remove("view-enter"); void v.offsetWidth; v.classList.add("view-enter"); }
   }
   function refresh() { save(); RENDER[cur](); chrome(cur); }
   window.addEventListener("hashchange", render);
@@ -1529,9 +1850,25 @@ function msSha256(s){
   document.addEventListener("click", function (e) {
     var t = e.target.closest("[data-act]"); if (!t) return;
     var a = t.dataset.act, id = t.dataset.id;
+    if (a !== "search-clear" && a !== "search-forget" && a !== "search-open") closeSearch();
+    if (a !== "add" && a !== "undo-remove") snackHide();
     switch (a) {
+      case "search-open": openSearch(); break;
+      case "search-close": break;
+      case "search-clear": { var si = $("#so-input"); if (si) { si.value = ""; soBody(); si.focus(); } break; }
+      case "search-forget": wr(RECENT_Q, []); soBody(); break;
+      case "search-go": searchGo(t.dataset.q); break;
+      case "search-cat": ui.cat = t.dataset.cat; ui.q = ""; ui.price = "all"; ui.stock = false; go("shop"); break;
+      case "go-cart": go("cart"); break;
+      case "wa-order": waOrder(); break;
+      case "print-rcpt": printReceipt(id); break;
+      case "share-shop": { var su = location.href.split("#")[0]; if (navigator.share) navigator.share({ title: "Malik Sports", text: "Cricket, football and sports gear delivered across Pakistan.", url: su }).catch(function () {}); else copyText(su, "Link copied. Paste it to share."); break; }
+      case "later": { var lf = favs(); if (lf.indexOf(id) < 0) { lf.push(id); wr("ms-fav-pk", lf); } S.cart = S.cart.filter(function (x) { return x.id !== id; }); refresh(); toast("Moved to saved items"); break; }
+      case "to-top": window.scrollTo({ top: 0, behavior: "smooth" }); break;
+      case "saved-all": { var sa = 0, sk = 0; favs().forEach(function (fid) { var fp = P[fid]; if (!fp || soldOut(fp)) { sk++; return; } if (addToCart(fid, 1) === "ok") sa++; else sk++; }); save(); toast(sa ? sa + " item" + (sa === 1 ? "" : "s") + " added to your cart" + (sk ? " (" + sk + " not available)" : "") : "These items are not available right now"); if (sa) go("cart"); break; }
+      case "undo-remove": { var u = ui.undo; if (u && P[u.line.id]) { S.cart.splice(Math.min(u.ix, S.cart.length), 0, u.line); ui.undo = null; refresh(); toast("Item put back in your cart"); } snackHide(); break; }
       case "go": go(t.dataset.r); break;
-      case "open": go("product-" + id); window.scrollTo(0, 0); break;
+      case "open": posHint = window.scrollY; go("product-" + id); window.scrollTo(0, 0); break;
       case "buy": if (addToCart(id, 1) === "out") { toast(P[id].name + " is sold out"); break; } save(); go("cart"); break;
       case "back": go(cur === "order" ? "shop" : prev && prev !== cur ? prev : "home"); break;
       case "explore": { var f = $("#featured"); if (f) f.scrollIntoView({ behavior: "smooth", block: "start" }); break; }
@@ -1539,9 +1876,9 @@ function msSha256(s){
       case "cat": ui.cat = t.dataset.cat; ui.q = ""; if (cur === "shop") renderShop(); else go("shop"); break;
       case "clear-search": ui.q = ""; renderShop(); $("#product-search").focus(); break;
       case "reset-filters": ui.cat = "all"; ui.q = ""; ui.price = "all"; ui.stock = false; renderShop(); break;
-      case "add": { var ar = addToCart(id, 1); if (ar !== "ok") { toast(ar === "out" ? P[id].name + " is sold out" : "Only " + P[id].stock + " available"); break; } } refresh(); toast(P[id].name + " added to cart"); { var b = $("#bag-count"); b.classList.add("scale-125"); setTimeout(function () { b.classList.remove("scale-125"); }, 200); } break;
+      case "add": { var ar = addToCart(id, 1); if (ar !== "ok") { toast(ar === "out" ? P[id].name + " is sold out" : "Only " + P[id].stock + " available"); break; } } refresh(); snackAdd(P[id]); { var b = $("#bag-count"); b.classList.add("scale-125"); setTimeout(function () { b.classList.remove("scale-125"); }, 200); } break;
       case "qty": { var l = S.cart.filter(function (x) { return x.id === id; })[0]; if (l) { var mxq = typeof P[id].stock === "number" ? Math.max(1, P[id].stock) : 99; l.qty = Math.max(1, Math.min(mxq, l.qty + Number(t.dataset.d))); refresh(); } break; }
-      case "remove": { var el = t.closest(".cart-line"); if (el) { el.style.opacity = "0"; el.style.transform = "translateX(20px)"; } setTimeout(function () { S.cart = S.cart.filter(function (x) { return x.id !== id; }); refresh(); }, 180); break; }
+      case "remove": { var el = t.closest(".cart-line"); if (el) { el.style.opacity = "0"; el.style.transform = "translateX(20px)"; } setTimeout(function () { var ix = -1; S.cart.forEach(function (x, i) { if (x.id === id) ix = i; }); if (ix > -1) { ui.undo = { line: S.cart[ix], ix: ix }; S.cart.splice(ix, 1); refresh(); snack('<span class="sn-ic"><span class="material-symbols-outlined">delete</span></span><span class="sn-t"><b>Removed from cart</b><small><span data-ms="notr">' + esc(P[id].cartName) + '</span></small></span>', "Undo", "undo-remove"); } }, 180); break; }
       case "clear-cart": if (S.cart.length) { S.cart = []; refresh(); toast("Cart cleared"); } break;
       case "apply-promo": {
         var pc = ($("#promo-input").value || "").trim().toUpperCase(), lk = "err";

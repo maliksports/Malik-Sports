@@ -61,7 +61,7 @@ textarea{resize:vertical}
 .gate{max-width:24rem;margin:15vh auto 0}.gate p{margin:8px 0 16px}.gate .btn{width:100%}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}.stat{padding:14px}.stat .total{font-size:22px;line-height:1.2}.bars{display:flex;align-items:flex-end;gap:8px;height:130px;margin-top:8px}.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;min-width:0}.bar i{display:block;width:100%;background:var(--acc);border-radius:6px 6px 0 0;min-height:3px}.bar span{font-size:11px;color:var(--mute)}.bar b{font-size:11px;font-weight:600}.meter{height:8px;border-radius:99px;background:#0e0e12;overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;background:var(--acc);border-radius:99px}
 #toast{z-index:400;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:var(--acc);color:var(--ink);font-weight:700;padding:12px 20px;border-radius:12px;transition:.25s;pointer-events:none}
-#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast.on{opacity:1;transform:translate(-50%,0)}#toast{width:max-content;max-width:calc(100vw - 32px);text-align:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Owner login (new look) */
 .lg-glow{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 95% 46% at 50% 0%,rgba(0,254,102,.20),rgba(0,254,102,.06) 58%,transparent 80%)}
@@ -122,6 +122,31 @@ html.is-app{overscroll-behavior:none}
 #install-sheet{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
 #install-sheet .box{width:100%;max-width:28rem;background:var(--panel);border-radius:16px 16px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
 @media(min-width:700px){#install-sheet{align-items:center}#install-sheet .box{border-radius:16px}}
+
+/* ===== Round 4: bottom tab bar, sticky top bar, customers, sale ===== */
+.top{position:sticky;top:0;z-index:45;margin:0 -16px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;margin-top:calc(-1 * env(safe-area-inset-top,0px));background:rgba(19,19,23,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid rgba(71,70,74,.55)}
+.top h1{font-size:22px}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:42px;height:42px;padding:0 11px;border-radius:12px;background:var(--panel);color:var(--fg);text-decoration:none;font-weight:700;font-size:14px;border:1px solid var(--line)}
+.ibtn:active{transform:scale(.96)}
+.ibtn svg{width:20px;height:20px;flex:none}
+.ibtn .lbl{display:none}
+@media(min-width:520px){.ibtn .lbl{display:inline}}
+.tab svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;line-height:1.1}
+@media(max-width:767px){
+  body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;border-radius:18px 18px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:2px;background:rgba(14,14,18,.96);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);box-shadow:0 -8px 28px rgba(0,0,0,.5)}
+  .tab{padding:8px 0 6px;font-size:10.5px;font-weight:700;letter-spacing:.01em;border-radius:12px}
+  .tab.on{background:none;color:var(--acc)}
+  .tab.on::before{content:"";position:absolute;top:-6px;left:50%;width:28px;height:3px;margin-left:-14px;border-radius:0 0 4px 4px;background:var(--acc)}
+  #nb{position:absolute;top:2px;left:calc(50% + 3px);margin:0;padding:0 5px;min-width:17px;font-size:10.5px;line-height:17px;text-align:center}
+  #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
+  .bulk{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+@media(min-width:768px){.tab{flex-direction:row;gap:7px}.tab svg{width:17px;height:17px}}
+.csv{display:flex;gap:8px;flex-wrap:wrap}
+.pill.s{background:#4a1330;color:#ffb3d0}
+s.was{color:var(--mute);font-weight:400;margin-left:4px}
 </style>
 <script>
 /* ============ EMAIL SETUP: paste your 3 EmailJS values between the quotes ============ */
@@ -172,7 +197,7 @@ window.MS_HTTPS_URL = "https://maliksports.github.io/Malik-Sports/";   // the ht
 window.MS_ADMIN_URL = "https://maliksports.github.io/Malik-Sports/admin.html";   // admin app yahin se install hoti hai. Shop aur admin ek hi address par hon to Chrome dono ko ek hi app maanta hai ("already installed"), isliye admin ka address shop se ALAG rakhein. Khali ("") karein to isi address se install hogi.
 window.MS_FORCE_HTTPS = false;   // true = http par aane wale visitor apne aap https par chale jayenge. Pehle browser mein https:// wala address khol kar dekh lein ke wo khulta hai, phir true karein.
 try { if (window.MS_FORCE_HTTPS && location.protocol === "http:" && !/^(localhost|127\.|\[::1\])/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash); } catch (e) {}
-window.MS_VERSION = "2026-12-04";   // sirf nishan: upload ke baad admin ke neeche likha nazar aata hai, taake pata chale nayi file lagi ya purani
+window.MS_VERSION = "2026-12-05";   // sirf nishan: upload ke baad admin ke neeche likha nazar aata hai, taake pata chale nayi file lagi ya purani
 /* ============ SHARED DATABASE: paste your 2 Firebase values between the quotes ============ */
 window.MS_DB = "https://malik-sports-default-rtdb.firebaseio.com";   // e.g. https://malik-sports-default-rtdb.firebaseio.com
 window.MS_KEY = "AIzaSyCKHqm-_cjIxPJp403wB-1A8g5nF43P_GY";   // e.g. AIzaSy...
@@ -379,7 +404,16 @@ const NEXT={pending:["confirmed","Confirm order"],confirmed:["dispatched","Mark 
 const PAYN={cod:"Cash on Delivery",easypaisa:"Easypaisa",jazzcash:"JazzCash"};
 const CATN={bats:"Bats",balls:"Balls",footballs:"Footballs",footwear:"Footwear",gloves:"Gloves",helmets:"Helmets",accessories:"Accessories"};
 const TYPE={bats:"bat",balls:"ball",footballs:"football",footwear:"shoe",gloves:"gloves",helmets:"helmet",accessories:"duffel"};
-const TABS=["orders","products","vouchers","report","settings"];let tab=TABS.includes(location.hash.slice(1))?location.hash.slice(1):"orders",flt="all",tt;
+const TABS=["orders","products","customers","vouchers","report","settings"];
+const TL={orders:"Orders",products:"Products",customers:"Customers",vouchers:"Vouchers",report:"Report",settings:"Settings"};
+const TI={
+  orders:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>',
+  products:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.4"/></svg>',
+  customers:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.9"/><path d="M16 3.1a4 4 0 010 7.8"/></svg>',
+  vouchers:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>',
+  report:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>',
+  settings:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>'
+};let tab=TABS.includes(location.hash.slice(1))?location.hash.slice(1):"orders",flt="all",tt;
 const ok=()=>{try{return msStore.getItem("ms-admin-ok")==="1"}catch(e){return false}};
 const splashOff=()=>{const s=$("#boot-splash");if(!s)return;s.classList.add("out");setTimeout(()=>s.remove(),350)};
 const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2400)};
@@ -404,12 +438,70 @@ function badge(){
   try{if(navigator.setAppBadge){n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}
 }
 function main(){
-  $("#app").innerHTML=`<div class="top"><h1>${LOGOA(38)}<span class="tt">Malik Sports<small>Owner desk</small></span></h1><div class="row g"><a href="https://maliksports.github.io/Malik-Sports/">View shop</a><button class="btn" data-a="lock">Lock</button></div></div>
+  $("#app").innerHTML=`<header class="top"><h1>${LOGOA(38)}<span class="tt">Malik Sports<small>Owner desk · ${TL[tab]}</small></span></h1><div class="row g" style="gap:8px"><a class="ibtn" href="https://maliksports.github.io/Malik-Sports/" aria-label="View shop" title="Shop dekhein"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9a3 3 0 006 0 3 3 0 006 0 3 3 0 006 0"/></svg><span class="lbl">View shop</span></a><button class="ibtn" data-a="lock" aria-label="Lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><span class="lbl">Lock</span></button></div></header>
   ${alertsHTML()}
-  <div class="tabs"><button class="tab${tab==="orders"?" on":""}" data-a="tab" data-v="orders">Orders<span id="nb"></span></button><button class="tab${tab==="products"?" on":""}" data-a="tab" data-v="products">Products</button><button class="tab${tab==="vouchers"?" on":""}" data-a="tab" data-v="vouchers">Vouchers</button><button class="tab${tab==="report"?" on":""}" data-a="tab" data-v="report">Report</button><button class="tab${tab==="settings"?" on":""}" data-a="tab" data-v="settings">Settings</button></div>`+(tab==="orders"?ordersView():tab==="vouchers"?vouchersView():tab==="report"?reportView():tab==="settings"?settingsView():productsView())+`<p class="mute sm" style="text-align:center;margin:28px 0 0">Malik Controller · version ${esc(window.MS_VERSION||"")}</p>`;
+  <nav class="tabs" aria-label="Main">${TABS.map(t=>`<button class="tab${tab===t?" on":""}" data-a="tab" data-v="${t}"${tab===t?' aria-current="page"':""}>${TI[t]}<span>${TL[t]}</span>${t==="orders"?'<span id="nb"></span>':""}</button>`).join("")}</nav>`+(tab==="orders"?ordersView():tab==="customers"?customersView():tab==="vouchers"?vouchersView():tab==="report"?reportView():tab==="settings"?settingsView():productsView())+`<p class="mute sm" style="text-align:center;margin:28px 0 0">Malik Controller · version ${esc(window.MS_VERSION||"")}</p>`;
   badge();
   splashOff();
 }
+/* ================= Round 4: customers, Excel (CSV) download, sale tool ================= */
+let cq="",csort="spend",clim=40;
+const CSORT={spend:"Zyada kharch",recent:"Naye",orders:"Zyada orders"};
+function custAll(){
+  const m={};
+  rd("ms-orders-pk",[]).forEach(x=>{
+    const c=x.customer||{},k=pk10(c.phone);if(!k)return;
+    const e=m[k]||(m[k]={k,name:"",phone:"",city:"",email:"",n:0,live:0,spent:0,last:0,bad:0});
+    e.n++;const t=new Date(x.placedAt).getTime()||0;
+    if(t>=e.last){e.last=t;e.name=c.name||e.name;e.city=c.city||e.city;e.email=c.email||e.email;e.phone=c.phone||e.phone}
+    if(DEAD.has(x.status))e.bad++;else{e.live++;e.spent+=(x.totals&&x.totals.total)||0}
+  });
+  return Object.values(m);
+}
+function custFilter(){
+  let l=custAll();const q=cq.toLowerCase(),dg=q.replace(/\D/g,"");
+  if(q)l=l.filter(c=>(c.name+" "+c.city+" "+c.email).toLowerCase().includes(q)||(dg.length>=4&&c.k.includes(dg.replace(/^(92|0)/,""))));
+  return l.sort(csort==="recent"?(a,b)=>b.last-a.last:csort==="orders"?(a,b)=>b.live-a.live||b.spent-a.spent:(a,b)=>b.spent-a.spent||b.live-a.live);
+}
+function clistHTML(){
+  const l=custFilter(),shown=l.slice(0,clim);
+  if(!l.length)return `<div class="card empty"><b>${cq?"Koi customer nahi mila":"Abhi koi customer nahi"}</b><p class="mute">${cq?"Naam ya phone badal kar dekhein.":"Jab pehla order aayega, customer yahan nazar aayega."}</p></div>`;
+  return shown.map(c=>`<article class="card"><div class="row"><div style="min-width:0"><b>${esc(c.name||"-")}</b><div class="mute sm">${esc(c.city)}${c.city?" · ":""}0${c.k}</div></div><div style="text-align:right"><div class="total">${money(c.spent)}</div><div class="mute sm">${c.live} order${c.live===1?"":"s"}</div></div></div>
+  <div style="margin:8px 0 2px">${c.live>1?`<span class="pill g">Repeat customer</span>`:`<span class="pill">Naya</span>`}${c.bad?`<span class="pill r">${c.bad} cancel/return</span>`:""}<span class="pill">Aakhri order: ${esc(fmt(c.last))}</span></div>
+  <div class="acts" style="margin-top:8px"><a class="btn" href="tel:0${c.k}">Call</a><a class="btn" href="https://wa.me/92${c.k}" target="_blank" rel="noopener">WhatsApp</a></div></article>`).join("")
+    +(l.length>shown.length?`<button class="btn" data-a="cmore" style="width:100%">Aur dikhayein (${l.length-shown.length} baqi)</button>`:`<p class="mute sm" style="text-align:center">${l.length} customer${l.length===1?"":"s"}</p>`);
+}
+function customersView(){
+  const all=custAll(),rp=all.filter(c=>c.live>1).length,tot=all.reduce((a,c)=>a+c.spent,0),ln=all.reduce((a,c)=>a+c.live,0);
+  const stats=`<div class="stats" style="margin-bottom:12px">${statCard("Customers",all.length,"phone number ke hisaab se")}${statCard("Wapas aaye",rp,all.length?Math.round(rp/all.length*100)+"% customers":"")}${statCard("Kul kharch",money(tot),"cancel ke baghair")}${statCard("Average order",ln?money(tot/ln):"-","har order ka")}</div>`;
+  const chips=Object.entries(CSORT).map(([k,v])=>`<button class="chip${csort===k?" on":""}" data-a="csort" data-v="${k}">${v}</button>`).join("");
+  return stats+`<div class="card" style="padding:12px"><label>Customer dhoondhein<input id="csq" type="search" value="${esc(cq)}" placeholder="Naam, phone, city…" autocomplete="off" enterkeyhint="search"></label></div><div class="chips">${chips}</div><div class="acts" style="margin:0 0 10px"><button class="btn" data-a="ccsv">Excel (CSV) download</button></div><div id="clist">${clistHTML()}</div>`;
+}
+/* CSV opens in Excel / Google Sheets. Text that starts with = + - @ gets a ' in front so a customer cannot sneak a formula in. */
+const csvCell=v=>{if(v&&v.raw)return v.raw;if(typeof v==="number")return String(v);let t=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
+const csvPhone=p=>{const k=pk10(p);return k?{raw:'="0'+k+'"'}:""};
+function downloadCSV(name,rows){
+  const txt="﻿"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n"),b=new Blob([txt],{type:"text/csv;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},1500);
+}
+const dayStamp=()=>new Date().toISOString().slice(0,10);
+function exportOrders(){
+  const l=filteredOrders();if(!l.length){toast("Download ke liye koi order nahi");return}
+  const rows=[["Order","Tareekh","Status","Customer","Phone","Email","City","Address","Items","Subtotal","Voucher","Discount","Delivery","Total","Payment","Payment verify","Transaction ID","Courier","Tracking","Note"]];
+  l.forEach(x=>{const c=x.customer||{},t=x.totals||{};rows.push([x.id,new Date(x.placedAt).toLocaleString("en-GB"),(ST[x.status]||[x.status])[0],c.name,csvPhone(c.phone),c.email,c.city,c.address,(x.lines||[]).map(q=>q.name+" x"+q.qty).join("; "),t.sub||0,x.voucher?x.voucher.code:"",x.voucher?x.voucher.discount:0,t.shipping||0,t.total||0,PAYN[x.pay&&x.pay.method]||(x.pay&&x.pay.method)||"",x.pay&&x.pay.method!=="cod"?(x.payOk?"Haan":"Nahi"):"",x.pay&&x.pay.txn||"",x.courier||"",x.tracking||"",x.note||""])});
+  downloadCSV("malik-sports-orders-"+dayStamp()+".csv",rows);toast(l.length+" order(s) ki file ban gayi");
+}
+function exportCustomers(){
+  const l=custFilter();if(!l.length){toast("Download ke liye koi customer nahi");return}
+  const rows=[["Naam","Phone","City","Email","Orders","Kul kharch","Cancel/return","Aakhri order"]];
+  l.forEach(c=>rows.push([c.name,csvPhone(c.phone),c.city,c.email,c.live,Math.round(c.spent),c.bad,new Date(c.last).toLocaleDateString("en-GB")]));
+  downloadCSV("malik-sports-customers-"+dayStamp()+".csv",rows);toast(l.length+" customer(s) ki file ban gayi");
+}
+function saleCard(){
+  const on=rd("ms-products-pk",[]).filter(p=>p.was>p.price).length;
+  return `<div class="card"><h2>Sale lagayein (ek saath)</h2><p class="mute sm" style="margin:-4px 0 12px">Jaise Eid par 20% sale: purani price kati hui aur "-20% OFF" shop mein nazar aata hai, nayi price cart mein chalti hai. ${on?`Abhi <b>${on}</b> product(s) par sale chal rahi hai.`:"Abhi koi sale nahi chal rahi."}</p><div class="grid"><label>Kaun se products<select id="sc"><option value="all">Sab products</option>${Object.entries(CATN).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label><label>Kitne percent sale (1 se 90)<input id="sp" type="number" min="1" max="90" step="1" inputmode="numeric" placeholder="20"></label></div><p id="sperr" class="err" role="alert"></p><div class="acts" style="margin-top:0"><button class="btn pri" data-a="psale">Sale lagayein</button><button class="btn" data-a="psale-end">Sale khatam karein</button></div></div>`;
+}
+
 /* ---------- Orders: today strip, search, date filter, "show more" ---------- */
 let oq="",odt="all",olim=50;
 const statCard=(k,v,s)=>`<div class="card stat" style="margin:0"><div class="mute sm">${k}</div><div class="total">${v}</div>${s?`<div class="mute sm">${s}</div>`:""}</div>`;
@@ -444,7 +536,7 @@ function todayStrip(o){
 function ordersView(){
   const o=rd("ms-orders-pk",[]),cnt=s=>s==="all"?o.length:o.filter(x=>x.status===s).length;
   const chips=["all",...Object.keys(ST)].map(s=>`<button class="chip${flt===s?" on":""}" data-a="flt" data-v="${s}">${s==="all"?"All":ST[s][0]} ${cnt(s)}</button>`).join("");
-  return todayStrip(o)+`<div class="card" style="padding:12px"><div class="grid"><label>Order dhoondhein<input id="osq" type="search" value="${esc(oq)}" placeholder="Naam, phone, order no., city, tracking…" autocomplete="off" enterkeyhint="search"></label><label>Tareekh<select id="odt">${Object.entries(DT).map(([k,v])=>`<option value="${k}"${String(odt)===k?" selected":""}>${v}</option>`).join("")}</select></label></div></div><div class="chips">${chips}</div><div class="acts" style="margin:0 0 10px"><button class="btn${selMode?" pri":""}" data-a="selmode">${selMode?"Select band karein":"Select karein (bulk)"}</button></div><div id="olist">${olistHTML()}</div><div id="bulkbar">${bulkHTML()}</div>`;
+  return todayStrip(o)+`<div class="card" style="padding:12px"><div class="grid"><label>Order dhoondhein<input id="osq" type="search" value="${esc(oq)}" placeholder="Naam, phone, order no., city, tracking…" autocomplete="off" enterkeyhint="search"></label><label>Tareekh<select id="odt">${Object.entries(DT).map(([k,v])=>`<option value="${k}"${String(odt)===k?" selected":""}>${v}</option>`).join("")}</select></label></div></div><div class="chips">${chips}</div><div class="acts" style="margin:0 0 10px"><button class="btn${selMode?" pri":""}" data-a="selmode">${selMode?"Select band karein":"Select karein (bulk)"}</button><button class="btn" data-a="ocsv">Excel (CSV) download</button></div><div id="olist">${olistHTML()}</div><div id="bulkbar">${bulkHTML()}</div>`;
 }
 function orderCard(x){
   const c=x.customer,[lbl,cls]=ST[x.status]||ST.pending,n=NEXT[x.status],id=esc(x.id),mo=MORE[x.status]||[],cod=x.pay.method==="cod";
@@ -656,9 +748,9 @@ function alertsHTML(){
 function productsView(){
   const P=rd("ms-products-pk",null);
   if(!Array.isArray(P))return `<div class="card empty"><b>Shop products not loaded yet</b><p class="mute"><a href="https://maliksports.github.io/Malik-Sports/">Open the shop</a> once in this browser, then come back here.</p></div>`;
-  return `<div class="card"><h2>Add a product</h2><div class="grid"><label>Name<input id="pn" maxlength="60" placeholder="e.g. Hard Tennis Ball"></label><label>Category<select id="pc">${Object.entries(CATN).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label><label>Price (Rs)<input id="pp" type="number" min="1" step="1" inputmode="numeric"></label><label>Label (optional)<input id="pt" maxlength="14" placeholder="New, Sale"></label><label>Stock (optional)<input id="ps" type="number" min="0" step="1" inputmode="numeric" placeholder="khali = unlimited"></label></div><label style="margin-top:12px">Description (optional)<textarea id="pd" rows="4" maxlength="1500" placeholder="Tell customers about this product: material, size, features, what is in the box…"></textarea></label>
+  return `<div class="card"><h2>Add a product</h2><div class="grid"><label>Name<input id="pn" maxlength="60" placeholder="e.g. Hard Tennis Ball"></label><label>Category<select id="pc">${Object.entries(CATN).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label><label>Price (Rs)<input id="pp" type="number" min="1" step="1" inputmode="numeric"></label><label>Purani price (sale ke liye, khali = sale nahi)<input id="pw0" type="number" min="1" step="1" inputmode="numeric"></label><label>Label (optional)<input id="pt" maxlength="14" placeholder="New, Sale"></label><label>Stock (optional)<input id="ps" type="number" min="0" step="1" inputmode="numeric" placeholder="khali = unlimited"></label></div><label style="margin-top:12px">Description (optional)<textarea id="pd" rows="4" maxlength="1500" placeholder="Tell customers about this product: material, size, features, what is in the box…"></textarea></label>
   <label style="display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--fg)"><input id="pv" type="checkbox" checked style="display:inline-block;width:22px;height:22px;margin:0;padding:0;accent-color:#00fe66">Vouchers can be used on this product</label><div style="margin-top:12px"><span class="mute sm">Photo (optional)</span><div class="acts" style="margin-top:6px"><button class="btn" data-a="cam">Take photo</button><button class="btn" data-a="gal">Choose from gallery</button></div><div id="prev" class="acts g">${prevHTML()}</div><input id="ph1" type="file" accept="image/*" capture="environment" hidden><input id="ph2" type="file" accept="image/*" hidden></div><p id="perr" class="err" role="alert"></p><button class="btn pri" data-a="add">Add to shop</button></div>
-  ${P.length?bulkPriceCard():""}<h2 class="h2">In the shop (${P.length})</h2><p class="mute sm">Customers see changes when they open or reload the shop.</p>`+(P.length?P.map(p=>`<div class="card row g" style="flex-wrap:wrap"><div class="row g">${p.img?`<img class="thumb" src="${p.img}" alt="">`:""}<div><b>${esc(p.name)}</b><div class="mute sm">${esc(CATN[p.cat]||p.cat)} · ${money(p.price)}${costNote(p)}${typeof p.stock==="number"?(p.stock>0?" · Stock "+p.stock:` · <b style="color:var(--err)">Sold out</b>`):""}</div></div></div><div class="acts" style="margin:0"><button class="btn${typeof p.stock==="number"&&p.stock<=LOW()?" bad":""}" data-a="stock" data-id="${esc(p.id)}">Stock</button><button class="btn${p.noVoucher?"":" pri"}" data-a="vtog" data-id="${esc(p.id)}">Voucher: ${p.noVoucher?"OFF":"ON"}</button><button class="btn" data-a="desc" data-id="${esc(p.id)}">Description${p.desc?" ✓":""}</button><button class="btn" data-a="price" data-id="${esc(p.id)}">Set price</button><button class="btn" data-a="pedit" data-id="${esc(p.id)}">Edit</button><button class="btn" data-a="pcopy" data-id="${esc(p.id)}">Copy</button><button class="btn" data-a="cost" data-id="${esc(p.id)}">Cost${typeof costs()[p.id]==="number"?" ✓":""}</button><button class="btn bad" data-a="del" data-id="${esc(p.id)}">Delete</button></div></div>${editId===p.id?descEditor(p):""}`).join(""):`<div class="card empty">No products in the shop. Add one above.</div>`);
+  ${P.length?saleCard()+bulkPriceCard():""}<h2 class="h2">In the shop (${P.length})</h2><p class="mute sm">Customers see changes when they open or reload the shop.</p>`+(P.length?P.map(p=>`<div class="card row g" style="flex-wrap:wrap"><div class="row g">${p.img?`<img class="thumb" src="${p.img}" alt="">`:""}<div><b>${esc(p.name)}</b><div class="mute sm">${esc(CATN[p.cat]||p.cat)} · ${money(p.price)}${p.was>p.price?` <s class="was">${money(p.was)}</s> <span class="pill s">-${Math.round((1-p.price/p.was)*100)}%</span>`:""}${costNote(p)}${typeof p.stock==="number"?(p.stock>0?" · Stock "+p.stock:` · <b style="color:var(--err)">Sold out</b>`):""}</div></div></div><div class="acts" style="margin:0"><button class="btn${typeof p.stock==="number"&&p.stock<=LOW()?" bad":""}" data-a="stock" data-id="${esc(p.id)}">Stock</button><button class="btn${p.noVoucher?"":" pri"}" data-a="vtog" data-id="${esc(p.id)}">Voucher: ${p.noVoucher?"OFF":"ON"}</button><button class="btn" data-a="desc" data-id="${esc(p.id)}">Description${p.desc?" ✓":""}</button><button class="btn" data-a="price" data-id="${esc(p.id)}">Set price</button><button class="btn" data-a="pedit" data-id="${esc(p.id)}">Edit</button><button class="btn" data-a="pcopy" data-id="${esc(p.id)}">Copy</button><button class="btn" data-a="cost" data-id="${esc(p.id)}">Cost${typeof costs()[p.id]==="number"?" ✓":""}</button><button class="btn bad" data-a="del" data-id="${esc(p.id)}">Delete</button></div></div>${editId===p.id?descEditor(p):""}`).join(""):`<div class="card empty">No products in the shop. Add one above.</div>`);
 }
 
 const left=ms=>{const m=Math.floor(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d?`${d}d ${h}h left`:`${h}h ${m%60}m left`};
@@ -799,6 +891,8 @@ document.addEventListener("click",e=>{
     const name=($("#pe-n").value||"").trim(),price=Math.round(parseFloat($("#pe-p").value)),cat=$("#pe-c").value,tag=($("#pe-t").value||"").trim(),sv=($("#pe-s").value||"").trim();
     if(!name||!(price>0)){er.textContent="Naam aur 0 se zyada price likhein.";return}
     const sn=sv===""?NaN:Math.floor(Number(sv));if(sv!==""&&!(sn>=0)){er.textContent="Stock sahi number likhein (ya khali chhorein).";return}
+    const wv=($("#pe-w").value||"").trim(),wn=Math.round(Number(wv));if(wv!==""&&!(wn>price)){er.textContent="Purani price naye price se zyada honi chahiye (ya khali chhorein).";return}
+    if(wv==="")delete p.was;else p.was=wn;
     if((p.cartName||p.name)===p.name)p.cartName=name;
     p.name=name;p.price=price;if(tag){p.tag=tag;p.cartTag=tag.toUpperCase()}else{p.tag="";p.cartTag=""}
     if(p.cat!==cat){p.cat=cat;p.type=TYPE[cat]||p.type}
@@ -819,6 +913,24 @@ document.addEventListener("click",e=>{
     hit.forEach(p=>{p.price=Math.max(10,Math.round(p.price*(1+pct/100)/10)*10)});
     wr("ms-products-pk",P);main();toast(hit.length+" product(s) ke price badal gaye");
   }
+  else if(a==="psale"){
+    const pct=Math.round(parseFloat(($("#sp")||{}).value)),cat=($("#sc")||{}).value,er=$("#sperr");
+    if(!(pct>=1&&pct<=90)){er.textContent="Percent 1 se 90 ke beech likhein, jaise 20.";return}
+    const P=rd("ms-products-pk",[]),hit=P.filter(p=>cat==="all"||p.cat===cat);if(!hit.length){er.textContent="Is category mein koi product nahi.";return}
+    if(!confirm(hit.length+" product(s) par "+pct+"% sale lagayein?\nPurani price kati hui nazar aayegi, nayi price customer ke cart mein chalegi."))return;
+    hit.forEach(p=>{const was=p.was>p.price?p.was:p.price;p.was=was;p.price=Math.max(10,Math.round(was*(1-pct/100)/10)*10);if(p.price>=was)delete p.was});
+    wr("ms-products-pk",P);main();toast(hit.length+" product(s) par "+pct+"% sale lag gayi");
+  }
+  else if(a==="psale-end"){
+    const cat=($("#sc")||{}).value,P=rd("ms-products-pk",[]),hit=P.filter(p=>(cat==="all"||p.cat===cat)&&p.was>p.price);
+    if(!hit.length){$("#sperr").textContent="Is category mein koi sale nahi chal rahi.";return}
+    if(!confirm(hit.length+" product(s) ki sale khatam karein?\nPrice wapas purani ho jayegi."))return;
+    hit.forEach(p=>{p.price=p.was;delete p.was});wr("ms-products-pk",P);main();toast("Sale khatam: "+hit.length+" product(s) ki price wapas purani");
+  }
+  else if(a==="csort"){csort=v;clim=40;main()}
+  else if(a==="cmore"){clim+=40;main()}
+  else if(a==="ocsv"){exportOrders()}
+  else if(a==="ccsv"){exportCustomers()}
   else if(a==="setsave"){saveSettings()}
   else if(a==="setmenu"){
     sheet(`<p class="mute" style="margin:0">Settings ke options</p>`,"Settings menu",`<div class="dlg-acts"><button class="btn bad" data-a="setreset">Reset settings</button><button class="btn" data-a="shopedit">Shop ki main screen edit karein</button><button class="btn" data-a="sheet-close">Band karein</button></div>`);
@@ -845,7 +957,7 @@ document.addEventListener("click",e=>{
     let u="index.html?edit=1";try{u=new URL("index.html?edit=1",location.href).href}catch(e){}
     const w=window.open(u,"_blank");if(!w)toast("Popup block hua. Browser mein popup allow karein.");
   }
-  else if(a==="tab"){tab=v;try{history.replaceState(null,"","#"+v)}catch(e){}main()}
+  else if(a==="tab"){tab=v;try{history.replaceState(null,"","#"+v)}catch(e){}main();window.scrollTo(0,0)}
   else if(a==="flt"){flt=v;main()}
   else if(a==="st"){
     const all=rd("ms-orders-pk",[]),x=all.find(o=>o.id===id);if(!x)return;
@@ -874,7 +986,7 @@ document.addEventListener("click",e=>{
     const name=$("#pn").value.trim(),price=parseFloat($("#pp").value),cat=$("#pc").value,tag=$("#pt").value.trim();
     if(!name||!(price>0)){$("#perr").textContent="Enter a name and a price above 0.";return}
     const P=rd("ms-products-pk",[]),sv=($("#ps")||{value:""}).value.trim(),sn=sv===""?NaN:Math.floor(Number(sv)),stock=Number.isFinite(sn)&&sn>=0?sn:undefined;
-    P.unshift({id:"p"+Date.now().toString(36),name,cartName:name,cat,type:TYPE[cat],price:Math.round(price),img:photo||undefined,noVoucher:$("#pv").checked?undefined:true,desc:$("#pd").value.trim()||undefined,stock,rating:0,reviews:0,tag:tag||"New",tone:"green",sub:CATN[cat],cartTag:(tag||"New").toUpperCase(),meta:[["Category",CATN[cat]]],keys:name.toLowerCase()});
+    P.unshift({id:"p"+Date.now().toString(36),name,cartName:name,cat,type:TYPE[cat],price:Math.round(price),was:(w=>w>Math.round(price)?w:undefined)(Math.round(parseFloat(($("#pw0")||{value:""}).value))),img:photo||undefined,noVoucher:$("#pv").checked?undefined:true,desc:$("#pd").value.trim()||undefined,stock,rating:0,reviews:0,tag:tag||"New",tone:"green",sub:CATN[cat],cartTag:(tag||"New").toUpperCase(),meta:[["Category",CATN[cat]]],keys:name.toLowerCase()});
     if(!wr("ms-products-pk",P)){toast("Not enough storage. Try a smaller photo or delete a product.");return}photo="";main();toast("Added to the shop");
   }else if(a==="suggest"){
     const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(const b of crypto.getRandomValues(new Uint8Array(6)))s+=A[b%A.length];$("#vc").value="MALIK-"+s;
@@ -894,7 +1006,7 @@ document.addEventListener("click",e=>{
   }
 });
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="pw")$("[data-a=login]").click();else if(e.key==="Enter"&&e.target.id==="em"){e.preventDefault();const p=$("#pw");if(p)p.focus()}});
-document.addEventListener("input",e=>{if(e.target.id==="osq"){oq=e.target.value.trim();olim=50;const l=$("#olist");if(l)l.innerHTML=olistHTML()}});
+document.addEventListener("input",e=>{if(e.target.id==="osq"){oq=e.target.value.trim();olim=50;const l=$("#olist");if(l)l.innerHTML=olistHTML()}if(e.target.id==="csq"){cq=e.target.value.trim();clim=40;const l=$("#clist");if(l)l.innerHTML=clistHTML()}});
 document.addEventListener("change",e=>{
   if(e.target.classList&&e.target.classList.contains("sel")){if(e.target.checked)sel.add(e.target.dataset.id);else sel.delete(e.target.dataset.id);const b=$("#bulkbar");if(b)b.innerHTML=bulkHTML();return}
   if(e.target.id==="wat"){const x=rd("ms-orders-pk",[]).find(o=>o.id===e.target.dataset.id),m=$("#wam");if(x&&m&&WAT[e.target.value])m.value=WAT[e.target.value][1](x)}
@@ -906,9 +1018,10 @@ addEventListener("storage",e=>{
 });
 /* Every 15 s only the orders are checked (light). Products and vouchers are checked again every 5 minutes and when you come back to the app. */
 let tk=0;
-const tick=full=>{if(!ok())return;tk++;msPull(full===true||tk%20===0).then(c=>{if(!c)return;checkNewOrders();const g=window.msChg||{o:true},seeing=tab==="settings"?false:tab==="orders"?(g.o||g.p):tab==="report"?g.o:tab==="products"?g.p:g.v;
+const tick=full=>{if(!ok())return;tk++;msPull(full===true||tk%20===0).then(c=>{if(!c)return;checkNewOrders();const g=window.msChg||{o:true},seeing=tab==="settings"?false:tab==="orders"?(g.o||g.p):tab==="customers"?g.o:tab==="report"?g.o:tab==="products"?g.p:g.v;
   if(!seeing){badge();return}
   const a=document.activeElement;if(tab==="orders"&&a&&a.id==="osq"){const l=$("#olist");if(l)l.innerHTML=olistHTML();badge();return}
+  if(tab==="customers"&&a&&a.id==="csq"){const l=$("#clist");if(l)l.innerHTML=clistHTML();badge();return}
   main()},()=>{})};
 setInterval(()=>tick(),15000);
 /* Coming back to the app (or the internet returning) refreshes the orders straight away. */
@@ -943,6 +1056,8 @@ function settingsView(){
   <div class="card"><h2>WhatsApp aur payment numbers</h2><div class="grid"><label>WhatsApp number (92 se shuru)<input id="st-wa" inputmode="numeric" maxlength="15" value="${val("wa",SETD.wa)}" placeholder="923330666674"></label><label>Easypaisa number<input id="st-ep" maxlength="20" value="${esc(ep)}"></label><label>JazzCash number<input id="st-jc" maxlength="20" value="${esc(jc)}"></label></div></div>
   <div class="card"><h2>Announcement aur shop band</h2><label class="chkrow"><input id="st-annon" type="checkbox"${s.annOn?" checked":""}>Shop ke upar announcement dikhayein</label><label style="margin-top:10px">Announcement likhein<input id="st-ann" maxlength="200" value="${esc(s.ann||"")}" placeholder="jaise: Eid sale! EID10 code se 10% off"></label>
   <label class="chkrow" style="margin-top:16px"><input id="st-closed" type="checkbox"${s.closed?" checked":""}>Shop abhi band hai (peela notice dikhayein)</label><label style="margin-top:10px">Band hone ka message (khali = default)<input id="st-cmsg" maxlength="200" value="${esc(s.closedMsg||"")}" placeholder="jaise: Shop Peer tak band hai"></label></div>
+  <div class="card"><h2>Flash sale (ginti ke saath)</h2><p class="mute sm" style="margin:-4px 0 12px">Shop ke upar laal patti dikhti hai jis mein ginti chalti hai ("Khatam hone mein 02:10:33"). Time khatam hote hi patti apne aap hat jati hai.</p><label class="chkrow"><input id="st-saleon" type="checkbox"${s.saleOn?" checked":""}>Flash sale ki patti dikhayein</label><div class="grid" style="margin-top:10px"><label>Patti ka text<input id="st-saletxt" maxlength="80" value="${val("saleText","")}" placeholder="jaise Eid Sale: 20% tak chhoot"></label><label>Sale kab khatam hogi<input id="st-saleend" type="datetime-local" value="${s.saleEnd>0?esc(new Date(s.saleEnd-new Date(s.saleEnd).getTimezoneOffset()*6e4).toISOString().slice(0,16)):""}"></label></div><p class="mute sm" style="margin:8px 0 0">Products par % off dikhane ke liye Products tab mein "Sale lagayein" ya har product ki "Purani price" likhein.</p></div>
+  <div class="card"><h2>Delivery ke din aur shop ki maloomat</h2><p class="mute sm" style="margin:-4px 0 12px">Customer ko product aur cart mein delivery ki tareekh dikhti hai (itwar chhor kar kaam ke din). Pata aur auqat shop ke neeche "Hum se milein" mein nazar aate hain.</p><div class="grid"><label>Standard delivery ke din (jaise 4-6)<input id="st-etas" maxlength="5" inputmode="text" value="${val("etaS","")}" placeholder="4-6"></label><label>Express delivery ke din (jaise 2-4)<input id="st-etae" maxlength="5" inputmode="text" value="${val("etaE","")}" placeholder="2-4"></label><label>Shop ka pata<input id="st-addr" maxlength="120" value="${val("addr","")}" placeholder="Shop no., bazaar, sheher"></label><label>Khulne ka waqt<input id="st-hours" maxlength="60" value="${val("hours","")}" placeholder="Mon-Sat 10am-9pm"></label><label>Instagram link (https://...)<input id="st-ig" maxlength="150" inputmode="url" value="${val("ig","")}" placeholder="https://instagram.com/..."></label><label>Facebook link (https://...)<input id="st-fb" maxlength="150" inputmode="url" value="${val("fb","")}" placeholder="https://facebook.com/..."></label></div></div>
   <div class="card"><h2>Kam stock ka alert</h2><label>Jab stock itna ya is se kam ho jaye (phone par alert aayega)<input id="st-low" type="number" min="0" step="1" inputmode="numeric" value="${val("lowAt",SETD.lowAt)}"></label></div>
   <p id="st-err" class="err" role="alert"></p><div class="acts" style="margin-top:0"><button class="btn pri" data-a="setsave" style="width:100%">Settings save karein</button></div>
   <p class="mute sm">Save karne ke baad customers ko naya set-up shop kholne par nazar aata hai (shop apne aap check karta hai).</p>`;
@@ -952,10 +1067,16 @@ function saveSettings(){
   const ship=num("#st-ship"),exp=num("#st-exp"),free=num("#st-free"),low=num("#st-low");let wa=($("#st-wa").value||"").replace(/\D/g,"");if(/^0/.test(wa))wa="92"+wa.slice(1);
   const ep=($("#st-ep").value||"").trim(),jc=($("#st-jc").value||"").trim(),numOk=/^[0-9+\- ]{7,20}$/,er=$("#st-err");
   const bad=[ship,exp,low].some(n=>n!==null&&!(n>=0))||(free!==null&&!(free>0))?"Raqam sahi likhein (0 ya zyada; free delivery ki hadd 0 se zyada).":!/^\d{10,15}$/.test(wa)?"WhatsApp number 92 se shuru ho, jaise 923330666674.":(ep&&!numOk.test(ep))||(jc&&!numOk.test(jc))?"Easypaisa/JazzCash number sahi likhein.":"";
-  er.textContent=bad;if(bad)return;
+  const etaBad=v=>v!==""&&!(/^\d{1,2}\s*-\s*\d{1,2}$/.test(v)&&(x=>x[0]<=x[1]&&x[1]<=30)(v.split("-").map(Number)));
+  const etaS=($("#st-etas").value||"").trim(),etaE=($("#st-etae").value||"").trim(),ig=($("#st-ig").value||"").trim(),fb=($("#st-fb").value||"").trim();
+  const saleOn=$("#st-saleon").checked,saleEnd=$("#st-saleend").value?new Date($("#st-saleend").value).getTime():0;
+  const bad2=bad||(etaBad(etaS)||etaBad(etaE)?"Delivery ke din aise likhein: 4-6 (chhota number pehle, 30 se kam).":(ig&&!/^https:\/\/\S{4,}$/.test(ig))||(fb&&!/^https:\/\/\S{4,}$/.test(fb))?"Instagram/Facebook link https:// se shuru hona chahiye.":saleOn&&!(saleEnd>Date.now())?"Flash sale ke liye aaj ke baad ka khatam hone ka waqt chunein.":"");
+  er.textContent=bad2;if(bad2)return;
   const o={wa,annOn:$("#st-annon").checked,ann:($("#st-ann").value||"").trim().slice(0,200),closed:$("#st-closed").checked,closedMsg:($("#st-cmsg").value||"").trim().slice(0,200)};
   if(ship!==null)o.ship=ship;if(exp!==null)o.exp=exp;if(free!==null)o.free=free;if(low!==null)o.lowAt=low;
   if(ep)o.easypaisa={no:ep};if(jc)o.jazzcash={no:jc};
+  if(etaS)o.etaS=etaS.replace(/\s/g,"");if(etaE)o.etaE=etaE.replace(/\s/g,"");const adr=($("#st-addr").value||"").trim().slice(0,120),hrs=($("#st-hours").value||"").trim().slice(0,60);if(adr)o.addr=adr;if(hrs)o.hours=hrs;if(ig)o.ig=ig.slice(0,150);if(fb)o.fb=fb.slice(0,150);
+  if(saleOn){o.saleOn=true;o.saleEnd=saleEnd;const stx=($("#st-saletxt").value||"").trim().slice(0,80);if(stx)o.saleText=stx}
   const pick=(n,d)=>{const e=document.querySelector(`input[name="${n}"]:checked`);return e?e.value:d};
   const sty=pick("st-style","grid"),pz=pick("st-pz","m"),pf=pick("st-pf","contain");
   if(STYLES.some(x=>x[0]===sty)&&sty!=="grid")o.style=sty;if(PSIZES.some(x=>x[0]===pz)&&pz!=="m")o.pz=pz;if(pz==="c")o.ph=Math.min(480,Math.max(80,Math.round(Number($("#st-ph").value)||150)));if(pf==="cover")o.pf="cover";
@@ -1026,7 +1147,7 @@ function waSheet(x){
 
 /* Products: edit, copy, bulk price */
 function pEditSheet(p){
-  sheet(`<label>Naam<input id="pe-n" maxlength="60" value="${esc(p.name)}"></label><label style="margin-top:10px">Category<select id="pe-c">${Object.entries(CATN).map(([k,v])=>`<option value="${k}"${p.cat===k?" selected":""}>${v}</option>`).join("")}</select></label><div class="grid" style="margin-top:10px"><label>Price (Rs)<input id="pe-p" type="number" min="1" step="1" inputmode="numeric" value="${esc(p.price)}"></label><label>Label<input id="pe-t" maxlength="14" value="${esc(p.tag||"")}"></label><label>Stock (khali = unlimited)<input id="pe-s" type="number" min="0" step="1" inputmode="numeric" value="${typeof p.stock==="number"?p.stock:""}"></label></div><p id="pe-err" class="err" role="alert"></p>`,"Product badlein",
+  sheet(`<label>Naam<input id="pe-n" maxlength="60" value="${esc(p.name)}"></label><label style="margin-top:10px">Category<select id="pe-c">${Object.entries(CATN).map(([k,v])=>`<option value="${k}"${p.cat===k?" selected":""}>${v}</option>`).join("")}</select></label><div class="grid" style="margin-top:10px"><label>Price (Rs)<input id="pe-p" type="number" min="1" step="1" inputmode="numeric" value="${esc(p.price)}"></label><label>Purani price (sale, khali = sale nahi)<input id="pe-w" type="number" min="1" step="1" inputmode="numeric" value="${p.was>p.price?esc(p.was):""}"></label><label>Label<input id="pe-t" maxlength="14" value="${esc(p.tag||"")}"></label><label>Stock (khali = unlimited)<input id="pe-s" type="number" min="0" step="1" inputmode="numeric" value="${typeof p.stock==="number"?p.stock:""}"></label></div><p id="pe-err" class="err" role="alert"></p>`,"Product badlein",
     `<div class="dlg-acts"><button class="btn pri" data-a="pedit-save" data-id="${esc(p.id)}">Save karein</button><button class="btn" data-a="sheet-close">Band karein</button></div>`);
 }
 function bulkPriceCard(){
