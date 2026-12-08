@@ -176,6 +176,52 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .is-app #ft-toggle:not(.open) { margin-bottom: 64px; }
 #ft-toggle .material-symbols-outlined { transition: transform .25s; }
 #ft-toggle.open .material-symbols-outlined { transform: rotate(180deg); }
+/* Round 5: picture loading shimmer, product gallery, zoom arrows */
+img.lz { background: linear-gradient(100deg, rgb(var(--c-surface-container)) 30%, rgb(var(--c-surface-container-high)) 50%, rgb(var(--c-surface-container)) 70%); background-size: 220% 100%; animation: lzs 1.3s linear infinite; }
+@keyframes lzs { to { background-position: -220% 0; } }
+img.lze { opacity: .35; }
+.pc .pp img.pnat.lz { min-height: 130px; }
+.pfull img.lz { width: 100%; height: 320px; }
+.pgal { position: relative; border-radius: 16px; overflow: hidden; background: rgb(var(--c-surface-container-lowest)); box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.08); }
+.pg-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.pg-slide { flex: 0 0 100%; scroll-snap-align: center; display: flex; align-items: center; justify-content: center; height: min(calc(100vw - 32px), 460px); min-height: 260px; padding: 12px; cursor: zoom-in; background: none; border: 0; }
+.pg-slide img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 8px; }
+.pg-slide img.lz { width: 100%; height: 100%; }
+.pg-count { position: absolute; right: 12px; top: 12px; z-index: 5; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+.pg-dots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 6px; pointer-events: none; }
+.pg-dots i { width: 7px; height: 7px; border-radius: 99px; background: rgba(120,120,120,.45); transition: all .2s; }
+.pg-dots i.on { width: 20px; background: rgb(var(--c-on-surface)); }
+.pg-thumbs { display: flex; gap: 8px; overflow-x: auto; margin-top: 10px; padding: 2px; }
+.pg-th { flex: none; width: 62px; height: 62px; border-radius: 10px; overflow: hidden; border: 2px solid transparent; background: rgb(var(--c-surface-container-lowest)); padding: 0; opacity: .7; transition: opacity .2s, border-color .2s; }
+.pg-th.on { border-color: rgb(var(--c-on-surface)); opacity: 1; }
+.pg-th img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 0; }
+#zoom .zn { position: fixed; top: 50%; transform: translateY(-50%); z-index: 10; width: 44px; height: 44px; border-radius: 50%; background: #fff; color: #000; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(0,0,0,.4); }
+#zoom .zn-l { left: 10px; } #zoom .zn-r { right: 10px; }
+/* ---- Round 5: customer account ---- */
+#acct-btn.acct-in { background: rgb(var(--c-secondary-container)); color: rgb(var(--c-on-secondary)); }
+#acct-btn .ini { font-weight: 800; font-size: 15px; line-height: 1; }
+#acct-btn .adot { position: absolute; right: 0; bottom: 0; width: 11px; height: 11px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 2px rgb(var(--c-surface)); }
+/* phones: the Home page already has its own search bar, so there the header shows the account button instead of the search button (keeps every page title readable) */
+@media (max-width: 419px) { #acct-btn { display: none !important; } body[data-r=home] #acct-btn:not([hidden]) { display: flex !important; } body.has-acct[data-r=home] #search-btn { display: none; } }
+.acard { display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 14px; border-radius: 16px; background: rgb(var(--c-surface-container)); box-shadow: 0 1px 2px rgba(0,0,0,.06), inset 0 0 0 1px rgb(var(--c-surface-variant)); }
+.acard-ic { flex: none; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgb(var(--c-secondary-container)); color: rgb(var(--c-on-secondary)); font-weight: 800; font-size: 18px; }
+.acard-col { flex-direction: column; align-items: stretch; gap: 10px; }
+.acard-b { flex: none; padding: 11px 14px; text-align: center; border-radius: 10px; font-weight: 800; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; background: rgb(var(--c-secondary-container)); color: rgb(var(--c-on-secondary)); transition: transform .12s; }
+.acard-b:active { transform: scale(.96); }
+.acard-x { flex: none; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 8px; opacity: .6; }
+.acc-hint { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px; border-radius: 14px; background: rgb(var(--c-surface-container)); box-shadow: inset 0 0 0 1px rgb(var(--c-surface-variant)); }
+.acc-hero { display: flex; align-items: center; gap: 14px; padding: 18px; border-radius: 22px; background: linear-gradient(135deg, rgb(var(--c-secondary-container)), rgb(var(--c-secondary-container) / .8)); color: rgb(var(--c-on-secondary)); box-shadow: 0 10px 26px -12px rgb(var(--c-secondary-container) / .7); }
+.acc-av { flex: none; width: 58px; height: 58px; border-radius: 50%; background: rgba(255,255,255,.22); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 26px; }
+.acc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.acc-stat { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 6px; border-radius: 16px; background: rgb(var(--c-surface-container)); transition: transform .12s; }
+.acc-stat:active { transform: scale(.97); }
+.acc-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 16px; background: rgb(var(--c-surface-container)); }
+.acc-tab { padding: 12px 8px; border-radius: 12px; font-weight: 800; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: rgb(var(--c-on-surface-variant)); transition: background .15s, color .15s; }
+.acc-tab.on { background: rgb(var(--c-secondary-container)); color: rgb(var(--c-on-secondary)); box-shadow: 0 2px 8px rgba(0,0,0,.16); }
+.acc-ord { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px; border-radius: 16px; background: rgb(var(--c-surface-container)); transition: transform .12s; }
+.acc-ord:active { transform: scale(.985); }
+#zoom .zcount { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 10; color: #fff; font-weight: 700; font-size: 14px; background: rgba(0,0,0,.5); padding: 4px 12px; border-radius: 99px; }
+#zoom .zimg.lz { width: min(92vw, 600px); height: min(70vh, 600px); background-color: #fff; }
 .is-app a, .is-app button, .is-app img { -webkit-touch-callout: none; -webkit-user-drag: none; }
 html.is-app { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
 .is-app a, .is-app button, .is-app input, .is-app select, .is-app textarea, .is-app summary { touch-action: manipulation; }
@@ -431,7 +477,7 @@ window.MS_NTFY = "malik-sports-akivmv6xef29q7w357";
 window.MS_HTTPS_URL = "https://maliksports.github.io/Malik-Sports/";   // the https address of your site (installing as an app works only on https)
 window.MS_FORCE_HTTPS = false;   // true = http par aane wale visitor apne aap https par chale jayenge. Pehle browser mein https:// wala address khol kar dekh lein ke wo khulta hai, phir true karein.
 try { if (window.MS_FORCE_HTTPS && location.protocol === "http:" && !/^(localhost|127\.|\[::1\])/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash); } catch (e) {}
-window.MS_VERSION = "2026-12-05b";   // sirf nishan: Help page ke neeche likha nazar aata hai, taake pata chale nayi file lagi ya purani
+window.MS_VERSION = "2026-12-08a";   // sirf nishan: Help page ke neeche likha nazar aata hai, taake pata chale nayi file lagi ya purani
 window.MS_GA = "";   // Google Analytics ID (jaise G-XXXXXXXXXX). Khali = analytics band. Bharne se pehle apni privacy ka khayal rakhein.
 try { var _ga = String(window.MS_GA || ""); if (/^G-[A-Z0-9]{6,14}$/.test(_ga)) { var _gs = document.createElement("script"); _gs.async = true; _gs.src = "https://www.googletagmanager.com/gtag/js?id=" + _ga; document.head.appendChild(_gs); window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); }; window.gtag("js", new Date()); window.gtag("config", _ga, { anonymize_ip: true }); } } catch (e) {}
 /* ============ SHARED DATABASE: paste your Firebase database address between the quotes ============ */
@@ -493,19 +539,350 @@ function msSha256(s){
   /* Load the products from the shared database. If they changed, reload once. (Vouchers are not downloaded any more: see lookupVoucher.) */
   function pull() {
     if (location.hash === "#checkout") return;
-    /* products and the owner's settings (delivery rates, announcement...) come together; if either changed, reload once */
+    /* products and the owner's settings (delivery rates, announcement...) come together; if either changed, reload once.
+       The product list can be big, so a tiny version number (meta/pv, changed by the admin whenever the products change) is checked first:
+       if it is the same as the one saved on this phone, the list is not downloaded again (but never keep it longer than 6 hours). */
+    var gl = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
     Promise.all([
-      fetch(DB + "/products.json").then(function (r) { return r.json(); }),
+      fetch(DB + "/meta/pv.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
       fetch(DB + "/settings.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
     ]).then(function (a) {
-      var pr = a[0], st = a[1], ch = false;
-      if (typeof pr === "string" && localStorage.getItem("ms-products-pk") !== pr) { raw.call(localStorage, "ms-products-pk", pr); ch = true; }
-      if (typeof st === "string" && localStorage.getItem("ms-settings-pk") !== st) { raw.call(localStorage, "ms-settings-pk", st); ch = true; }
-      if (ch) location.reload();
+      var pv = typeof a[0] === "string" && a[0].length < 20 ? a[0] : "", st = a[1], ch = false;
+      var same = pv && pv === gl("ms-pv-pk") && gl("ms-products-pk") && Date.now() - (+gl("ms-pvt-pk") || 0) < 21600000;
+      var getP = same ? Promise.resolve(null) : fetch(DB + "/products.json").then(function (r) { return r.json(); });
+      return getP.then(function (pr) {
+        if (typeof pr === "string") {
+          if (gl("ms-products-pk") !== pr) { raw.call(localStorage, "ms-products-pk", pr); ch = true; }
+          if (pv) { raw.call(localStorage, "ms-pv-pk", pv); raw.call(localStorage, "ms-pvt-pk", String(Date.now())); }
+        }
+        if (typeof st === "string" && gl("ms-settings-pk") !== st) { raw.call(localStorage, "ms-settings-pk", st); ch = true; }
+        if (ch) location.reload();
+      });
     }).catch(function () {});
   }
   flush(); pull();
   document.addEventListener("visibilitychange", function () { if (!document.hidden) pull(); });
+})();
+</script>
+<script>
+/* ===== Round 5: product photos. Every photo is saved in its own place in the database: "pth" = small picture (cards, lists), "pimg" = big picture (product page, zoom).
+   They are fetched one by one when they come near the screen, then remembered on the phone (IndexedDB), so the product list itself stays tiny even with thousands of products. ===== */
+(function () {
+  var DB = String(window.MS_DB || "").replace(/\/+$/, ""), LIVE = DB.indexOf("https://") === 0;
+  var PRE = /^data:image\/(jpeg|png|webp);base64,/, ID = /^[a-z0-9_]{1,40}$/;
+  var MEM = {}, MN = 0, idb = null, Q = [], busy = 0, PEND = {};
+  var GIF = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+  function open() {
+    if (idb) return idb;
+    idb = new Promise(function (ok) {
+      try {
+        var r = indexedDB.open("ms-imgs-v1", 1);
+        r.onupgradeneeded = function () { try { r.result.createObjectStore("i"); } catch (e) {} };
+        r.onsuccess = function () { ok(r.result); };
+        r.onerror = r.onblocked = function () { ok(null); };
+      } catch (e) { ok(null); }
+    });
+    return idb;
+  }
+  function idbGet(k) {
+    return open().then(function (d) {
+      if (!d) return "";
+      return new Promise(function (ok) { try { var q = d.transaction("i").objectStore("i").get(k); q.onsuccess = function () { var v = q.result; ok(v && typeof v.d === "string" ? v.d : ""); }; q.onerror = function () { ok(""); }; } catch (e) { ok(""); } });
+    });
+  }
+  function idbPut(k, v) {
+    return open().then(function (d) {
+      if (!d) return false;
+      return new Promise(function (ok) { try { var t = d.transaction("i", "readwrite"); t.objectStore("i").put({ d: v, a: Date.now() }, k); t.oncomplete = function () { ok(true); }; t.onerror = t.onabort = function () { ok(false); }; } catch (e) { ok(false); } });
+    });
+  }
+  function idbDel(k) {
+    return open().then(function (d) {
+      if (!d) return false;
+      return new Promise(function (ok) { try { var t = d.transaction("i", "readwrite"); t.objectStore("i").delete(k); t.oncomplete = function () { ok(true); }; t.onerror = t.onabort = function () { ok(false); }; } catch (e) { ok(false); } });
+    });
+  }
+  /* The phone keeps at most about 2000 pictures; the oldest ones go first (they can always be fetched again from the database). */
+  function prune() {
+    if (!LIVE) return;
+    open().then(function (d) {
+      if (!d) return;
+      try {
+        var c = d.transaction("i").objectStore("i").count();
+        c.onsuccess = function () {
+          if (c.result < 2600) return;
+          var all = [], cur = d.transaction("i").objectStore("i").openCursor();
+          cur.onsuccess = function () {
+            var x = cur.result;
+            if (x) { all.push([x.key, (x.value && x.value.a) || 0]); x.continue(); return; }
+            all.sort(function (a, b) { return a[1] - b[1]; });
+            var t = d.transaction("i", "readwrite"), st = t.objectStore("i");
+            all.slice(0, Math.max(0, all.length - 2000)).forEach(function (z) { st.delete(z[0]); });
+          };
+        };
+      } catch (e) {}
+    });
+  }
+  function pump() { while (busy < 6 && Q.length) { busy++; Q.shift()(function () { busy--; pump(); }); } }
+  function net(kind, iid) {
+    if (!LIVE) return Promise.resolve("");
+    return fetch(DB + "/" + (kind === "t" ? "pth/" : "pimg/") + iid + ".json").then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { return typeof d === "string" && PRE.test(d) ? d : ""; }).catch(function () { return ""; });
+  }
+  function get(kind, iid) {
+    if (!ID.test(String(iid))) return Promise.resolve("");
+    var k = kind + ":" + iid;
+    if (MEM[k]) return Promise.resolve(MEM[k]);
+    if (PEND[k]) return PEND[k];
+    PEND[k] = new Promise(function (ok) {
+      Q.push(function (done) {
+        idbGet(k).then(function (v) { return v || net(kind, iid).then(function (d) { if (d) idbPut(k, d); return d; }); })
+          .then(function (v) { if (v) { if (MN > 500) { MEM = {}; MN = 0; } MEM[k] = v; MN++; } delete PEND[k]; ok(v || ""); done(); }, function () { delete PEND[k]; ok(""); done(); });
+      });
+      pump();
+    });
+    return PEND[k];
+  }
+  function put(kind, iid, d) { var k = kind + ":" + iid; MEM[k] = d; return idbPut(k, d); }
+  function del(kind, iid) { var k = kind + ":" + iid; delete MEM[k]; return idbDel(k); }
+  /* <img> that fills itself when it comes near the screen. kind: "t" small, "f" full. alt must already be escaped. */
+  function tag(iid, kind, cls, alt, extra) {
+    return '<img class="lz ' + (cls || "") + '" data-iid="' + iid + '" data-k="' + kind + '" src="' + GIF + '" alt="' + (alt || "") + '" decoding="async"' + (extra || "") + '>';
+  }
+  function load(img) {
+    var iid = img.getAttribute("data-iid"), kind = img.getAttribute("data-k") === "f" ? "f" : "t";
+    get(kind, iid).then(function (d) { return d || get(kind === "f" ? "t" : "f", iid); }).then(function (d) {
+      if (img.getAttribute("data-iid") !== iid) return;
+      img.classList.remove("lz");
+      if (d) { img.src = d; img.classList.add("lzd"); } else img.classList.add("lze");
+    });
+  }
+  var io = null;
+  try { if ("IntersectionObserver" in window) io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); load(e.target); } }); }, { rootMargin: "500px 400px" }); } catch (e) {}
+  function one(im) {
+    if (im.getAttribute("data-h")) return;
+    im.setAttribute("data-h", "1");
+    if (io && !im.hasAttribute("data-eager")) io.observe(im); else load(im);
+  }
+  function scan(root) {
+    if (!root || root.nodeType !== 1) return;
+    if (root.matches && root.matches("img[data-iid]")) one(root);
+    if (root.querySelectorAll) { var l = root.querySelectorAll("img[data-iid]:not([data-h])"); for (var i = 0; i < l.length; i++) one(l[i]); }
+  }
+  function start() {
+    scan(document.body);
+    try { new MutationObserver(function (ms) { ms.forEach(function (m) { for (var i = 0; i < m.addedNodes.length; i++) scan(m.addedNodes[i]); }); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+    setTimeout(prune, 8000);
+  }
+  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
+  window.msImg = { get: get, put: put, del: del, tag: tag, GIF: GIF, ID: ID, live: LIVE };
+})();
+</script>
+<script>
+/* ===== Round 5: customer accounts (mobile number + PIN). Free: Firebase sign-in plus the customer's own private place  users/<uid>  in the database. ===== */
+(function () {
+  "use strict";
+  var DB = String(window.MS_DB || "").replace(/\/+$/, ""), KEY = String(window.MS_KEY || "");
+  var ON = DB.indexOf("https://") === 0 && !!KEY && KEY.indexOf("PASTE") < 0;
+  var SK = "ms-acct-v1", TK = "ms-sync-t", DK = "ms-sync-d", OK = "ms-acct-orders", OW = "ms-acct-own", DOM = "@phone.example.com";
+  var WATCH = { "ms-fav-pk": "f", "malik-sports-v1": "c", "ms-cust-pk": "p", "ms-orders-pk": "o" };
+  var S = null;
+  function jget(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function quiet(k, v) { window.__msq = true; try { localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v)); } catch (e) {} window.__msq = false; }
+  function drop(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  S = jget(SK, null); if (!S || !S.u || !S.id) S = null;
+  function save() { try { localStorage.setItem(SK, JSON.stringify(S)); } catch (e) {} }
+  function err(code) { var e = new Error(code); e.code = code; return e; }
+  /* 03XX XXXXXXX, +92 3XX XXXXXXX, 923XXXXXXXXX  ->  3XXXXXXXXX (10 digits), or "" */
+  function norm(v) { var d = String(v || "").replace(/\D/g, ""); if (d.length === 12 && d.indexOf("92") === 0) d = d.slice(2); else if (d.length === 11 && d.charAt(0) === "0") d = d.slice(1); return /^3\d{9}$/.test(d) ? d : ""; }
+  function mail(p) { return "u" + p + DOM; }
+  function pass(pin) { return "ms" + pin + "pk"; }
+  function idt(act, body) {
+    return fetch("https://identitytoolkit.googleapis.com/v1/accounts:" + act + "?key=" + encodeURIComponent(KEY), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); }, function () { throw err("net"); });
+  }
+  function errOf(j) {
+    var m = String(j && j.error && j.error.message || "");
+    return /EMAIL_EXISTS/.test(m) ? "exists" : /INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m) ? "bad" : /TOO_MANY_ATTEMPTS/.test(m) ? "many" : /OPERATION_NOT_ALLOWED|ADMIN_ONLY/.test(m) ? "off" : /WEAK_PASSWORD/.test(m) ? "weak" : /USER_DISABLED/.test(m) ? "disabled" : "fail";
+  }
+  function keep(j, ph) {
+    S = { u: j.localId, ph: ph || (S && S.ph) || "", nm: (S && S.nm) || "", id: j.idToken, rf: j.refreshToken, exp: Date.now() + (+j.expiresIn || 3600) * 1000 }; save(); quiet(OW, j.localId);
+  }
+  function tok() {
+    if (!S) return Promise.reject(err("login"));
+    if (Date.now() < S.exp - 60000) return Promise.resolve(S.id);
+    return fetch("https://securetoken.googleapis.com/v1/token?key=" + encodeURIComponent(KEY), { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(S.rf) })
+      .then(function (r) { return r.json(); }, function () { throw err("net"); })
+      .then(function (j) {
+        if (!j.id_token) { throw err(/USER_NOT_FOUND|USER_DISABLED|TOKEN_EXPIRED|INVALID_REFRESH/.test(String(j && j.error && j.error.message)) ? "gone" : "fail"); }
+        S.id = j.id_token; S.rf = j.refresh_token || S.rf; S.exp = Date.now() + (+j.expires_in || 3600) * 1000; save(); return S.id;
+      });
+  }
+  function udb(m, sub, body) {
+    return tok().then(function (t) { return fetch(DB + "/users/" + S.u + (sub ? "/" + sub : "") + ".json?auth=" + encodeURIComponent(t), { method: m, body: body === undefined ? undefined : JSON.stringify(body) }).catch(function () { throw err("net"); }); })
+      .then(function (r) { if (!r.ok) throw err(r.status === 401 || r.status === 403 ? "rules" : "fail"); return r.json(); });
+  }
+  function pj(s) { try { var v = typeof s === "string" ? JSON.parse(s) : null; return v && typeof v === "object" ? v : null; } catch (e) { return null; } }
+
+  /* ---------- the customer's data on this phone ---------- */
+  function favLocal() { var f = jget("ms-fav-pk", []); return Array.isArray(f) ? f.filter(function (x) { return typeof x === "string"; }) : []; }
+  function cartLocal() { var s = jget("malik-sports-v1", null); return s && Array.isArray(s.cart) ? s.cart.filter(function (l) { return l && typeof l.id === "string" && l.qty > 0; }).map(function (l) { return { id: l.id, qty: l.qty | 0 }; }) : []; }
+  function cartSet(v) { var s = jget("malik-sports-v1", null); if (!s || typeof s !== "object") s = { v: 1, cart: [], promo: null, delivery: "standard" }; s.cart = v; quiet("malik-sports-v1", s); }
+  function profToServer(c) { c = c || {}; return { n: String(c.name || "").slice(0, 60), ph: String(c.phone || "").slice(0, 20), e: String(c.email || "").slice(0, 80), c: String(c.city || "").slice(0, 40), a: String(c.address || "").slice(0, 200) }; }
+  function profToLocal(p) { p = p || {}; return { name: p.n || "", phone: p.ph || "", email: p.e || "", city: p.c || "", address: p.a || "" }; }
+  function compact(o) {
+    return { id: o.id, t: o.placedAt, s: o.status || "pending", p: String(o.customer && o.customer.phone || "").slice(0, 20), n: String(o.customer && o.customer.name || "").slice(0, 40), a: Math.round(o.totals && o.totals.total || 0),
+      l: (o.lines || []).slice(0, 8).map(function (l) { return [String(l.id || "").slice(0, 24), String(l.name || "").slice(0, 40), l.qty | 0, Math.round(l.price) | 0]; }), d: o.delivery === "express" ? "e" : "s", m: String(o.pay && o.pay.method || "cod").slice(0, 12) };
+  }
+  function mine(o) { return o && o.id && o.totals && o.lines && S && (o.u === S.u || (norm(o.customer && o.customer.phone) && norm(o.customer.phone) === S.ph)); }
+  function ordersLocal() { var a = jget("ms-orders-pk", []); return Array.isArray(a) ? a.filter(mine).map(compact) : []; }
+  function ordersUnion(a, b) {
+    var m = {}; (b || []).forEach(function (c) { if (c && c.id) m[c.id] = c; }); (a || []).forEach(function (c) { if (c && c.id) m[c.id] = c; });
+    var l = Object.keys(m).map(function (k) { return m[k]; }).sort(function (x, y) { return String(y.t).localeCompare(String(x.t)); }).slice(0, 40);
+    while (l.length > 3 && JSON.stringify(l).length > 36000) l.pop();
+    return l;
+  }
+  function uniq(a) { var s = {}, r = []; a.forEach(function (x) { if (!s[x]) { s[x] = 1; r.push(x); } }); return r; }
+  function cartUnion(a, b) { var m = {}; (b || []).concat(a || []).forEach(function (l) { m[l.id] = Math.max(m[l.id] || 0, l.qty | 0); }); return Object.keys(m).map(function (id) { return { id: id, qty: m[id] }; }); }
+  function profUnion(a, b) { var r = {}; ["n", "ph", "e", "c", "a"].forEach(function (k) { r[k] = (a && a[k]) || (b && b[k]) || ""; }); return r; }
+  function eq(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  function sortId(a) { return a.slice().sort(function (x, y) { return x.id < y.id ? -1 : 1; }); }
+
+  /* ---------- sync: each kind of data is a small piece {t: time, v: value} under users/<uid> ---------- */
+  var KINDS = {
+    f: { loc: favLocal, empty: function (v) { return !v.length; }, union: function (a, b) { return uniq((b || []).concat(a || [])); }, same: function (a, b) { return eq(a.slice().sort(), b.slice().sort()); }, apply: function (v) { quiet("ms-fav-pk", v); } },
+    c: { loc: cartLocal, empty: function (v) { return !v.length; }, union: cartUnion, same: function (a, b) { return eq(sortId(a), sortId(b)); }, apply: cartSet },
+    p: { loc: function () { var c = jget("ms-cust-pk", null); return c && typeof c === "object" ? profToServer(c) : null; }, empty: function (v) { return !v || !(v.n || v.a || v.e || v.c); }, union: function (a, b, first) { return first ? profUnion(b, a) : profUnion(a, b); }, same: eq,
+         apply: function (v) { quiet("ms-cust-pk", profToLocal(v)); if (S && v && v.n) { S.nm = v.n; save(); } } },
+    o: { loc: ordersLocal, empty: function (v) { return !v.length; }, union: ordersUnion, same: function (a, b) { return eq(a.map(function (x) { return x.id; }).sort(), b.map(function (x) { return x.id; }).sort()); }, apply: function (v) { quiet(OK, v); } }
+  };
+  /* whatever comes back from the database is checked and cleaned first, so one odd piece of saved data can never stop the others (or the page) */
+  var str = function (x, n) { return typeof x === "string" ? x.slice(0, n) : ""; };
+  var CLEAN = {
+    f: function (v) { return Array.isArray(v) ? v.filter(function (x) { return typeof x === "string" && x.length < 60; }).slice(0, 300) : undefined; },
+    c: function (v) { return Array.isArray(v) ? v.filter(function (l) { return l && typeof l.id === "string" && l.id.length < 60 && l.qty > 0 && l.qty < 1000; }).map(function (l) { return { id: l.id, qty: l.qty | 0 }; }).slice(0, 100) : undefined; },
+    p: function (v) { if (!v || typeof v !== "object" || Array.isArray(v)) return undefined; return { n: str(v.n, 60), ph: str(v.ph, 20), e: str(v.e, 80), c: str(v.c, 40), a: str(v.a, 200) }; },
+    o: function (v) {
+      return Array.isArray(v) ? v.filter(function (c) { return c && typeof c.id === "string" && /^MS-[A-Z0-9]{3,10}$/.test(c.id); }).map(function (c) {
+        return { id: c.id, t: str(c.t, 40), s: str(c.s, 20) || "pending", p: str(c.p, 20), n: str(c.n, 40), a: +c.a || 0, d: c.d === "e" ? "e" : "s", m: str(c.m, 12) || "cod",
+          l: Array.isArray(c.l) ? c.l.slice(0, 8).map(function (x) { return Array.isArray(x) ? [str(x[0], 24), str(x[1], 40), +x[2] | 0, +x[3] | 0] : ["", "", 0, 0]; }) : [] };
+      }).slice(0, 40) : undefined;
+    }
+  };
+  Object.keys(CLEAN).forEach(function (k) { KINDS[k].clean = CLEAN[k]; });
+  function dirtyList() { return jget(DK, []); }
+  function markDirty(k) { var l = dirtyList(); if (l.indexOf(k) < 0) { l.push(k); quiet(DK, l); } }
+  var timer = null, running = null, again = false, lastPull = 0;
+  function sched() { clearTimeout(timer); timer = setTimeout(function () { sync(false); }, 1500); }
+  function sync() {
+    if (!S) return Promise.resolve("none");
+    if (running) { again = true; return running; }
+    running = udb("GET").then(function (d) {
+      d = d || {}; var t = jget(TK, {}), dl = dirtyList(), push = [], changed = false;
+      Object.keys(KINDS).forEach(function (k) {
+       try {
+        var K = KINDS[k], srv = pj(d[k]), loc = K.loc(), dirty = dl.indexOf(k) > -1;
+        if (srv) { var cv = srv.v === undefined ? undefined : K.clean(srv.v); if (cv === undefined) srv = null; else srv.v = cv; }
+        if (!srv) { if (!K.empty(loc) || dirty) push.push(k); return; }
+        if (!t[k]) { var m = K.union(loc, srv.v, true); if (!K.same(m, srv.v)) push.push(k); if (!K.same(m, loc || (Array.isArray(m) ? [] : null)) || k === "o") { K.apply(m); changed = true; } t[k] = srv.t || 0; return; }
+        if ((srv.t || 0) !== t[k]) { if (dirty) { var m2 = K.union(loc, srv.v, false); K.apply(m2); if (!K.same(m2, srv.v)) push.push(k); } else K.apply(srv.v); t[k] = srv.t || 0; changed = true; return; }
+        if (dirty) push.push(k);
+       } catch (e) { /* skip just this piece */ }
+      });
+      /* a kind stops being "dirty" just before it is sent, so a change made while sending is not forgotten */
+      quiet(DK, dirtyList().filter(function (k) { return push.indexOf(k) < 0; }));
+      return Promise.all(push.map(function (k) {
+        var now = Date.now(), v = KINDS[k].loc();
+        if (k === "o") v = ordersUnion(v, jget(OK, []));
+        else if (k === "f") v = v.slice(0, 300);
+        else if (k === "c") v = v.slice(0, 100);
+        if (k === "p" && !v) return null;
+        return udb("PUT", k, JSON.stringify({ t: now, v: v })).then(function () { t[k] = now; if (k === "o") quiet(OK, v); }, function (e) { markDirty(k); throw e; });
+      })).then(function () {
+        quiet(TK, t);
+        if (changed) { try { window.dispatchEvent(new CustomEvent("ms-sync")); } catch (e) {} }
+        return "ok";
+      }, function (e) { quiet(TK, t); throw e; });
+    }).then(function (r) { running = null; if (again) { again = false; sched(); } return r; }, function (e) {
+      running = null; again = false;
+      if (e && e.code === "gone") { S = null; drop(SK); try { window.dispatchEvent(new CustomEvent("ms-sync")); } catch (x) {} }
+      return e && e.code ? e.code : "fail";
+    });
+    return running;
+  }
+  var prevSet = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (k, v) {
+    prevSet.call(this, k, v);
+    if (this === localStorage && S && !window.__msq && WATCH[k]) { markDirty(WATCH[k]); sched(); }
+  };
+
+  /* ---------- sign up / login / logout ---------- */
+  /* leaving this phone: the customer's own things are removed from it (they stay on the account). Orders that belong to someone else are kept. */
+  function wipe(keepOrders) {
+    ["ms-cust-pk", "ms-fav-pk", "ms-orders-pk", "ms-rv-pk", "ms-live-pk", OK, TK, DK, SK, OW, "ms-acct-dismiss"].forEach(drop);
+    if (keepOrders && keepOrders.length) quiet("ms-orders-pk", keepOrders);
+    quiet("malik-sports-v1", { v: 1, cart: [], promo: null, delivery: "standard" });
+  }
+  /* if the things left on this phone belong to another account (their logout could not save), they are removed first so they never leak into the new account */
+  function foreign(uid) { var own = jget(OW, null); if (own && own !== uid) wipe([]); }
+  function others() { var a = jget("ms-orders-pk", []); return Array.isArray(a) ? a.filter(function (o) { return o && !mine(o); }) : []; }
+  function signUp(phone, pin, name) {
+    var p = norm(phone);
+    if (!ON) return Promise.reject(err("off")); if (!p) return Promise.reject(err("phone")); if (!/^\d{4,8}$/.test(String(pin))) return Promise.reject(err("pin"));
+    return idt("signUp", { email: mail(p), password: pass(pin), returnSecureToken: true }).then(function (j) {
+      if (!j || !j.idToken) throw err(errOf(j));
+      foreign(j.localId); S = null; keep(j, p); S.nm = String(name || "").trim().slice(0, 60); save();
+      if (!jget("ms-cust-pk", null)) quiet("ms-cust-pk", { name: S.nm, phone: "0" + p, email: "", city: "", address: "" });
+      else { var c = jget("ms-cust-pk", {}); if (!c.name) { c.name = S.nm; quiet("ms-cust-pk", c); } }
+      markDirty("p"); markDirty("f"); markDirty("c"); markDirty("o");
+      return sync(true).then(function (r) { return { ok: true, sync: r }; });
+    });
+  }
+  function signIn(phone, pin) {
+    var p = norm(phone);
+    if (!ON) return Promise.reject(err("off")); if (!p) return Promise.reject(err("phone")); if (!/^\d{4,8}$/.test(String(pin))) return Promise.reject(err("pin"));
+    return idt("signInWithPassword", { email: mail(p), password: pass(pin), returnSecureToken: true }).then(function (j) {
+      if (!j || !j.idToken) throw err(errOf(j));
+      foreign(j.localId); S = null; keep(j, p); return sync(true).then(function (r) { return { ok: true, sync: r }; });
+    });
+  }
+  function signOut(wipeIt) {
+    if (!S) return Promise.resolve({ ok: true, wiped: false });
+    return Promise.race([sync(false), new Promise(function (ok) { setTimeout(function () { ok("slow"); }, 6000); })]).then(function (r) {
+      var safe = r === "ok", keep = others(); S = null; drop(SK);
+      if (wipeIt && safe) { wipe(keep); return { ok: true, wiped: true }; }
+      drop(TK); drop(DK); return { ok: true, wiped: false };
+    });
+  }
+  function changePin(oldPin, newPin) {
+    if (!S) return Promise.reject(err("login")); if (!/^\d{4,8}$/.test(String(newPin))) return Promise.reject(err("pin"));
+    return idt("signInWithPassword", { email: mail(S.ph), password: pass(oldPin), returnSecureToken: true }).then(function (j) {
+      if (!j || !j.idToken) throw err(errOf(j));
+      return idt("update", { idToken: j.idToken, password: pass(newPin), returnSecureToken: true });
+    }).then(function (j) { if (!j || !j.idToken) throw err(errOf(j)); keep(j, S.ph); return { ok: true }; });
+  }
+  function remove(pin) {
+    if (!S) return Promise.reject(err("login")); if (!/^\d{4,8}$/.test(String(pin))) return Promise.reject(err("pin"));
+    return idt("signInWithPassword", { email: mail(S.ph), password: pass(pin), returnSecureToken: true }).then(function (j) {
+      if (!j || !j.idToken) throw err(errOf(j));
+      keep(j, S.ph);
+      return udb("DELETE").catch(function () {}).then(function () { return idt("delete", { idToken: j.idToken }); });
+    }).then(function (j) { if (j && j.error) throw err("fail"); var kept = others(); S = null; wipe(kept); return { ok: true }; });
+  }
+  /* The owner switches customer login on in admin > Settings > Security (after the new database rules are published). A customer who is already logged in keeps working. */
+  function enabled() { if (S) return true; if (!ON) return false; var s = jget("ms-settings-pk", {}); return !!(s && typeof s === "object" && s.acct === "1"); }
+  window.msCust = {
+    enabled: enabled, norm: norm, compact: compact, mine: mine,
+    session: function () { return S ? { u: S.u, ph: S.ph } : null; },
+    name: function () { return (S && S.nm) || ""; },
+    setName: function (n) { if (S) { S.nm = String(n || "").slice(0, 60); save(); } },
+    orders: function () { return jget(OK, []); },
+    signUp: signUp, signIn: signIn, signOut: signOut, changePin: changePin, remove: remove, sync: sync
+  };
+  if (S) {
+    setTimeout(function () { lastPull = Date.now(); sync(true); }, 700);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden && S && Date.now() - lastPull > 45000) { lastPull = Date.now(); sync(true); } });
+  }
 })();
 </script>
 </head>
@@ -533,6 +910,7 @@ function msSha256(s){
     <div class="flex items-center gap-space-xs shrink-0">
       <button type="button" id="search-btn" data-act="search-open" aria-label="Search products" class="flex items-center justify-center w-10 h-10 rounded-full bg-surface-container hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined">search</span></button>
       <button type="button" id="lang-btn" data-ms="notr" data-act="lang" aria-label="Change language" class="h-10 px-2.5 rounded-full bg-surface-container text-[12px] font-bold uppercase tracking-wider hover:bg-surface-container-high transition-colors">Roman</button>
+      <button type="button" id="acct-btn" data-act="go" data-r="account" hidden aria-label="Login or sign up" class="relative flex items-center justify-center w-10 h-10 rounded-full bg-surface-container hover:bg-surface-container-high transition-colors"><span id="acct-ic" class="material-symbols-outlined">account_circle</span><span id="acct-ini" data-ms="notr" hidden class="ini"></span><span id="acct-dot" hidden class="adot"></span></button>
       <a href="#cart" aria-label="Open cart" class="relative flex items-center justify-center w-10 h-10 rounded-full bg-surface-container hover:bg-surface-container-high transition-colors">
         <span class="material-symbols-outlined">shopping_bag</span>
         <span id="bag-count" class="absolute -top-1 -right-1 font-label-md min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center font-bold text-[11px] transition-transform">0</span>
@@ -542,6 +920,7 @@ function msSha256(s){
           <span class="material-symbols-outlined">more_vert</span>
         </button>
         <div id="more-menu" hidden role="menu" class="absolute right-0 top-12 w-60 bg-surface rounded-2xl shadow-2xl border border-surface-variant py-1 z-[70]">
+          <button type="button" role="menuitem" id="mm-acct" hidden data-act="go" data-r="account" class="w-full flex items-center gap-space-sm px-space-md py-3 text-left text-body-sm font-bold hover:bg-surface-container"><span class="material-symbols-outlined text-[22px]">account_circle</span><span id="mm-acct-t" class="flex-1">Login / Sign up</span></button>
           <button type="button" role="menuitem" data-act="go" data-r="support" class="w-full flex items-center gap-space-sm px-space-md py-3 text-left text-body-sm font-bold hover:bg-surface-container"><span class="material-symbols-outlined text-[22px]">support_agent</span><span class="flex-1">Help &amp; Support</span></button>
           <button type="button" role="menuitem" data-act="go" data-r="track" class="w-full flex items-center gap-space-sm px-space-md py-3 text-left text-body-sm font-bold hover:bg-surface-container"><span class="material-symbols-outlined text-[22px]">local_shipping</span>Track order</button>
           <button type="button" role="menuitem" data-act="go" data-r="saved" class="w-full flex items-center gap-space-sm px-space-md py-3 text-left text-body-sm font-bold hover:bg-surface-container"><span class="material-symbols-outlined text-[22px]">favorite</span>Saved items</button>
@@ -565,6 +944,7 @@ function msSha256(s){
     <!-- HOME -->
     <section id="view-home" hidden class="flex flex-col w-full pt-space-md">
       <button type="button" data-act="search-open" class="sbar" aria-label="Search products"><span class="material-symbols-outlined">search</span><span class="sbar-t">Search bats, balls, shoes...</span><span class="sbar-k" data-ms="notr">/</span></button>
+      <div id="acct-card"></div>
       <div class="install-banner" hidden>
       <div class="flex items-center gap-space-sm bg-secondary-container text-on-secondary rounded-xl p-space-sm mb-space-md">
         <img src="icon-192.png?v=2" alt="" width="40" height="40" class="w-10 h-10 rounded-lg shrink-0">
@@ -643,6 +1023,7 @@ function msSha256(s){
         </div>
       </div>
       <div id="shop-grid" class="pgrid s-grid"></div>
+      <div id="shop-more" hidden class="flex flex-col items-center gap-2 py-space-lg"><span id="shop-more-t" class="text-label-md text-outline uppercase tracking-wider"></span><button type="button" data-act="shop-more" class="px-space-lg py-3 rounded-xl bg-surface-container text-label-lg font-bold uppercase tracking-wider active:scale-95 transition-transform">Show more</button></div>
       <div id="shop-empty" hidden class="flex flex-col items-center justify-center py-16 text-center">
         <div class="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center mb-space-md text-outline"><span class="material-symbols-outlined text-[32px]">sports_cricket</span></div>
         <h3 class="font-headline-sm text-on-surface text-xl mb-1">No gear found</h3>
@@ -745,6 +1126,9 @@ function msSha256(s){
     <!-- HELP & SUPPORT -->
     <section id="view-support" hidden class="w-full pt-space-md"><div id="support-body" class="max-w-2xl mx-auto flex flex-col gap-space-md"></div></section>
 
+    <!-- ACCOUNT -->
+    <section id="view-account" hidden class="w-full pt-space-md"><div id="acct-body" class="max-w-2xl mx-auto flex flex-col gap-space-md"></div></section>
+
     <!-- ORDER -->
     <section id="view-order" hidden class="w-full pt-space-sm"><div id="order-body" class="max-w-2xl mx-auto flex flex-col space-y-5"></div></section>
 
@@ -844,7 +1228,14 @@ function msSha256(s){
       '<circle cx="38" cy="78" r="4" fill="#000000" opacity=".85"/><circle cx="122" cy="78" r="4" fill="#000000" opacity=".85"/>', "Kit bag"); }
   };
   var art = function (t) { return ART[t](); };
-  var pic = function (p) { return p.img ? '<img src="' + p.img + '" alt="' + String(p.name).replace(/"/g, "&quot;") + '" class="absolute inset-0 w-full h-full ' + (SET && SET.pf === "cover" ? "object-cover" : "object-contain") + '">' : art(p.type); };
+  var qa = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
+  /* A product's pictures: p.pi = list of picture ids (the first one is the cover). Older products may still carry one inline picture in p.img. */
+  var picIds = function (p) { return Array.isArray(p.pi) && p.pi.length ? p.pi : null; };
+  var pic = function (p) {
+    var ids = picIds(p), cl = "absolute inset-0 w-full h-full " + (SET && SET.pf === "cover" ? "object-cover" : "object-contain");
+    if (ids) return msImg.tag(ids[0], "t", cl, qa(p.name));
+    return p.img ? '<img src="' + p.img + '" alt="' + String(p.name).replace(/"/g, "&quot;") + '" class="' + cl + '">' : art(p.type);
+  };
 
   /* ---------- Catalog ---------- */
   var CATS = [["all","All Gear"],["bats","Bats"],["balls","Balls"],["footballs","Footballs"],["footwear","Footwear"],["gloves","Gloves"],["helmets","Helmets"],["accessories","Accessories"]];
@@ -864,6 +1255,8 @@ function msSha256(s){
   /* Products live in shared storage so the owner page (admin.html) can add or delete them. */
   var CATALOG = rd("ms-products-pk", null);
   if (!Array.isArray(CATALOG)) { CATALOG = DEFAULTS; wr("ms-products-pk", CATALOG); }
+  CATALOG = CATALOG.filter(function (p) { return p && typeof p === "object" && p.id; });
+  CATALOG.forEach(function (p) { if (p.pi !== undefined) { p.pi = Array.isArray(p.pi) ? p.pi.filter(function (x) { return typeof x === "string" && msImg.ID.test(x); }).slice(0, 12) : []; if (!p.pi.length) delete p.pi; } });
   var P = {}; CATALOG.forEach(function (p) { P[p.id] = p; });
   /* Product data for Google, built from the live catalog (shown in search results when Google decides to). */
   (function () {
@@ -952,7 +1345,7 @@ function msSha256(s){
   var ROUTES = {
     home: { title: "Home", tab: "home" }, shop: { title: "Shop", tab: "shop" }, saved: { title: "Saved", tab: "saved" }, cart: { title: "Cart", tab: "cart" },
     track: { title: "Track order", tab: "track" }, support: { title: "Help & Support", tab: "support", stack: true },
-    checkout: { title: "Checkout", tab: "cart", stack: true }, order: { title: "Order placed", tab: "shop", stack: true }, product: { title: "Product", tab: "shop", stack: true }
+    account: { title: "Account", tab: "home", stack: true }, checkout: { title: "Checkout", tab: "cart", stack: true }, order: { title: "Order placed", tab: "shop", stack: true }, product: { title: "Product", tab: "shop", stack: true }
   };
   var cur = null, prev = null;
   function route() { var h = location.hash.replace("#", ""); if (h.indexOf("product-") === 0) { ui.productId = h.slice(8); return "product"; } return ROUTES[h] ? h : "home"; }
@@ -986,8 +1379,8 @@ function msSha256(s){
     b.textContent = n; b.hidden = n === 0;
     var dc = $("#dock-count"); if (dc) { dc.textContent = n > 99 ? "99+" : n; dc.hidden = n === 0; }
     var sc = $("#saved-count"); if (sc) { var fn = favs().length; sc.textContent = fn > 99 ? "99+" : fn; sc.hidden = fn === 0; }
-    renderBanner(); langUI(); themeUI();
-    var w = $("#wa-float"); if (w) { w.hidden = r === "checkout" || r === "product" || r === "order" || r === "support"; w.href = waLink("Hi Malik Sports, I need some help."); }
+    document.body.dataset.r = r; renderBanner(); langUI(); themeUI(); acctUI();
+    var w = $("#wa-float"); if (w) { w.hidden = r === "checkout" || r === "product" || r === "order" || r === "support" || r === "account"; w.href = waLink("Hi Malik Sports, I need some help."); }
   }
 
   /* ---------- Shared pieces ---------- */
@@ -1005,8 +1398,9 @@ function msSha256(s){
     return { nat: z === "o", h: map[z] || (z === "c" && h >= 80 && h <= 480 ? Math.round(h) : 150), fit: SET && SET.pf === "cover" ? "cover" : "contain" };
   }
   function photo(p, v) {
-    var c = photoCfg(), k = { grid: 1, list: .85, tile: .8, big: 1.6, hero: 1.7 }[v] || 1, h = Math.round(c.h * k), nat = c.nat && p.img;
-    var inner = p.img
+    var c = photoCfg(), k = { grid: 1, list: .85, tile: .8, big: 1.6, hero: 1.7 }[v] || 1, h = Math.round(c.h * k), ids = picIds(p), nat = c.nat && (ids || p.img);
+    var inner = ids ? msImg.tag(ids[0], "t", nat ? "pnat" : "pimg", qa(p.name), nat ? "" : ' style="object-fit:' + c.fit + '"')
+      : p.img
       ? (nat ? '<img class="pnat" src="' + p.img + '" alt="' + String(p.name).replace(/"/g, "&quot;") + '" loading="lazy">' : '<img class="pimg" style="object-fit:' + c.fit + '" src="' + p.img + '" alt="' + String(p.name).replace(/"/g, "&quot;") + '" loading="lazy">')
       : '<div class="art">' + art(p.type) + '</div>';
     return '<div class="pp"' + (nat ? "" : ' style="height:' + h + 'px"') + '>' + inner + chips(p) + '</div>';
@@ -1024,13 +1418,33 @@ function msSha256(s){
     if (st === "list") return open + tag + hrt + photo(p, st) + '<div class="pbody"><div><span class="ps">' + p.sub + '</span><h3 class="pn">' + p.name + '</h3>' + stars + '</div>' + row + '</div></article>';
     return open + tag + hrt + photo(p, st) + '<div class="flex flex-col flex-1 justify-between px-1 pt-2"><div><span class="ps">' + p.sub + '</span><h3 class="pn">' + p.name + '</h3>' + stars + '</div>' + row + '</div></article>';
   }
-  function cardsHTML(list) {
-    CARDSTYLE = pstyle();
-    return list.map(function (p, i) { return card(p, CARDSTYLE === "mag" ? (i === 0 ? "hero" : "grid") : CARDSTYLE === "tiles" ? "tile" : CARDSTYLE); }).join("");
+  function cardsHTML(list, off) {
+    CARDSTYLE = pstyle(); off = off || 0;
+    return list.map(function (p, i) { return card(p, CARDSTYLE === "mag" ? (off + i === 0 ? "hero" : "grid") : CARDSTYLE === "tiles" ? "tile" : CARDSTYLE); }).join("");
+  }
+  /* Shop list: 24 products first, then the next 24 as the customer scrolls (or taps "Show more"). */
+  var PAGE = 24, SHOP_SIG = "", moreIO = null;
+  function watchMore() {
+    try {
+      var m = $("#shop-more"); if (!m || !("IntersectionObserver" in window)) return;
+      if (!moreIO) moreIO = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && cur === "shop") shopMore(); }); }, { rootMargin: "700px 0px" });
+      moreIO.disconnect(); moreIO.observe(m);
+    } catch (e) {}
+  }
+  function moreUI(total, n) {
+    var m = $("#shop-more"); if (!m) return;
+    m.hidden = n >= total; $("#shop-more-t").textContent = "Showing " + n + " of " + total;
+    if (!m.hidden) watchMore();
+  }
+  function shopMore() {
+    var list = ui.list || [], n0 = Math.min(list.length, ui.shown || PAGE); if (n0 >= list.length) return;
+    var n1 = Math.min(list.length, n0 + PAGE); ui.shown = n1;
+    $("#shop-grid").insertAdjacentHTML("beforeend", cardsHTML(list.slice(n0, n1), n0)); moreUI(list.length, n1);
   }
 
   /* ---------- Home / Shop ---------- */
   function renderHome() {
+    renderAcctCard();
     if (!$("#hero-art").firstChild) {
       $("#hero-art").innerHTML = '<div class="flex items-end"><div class="w-3/5">' + art("bat") + '</div><div class="w-2/5 -ml-6">' + art("football") + '</div></div>';
     }
@@ -1065,7 +1479,9 @@ function msSha256(s){
     var sb = $("#sort-by"); if (sb.value !== ui.sort) sb.value = ui.sort;
     $("#results-count").textContent = "Showing " + list.length + " high-performance item" + (list.length === 1 ? "" : "s");
     $("#shop-grid").className = "pgrid s-" + pstyle();
-    $("#shop-grid").innerHTML = cardsHTML(list);
+    var sig = [ui.cat, ui.q, ui.sort, ui.price, ui.stock].join("|"); if (sig !== SHOP_SIG) { SHOP_SIG = sig; ui.shown = PAGE; }
+    ui.list = list; var n1 = Math.min(list.length, ui.shown || PAGE);
+    $("#shop-grid").innerHTML = cardsHTML(list.slice(0, n1), 0); moreUI(list.length, n1);
     $("#shop-grid").hidden = list.length === 0;
     $("#shop-empty").hidden = list.length !== 0;
   }
@@ -1286,14 +1702,22 @@ function msSha256(s){
     if (navigator.share) { navigator.share({ title: p.name + " | Malik Sports", text: p.name + " - " + money(p.price), url: url }).catch(function () {}); return; }
     copyText(url, "Link copied. Paste it to share.");
   }
-  function zoomOpen(id) {
+  function zoomOpen(id, i) {
     var p = P[id]; if (!p) return; zoomClose();
+    var ids = picIds(p), n = ids ? ids.length : 0; i = Math.max(0, Math.min(n ? n - 1 : 0, i || 0)); ui.zid = id; ui.zi = i;
     var d = document.createElement("div"); d.id = "zoom"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", p.name);
     d.className = "fixed inset-0 z-[120] bg-black/90 overflow-auto";
+    var im = ids ? msImg.tag(ids[i], "f", "zimg", qa(p.name), ' id="zoom-img" data-act="zoom-toggle" data-eager="1" style="margin:auto"')
+      : p.img ? '<img id="zoom-img" data-act="zoom-toggle" class="zimg" style="margin:auto" src="' + esc(p.img) + '" alt="' + esc(p.name) + '">' : '<div class="zart" style="margin:auto">' + art(p.type) + '</div>';
     d.innerHTML = '<button type="button" data-act="zoom-close" aria-label="Close" class="fixed top-3 right-3 z-10 w-11 h-11 rounded-full bg-white text-black flex items-center justify-center shadow-xl" style="margin-top:env(safe-area-inset-top,0px)"><span class="material-symbols-outlined">close</span></button>' +
-      '<div data-act="zoom-close" class="zwrap">' + (p.img ? '<img id="zoom-img" data-act="zoom-toggle" class="zimg" style="margin:auto" src="' + esc(p.img) + '" alt="' + esc(p.name) + '">' : '<div class="zart" style="margin:auto">' + art(p.type) + '</div>') + '</div>' +
-      (p.img ? '<div class="zsz">Tap the picture to zoom in or out</div>' : "");
+      (n > 1 ? '<span class="zcount">' + (i + 1) + ' / ' + n + '</span><button type="button" data-act="zoom-nav" data-d="-1" aria-label="Previous picture" class="zn zn-l"><span class="material-symbols-outlined">chevron_left</span></button><button type="button" data-act="zoom-nav" data-d="1" aria-label="Next picture" class="zn zn-r"><span class="material-symbols-outlined">chevron_right</span></button>' : "") +
+      '<div data-act="zoom-close" class="zwrap">' + im + '</div>' +
+      (ids || p.img ? '<div class="zsz">Tap the picture to zoom in or out</div>' : "");
     document.body.appendChild(d); document.body.style.overflow = "hidden";
+  }
+  function zoomNav(dir) {
+    var p = P[ui.zid], ids = p && picIds(p); if (!ids || ids.length < 2) return;
+    zoomOpen(ui.zid, (ui.zi + dir + ids.length) % ids.length);
   }
   function zoomToggle() {
     var im = $("#zoom-img"); if (!im) return;
@@ -1313,7 +1737,12 @@ function msSha256(s){
 
   /* ---- Remembered details for the next order (kept only on this phone) ---- */
   function fillCust() {
-    var c = rd("ms-cust-pk", null), box = $("#cust-note"); if (!c || !c.name || !box) return;
+    var c = rd("ms-cust-pk", null), box = $("#cust-note"), au = acctUser(); if (!box) return;
+    if (au && (!c || !c.phone)) { var e0 = $("#f-phone"); if (e0 && !e0.value) e0.value = acctPh(au); }
+    if (!c || !c.name) {
+      box.innerHTML = !au && acctOn() ? '<button type="button" data-act="go" data-r="account" class="acc-hint"><span class="material-symbols-outlined text-[24px] text-tertiary">account_circle</span><span class="flex-1 min-w-0 leading-tight"><b class="block text-body-sm">Login with your mobile number</b><span class="block text-[12px] text-on-surface-variant">Your details are filled in for you next time.</span></span><span class="material-symbols-outlined text-outline">chevron_right</span></button>' : "";
+      return;
+    }
     ["name", "phone", "email", "city", "address"].forEach(function (k) { var e = $("#f-" + k); if (e && !e.value && c[k]) e.value = c[k]; });
     box.innerHTML = '<div class="bg-surface-container rounded-xl p-space-sm text-body-sm flex flex-wrap items-center gap-space-xs"><span class="material-symbols-outlined text-[20px] text-tertiary">waving_hand</span><span class="flex-1 min-w-0">Welcome back, <b>' + esc(c.name) + '</b>! We filled in your details.</span><button type="button" data-act="cust-edit" class="font-bold underline">Change</button><button type="button" data-act="cust-forget" class="font-bold underline text-error">Forget me</button></div>';
   }
@@ -1379,6 +1808,8 @@ function msSha256(s){
   /* To fix a wording: change the Roman Urdu on the right of a line. To translate a new English line: add  "English text": "Roman Urdu",  */
   var UR = {"Help & Support": "Madad aur Support", "Track order": "Order track karein", "Install app": "App install karein", "The shop is closed for now. You can still place an order; we will dispatch it when we reopen.": "Shop abhi band hai. Aap phir bhi order de sakte hain; shop khulte hi hum bhej denge.", "Get the Malik Sports app": "Malik Sports ka app lein", "Faster, full screen, one tap from your home screen": "Tez, poori screen, home screen se ek tap par", "Install": "Install karein", "New Season Drop": "Naye Season ka Saman", "Power Your": "Apni", "Game": "Game Ko Power Dein", "Engineered for absolute performance. Gear up with elite equipment designed to dominate.": "Behtareen performance ke liye banaya gaya. Top darje ka saman lein jo aap ko jeetne mein madad de.", "Explore Gear": "Saman dekhein", "Pay when it arrives": "Saman milne par paise dein", "Easy exchange": "Aasan exchange", "30-day guarantee": "30 din ki guarantee", "Quick replies": "Jaldi jawab", "All Gear": "Sara Saman", "Footwear": "Joote", "Latest Gear": "Naya Saman", "View All": "Sab dekhein", "New Drop": "Naya", "Handcrafted": "Haath se bana", "Best Seller": "Sab se zyada bikne wala", "Safety Gear": "Hifazati saman", "Waterproof": "Paani se mehfooz", "Gear Bag": "Kit bag", "Cricket, football and sports gear, delivered across Pakistan.": "Cricket, football aur sports ka saman, poore Pakistan mein delivery.", "All gear": "Sara saman", "Track your order": "Apna order track karein", "Your cart": "Aap ka cart", "Install app on your phone": "Phone mein app install karein", "Help": "Madad", "Chat on WhatsApp": "WhatsApp par baat karein", "Pay by Cash on Delivery, Easypaisa or JazzCash": "Cash on Delivery, Easypaisa ya JazzCash se payment karein", "© 2026 Malik Sports. All rights reserved.": "© 2026 Malik Sports. Tamam haqooq mehfooz hain.", "Elite gear engineered for peak performance.": "Behtareen performance ke liye top darje ka saman.", "Sort products": "Saman ki tarteeb", "Sort: Newest": "Tarteeb: Sab se naya", "Price: Low to high": "Qeemat: Kam se zyada", "Price: High to low": "Qeemat: Zyada se kam", "Top rated": "Sab se behtareen rating", "Name: A to Z": "Naam: A se Z", "Trending Drops": "Mashhoor Saman", "No gear found": "Koi saman nahi mila", "Nothing matches that search or category. Try another keyword.": "Is search ya category mein kuch nahi mila. Koi aur lafz try karein.", "Reset Filters": "Filter hata dein", "Any price": "Koi bhi qeemat", "Up to Rs 5,000": "Rs 5,000 tak", "In stock only": "Sirf maujood", "Search bats, balls, footwear, gear...": "Bat, ball, joote, saman dhoondhein...", "Search gear": "Saman dhoondhein", "Clear search": "Search saaf karein", "My Cart": "Mera Cart", "Clear All": "Sab hata dein", "Apply": "Lagayein", "Across Pakistan": "Poore Pakistan mein", "Arrives in 4–6 working days": "4–6 kaam ke dinon mein pohnchta hai", "Fastest": "Sab se tez", "Arrives in 2–4 working days": "2–4 kaam ke dinon mein pohnchta hai", "Order Summary": "Order ka khulasa", "100% Certified": "100% Asli", "Genuine English Willow & Pro Test match gear": "Asli English Willow aur Pro Test match ka saman", "30-Day Guarantee": "30 din ki guarantee", "Easy exchange and return policy": "Aasan exchange aur wapsi ki policy", "Order Now": "Abhi order karein", "Secure Checkout": "Mehfooz Checkout", "Free delivery unlocked!": "Free delivery mil gayi!", "Cart Subtotal": "Cart ka subtotal", "Total Amount": "Kul raqam", "Delivery included": "Delivery shamil", "Weight:": "Wazan:", "Enter voucher code": "Voucher code likhein", "Your cart is empty": "Aap ka cart khali hai", "Browse gear": "Saman dekhein", "Decrease quantity": "Miqdar kam karein", "Increase quantity": "Miqdar barhayein", "Sold out. Please remove this item.": "Khatam ho gaya hai. Is item ko hata dein.", "Your details": "Aap ki tafseel", "Name": "Naam", "Whatsapp Phone number": "WhatsApp phone number", "City": "Shehar", "Address": "Pata", "Payment method": "Payment ka tareeqa", "Pay the rider in cash when your parcel arrives": "Parcel milne par rider ko cash dein", "Send the money from your Easypaisa app": "Apne Easypaisa app se paise bhejein", "Send the money from your JazzCash app": "Apne JazzCash app se paise bhejein", "Pay in cash when your order arrives.": "Order milne par cash dein.", "Total": "Kul", "Remember my details on this phone for next time": "Agli baar ke liye meri tafseel is phone par yaad rakhein", "(kept only on your phone, not in our database)": "(sirf aap ke phone mein rehti hai, hamare database mein nahi)", "Place order": "Order karein", "Enter your name": "Apna naam likhein", "Enter your email address": "Apna email likhein", "Enter your city": "Apna shehar likhein", "House, street, area": "Ghar, gali, ilaqa", "Enter your name.": "Apna naam likhein.", "Enter a valid mobile number, like 03XX XXXXXXX.": "Durust mobile number likhein, jaise 03XX XXXXXXX.", "Enter a valid email address.": "Durust email address likhein.", "Enter your address.": "Apna pata likhein.", "Enter your city.": "Apna shehar likhein.", "Enter the transaction ID from your payment.": "Payment ki transaction ID likhein.", "Your voucher has expired. Please check your cart.": "Aap ka voucher expire ho gaya hai. Cart check karein.", "Send": "Bhejein:", "to Easypaisa number": "is Easypaisa number par", "to JazzCash number": "is JazzCash number par", ", then enter the transaction ID below.": ", phir neeche transaction ID likhein.", "Copy number": "Number copy karein", "Copy amount": "Raqam copy karein", "Welcome back,": "Khush aamdeed,", "! We filled in your details.": "! Aap ki tafseel bhar di gayi hai.", "Change": "Tabdeel karein", "Forget me": "Mujhe bhool jayein", "Enter a voucher code.": "Voucher code likhein.", "That voucher code is not valid.": "Ye voucher code durust nahi.", "This voucher has expired.": "Ye voucher expire ho gaya hai.", "Could not check the voucher. Check your internet and try again.": "Voucher check nahi ho saka. Internet check kar ke dobara koshish karein.", "Order placed": "Order ho gaya", "Deliver to:": "Delivery ka pata:", "Track this order": "Is order ko track karein", "Keep shopping": "Khareedari jaari rakhein", "Message us on WhatsApp": "WhatsApp par message karein", "No order to show": "Dikhane ke liye koi order nahi", "Waiting for confirmation": "Confirmation ka intezar", "Confirmed": "Confirm ho gaya", "On the way": "Raaste mein", "Delivered": "Pohanch gaya", "Returned": "Wapas aa gaya", "Refunded": "Paise wapas", "Cancelled": "Cancel ho gaya", "We have your order and will confirm it soon.": "Humein aap ka order mil gaya hai, jaldi confirm karenge.", "Your gear is being packed.": "Aap ka saman pack ho raha hai.", "Your parcel is with the courier.": "Aap ka parcel courier ke paas hai.", "Enjoy your gear!": "Apne saman se lutf uthayein!", "This order was cancelled. If you did not expect this, please contact us.": "Ye order cancel ho gaya hai. Agar aap ko ummeed nahi thi to hum se rabta karein.", "Your refund has been processed.": "Aap ke paise wapas kar diye gaye hain.", "We have received your return. We will contact you about your refund.": "Humein aap ka wapas kiya hua saman mil gaya hai. Refund ke baare mein hum rabta karenge.", "Enter your order number and phone number.": "Apna order number aur phone number likhein.", "Checking your order…": "Aap ka order check ho raha hai…", "Could not reach the shop right now. Check your internet and try again.": "Abhi shop tak rasai nahi hui. Internet check kar ke dobara koshish karein.", "Order tracking is not available right now. Please message us on WhatsApp.": "Order tracking abhi dastyab nahi. Barah-e-karam WhatsApp par message karein.", "We could not find an order with that number and phone. Check both and try again.": "Is number aur phone par koi order nahi mila. Dono check kar ke dobara koshish karein.", "Need help? WhatsApp us": "Madad chahiye? WhatsApp karein", "Enter the order number from your order page or email, and the phone number you ordered with.": "Apne order page ya email wala order number, aur jis phone number se order kiya wo likhein.", "My orders on this phone": "Is phone par mere orders", "Hide": "Chhupayein", "Show my orders on this phone": "Is phone par mere orders dikhayein", "Order again": "Dobara order karein", "Copy tracking number": "Tracking number copy karein", "Open courier website": "Courier ki website kholein", "Saved": "Save ho gaya", "Save": "Save karein", "Share": "Share karein", "Pay with:": "Payment:", "Ask us on WhatsApp": "WhatsApp par poochhein", "about this item.": "is item ke baare mein.", "Easy exchange and return policy.": "Aasan exchange aur wapsi ki policy.", "Details": "Tafseel", "Type": "Qism", "Weight": "Wazan", "You may also like": "Ye bhi pasand aa sakta hai", "Add to cart": "Cart mein dalein", "Buy now": "Abhi khareedein", "Sold out": "Khatam", "Notify me": "Mujhe batayein", "Voucher codes do not apply to this item.": "Is item par voucher code nahi lagta.", "Product not found": "Product nahi mila", "Zoom picture": "Tasveer bari karein", "Go back": "Wapas", "Open cart": "Cart kholein", "More options": "Mazeed", "Not now": "Abhi nahi", "Chat with Malik Sports on WhatsApp": "Malik Sports se WhatsApp par baat karein", "Close": "Band karein", "Save this item": "Is item ko save karein", "Remove from saved items": "Save kiye hue items se hatayein", "Saved to your list": "Aap ki list mein save ho gaya", "Removed from saved items": "Save list se hata diya", "Link copied. Paste it to share.": "Link copy ho gaya. Share karne ke liye paste karein.", "Number copied": "Number copy ho gaya", "Amount copied": "Raqam copy ho gayi", "Tracking number copied": "Tracking number copy ho gaya", "Copied": "Copy ho gaya", "Your saved details were removed": "Aap ki save ki hui tafseel hata di gayi", "The app is already installed.": "App pehle se install hai.", "App installed. Open it from your home screen.": "App install ho gaya. Home screen se kholein.", "These items are not available right now": "Ye items abhi dastyab nahi", "Back to English": "Wapas English mein", "Having a problem? Tap it below to see the answer. (Masla dabayein, hal khul jayega.)": "Koi masla hai? Neeche masle par dabayein, hal khul jayega.", "Still need help? (Phir bhi masla hai?)": "Phir bhi madad chahiye?", "Write to us on WhatsApp and we will help you.": "Humein WhatsApp par likhein, hum madad karenge.", "Track my order": "Mera order track karein", "Go to my cart": "Mere cart par jayein", "Install Malik Sports app": "Malik Sports app install karein", "In Chrome tap the": "Chrome mein", "(top right) and choose": "(upar daen taraf) dabayein aur chunein", "or": "ya"};
   (function () { var X = {"Search products": "Cheezein talash karein", "Search bats, balls, shoes...": "Balla, gend, joote talash karein...", "Saved": "Save kiye", "Search": "Talash", "Close search": "Talash band karein", "Clear search": "Talash saaf karein", "Back to top": "Upar jayein", "Recent searches": "Haal ki talash", "Clear": "Saaf karein", "Browse by category": "Qisam ke hisaab se dekhein", "Popular right now": "Abhi mashhoor", "See all in Shop": "Shop mein sab dekhein", "Nothing found. Try a shorter word, or ask us on WhatsApp.": "Kuch nahi mila. Chhota lafz try karein, ya hum se WhatsApp par poochein.", "Ask on WhatsApp": "WhatsApp par poochein", "Added to cart": "Cart mein dal diya", "View cart": "Cart dekhein", "Removed from cart": "Cart se hata diya", "Undo": "Wapas karein", "You are offline": "Aap offline hain", "Pages you opened before still work.": "Jo pages pehle khole thay wo ab bhi chalte hain.", "Back online": "Internet wapas aa gaya", "Item put back in your cart": "Item wapas cart mein rakh diya", "Moved to saved items": "Save kiye hue items mein bhej diya", "Saved items": "Save kiye hue items", "Add all to cart": "Sab cart mein dalein", "Nothing saved yet": "Abhi kuch save nahi kiya", "Tap the heart on any product to keep it here for later.": "Kisi bhi cheez ke dil par dabayein, wo baad ke liye yahan save ho jayegi.", "On sale": "Sale par", "Biggest discount": "Sab se zyada chhoot", "Hot deals": "Garam deals", "Recently viewed": "Haal mein dekhe", "Move to saved": "Save mein bhejein", "Ends in": "Khatam hone mein", "Order on WhatsApp": "WhatsApp par order karein", "Save receipt (PDF)": "Receipt save karein (PDF)", "Estimated delivery:": "Andaza shuda delivery:", "Share this shop": "Ye shop share karein", "Get offers on WhatsApp": "WhatsApp par offers payein", "Exchange and return policy": "Exchange aur wapsi ki policy", "Visit us": "Hum se milein", "Link copied. Paste it to share.": "Link copy ho gaya. Share karne ke liye paste karein.", "Shop info": "Shop ki maloomat"}; Object.keys(X).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(UR, k)) UR[k] = X[k]; }); })();
+  (function () { var X = {"Show more": "Aur dikhayein", "Previous picture": "Pichli tasveer", "Next picture": "Agli tasveer"}; Object.keys(X).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(UR, k)) UR[k] = X[k]; }); })();
+  (function () { var X = {"My account": "Mera account", "Login / Sign up": "Login / Signup", "Login or sign up": "Login ya signup karein", "Login with your mobile number": "Apne mobile number se login karein", "Your cart, saved items and orders stay safe on any phone.": "Aap ka cart, save kiye items aur orders har phone par mehfooz rehte hain.", "Your details are filled in for you next time.": "Agli baar aap ki tafseelat khud bhar di jayengi.", "Not now": "Abhi nahi", "Welcome!": "Khush amdeed!", "Your account is on. Your cart and saved items are kept safe.": "Aap ka account chalu hai. Cart aur save kiye items mehfooz hain.", "Your account": "Aap ka account", "Use only your mobile number. Your cart, saved items, details and orders are kept safe on your account, on any phone.": "Sirf apna mobile number istemal karein. Aap ka cart, save kiye items, tafseelat aur orders aap ke account mein har phone par mehfooz rehte hain.", "Login": "Login", "Sign up": "Signup", "Your name": "Aap ka naam", "Mobile number": "Mobile number", "Enter your name": "Apna naam likhein", "Choose a PIN (4 to 8 digits)": "PIN chunein (4 se 8 hindsay)", "Your PIN": "Aap ka PIN", "Type the PIN again": "PIN dobara likhein", "PIN": "PIN", "Create my account": "Mera account banayein", "No SMS is sent and it is free. Remember your PIN, and do not share it with anyone. A PIN like 1234 is easy to guess.": "Koi SMS nahi aata aur yeh bilkul free hai. Apna PIN yaad rakhein aur kisi ko na batayein. 1234 jaisa PIN aasani se guess ho jata hai.", "Forgot your PIN?": "PIN bhool gaye?", "Saved on your account": "Aap ke account mein mehfooz", "Saved": "Save kiye", "In cart": "Cart mein", "Orders": "Orders", "My orders": "Mere orders", "No orders yet. When you order while logged in, it will show here.": "Abhi koi order nahi. Login ki halat mein order karenge to yahan nazar aayega.", "Change my PIN": "Mera PIN badlein", "Current PIN": "Maujooda PIN", "New PIN (4 to 8 digits)": "Naya PIN (4 se 8 hindsay)", "Type the new PIN again": "Naya PIN dobara likhein", "Save new PIN": "Naya PIN save karein", "Cancel": "Wapas", "Log out": "Logout", "Log out from this phone? Your cart, saved items and details stay safe on your account. They are removed from this phone, so the next person cannot see them.": "Is phone se logout karein? Aap ka cart, save kiye items aur tafseelat aap ke account mein mehfooz rahenge. Yeh is phone se hata di jayengi, taake agla shakhs unhein na dekh sake.", "Yes, log out": "Haan, logout karein", "Delete my account": "Mera account delete karein", "Delete your account? Everything saved on it is removed. Orders you already placed are not affected. This cannot be undone.": "Account delete karein? Us mein mehfooz sab kuch hat jayega. Jo orders aap de chuke hain un par asar nahi hoga. Yeh wapas nahi ho sakta.", "Type your PIN to confirm": "Tasdeeq ke liye apna PIN likhein", "Yes, delete it": "Haan, delete kar dein", "Please wait…": "Zara intezar karein…", "Enter a valid mobile number, like 03XX XXXXXXX.": "Durust mobile number likhein, jaise 03XX XXXXXXX.", "Your PIN must be 4 to 8 digits.": "PIN 4 se 8 hindson ka hona chahiye.", "That PIN is too easy to guess. Choose a different one.": "Yeh PIN bohat aasani se guess ho sakta hai. Koi aur chunein.", "The two PINs do not match.": "Dono PIN aapas mein nahi milte.", "This number already has an account. Tap Login instead.": "Is number ka account pehle se hai. Login dabayein.", "Wrong number or PIN. If you are new here, tap Sign up.": "Number ya PIN ghalat hai. Agar aap naye hain to Signup dabayein.", "Too many tries. Please wait a few minutes and try again.": "Bohat ziyada koshishein. Chand minute ruk kar dobara try karein.", "Login is not available right now.": "Login abhi dastyab nahi hai.", "Could not reach the shop. Check your internet and try again.": "Shop tak nahi pohnch sake. Internet check karein aur dobara try karein.", "This account is blocked. Please message us on WhatsApp.": "Yeh account band hai. Barah-e-karam WhatsApp par likhein.", "Please login again.": "Barah-e-karam dobara login karein.", "Something went wrong. Please try again.": "Kuch masla ho gaya. Dobara try karein.", "Your current PIN is not correct.": "Aap ka maujooda PIN durust nahi.", "Your PIN is not correct.": "Aap ka PIN durust nahi.", "Could not delete the account. Please try again.": "Account delete nahi ho saka. Dobara try karein.", "Account created. Welcome!": "Account ban gaya. Khush amdeed!", "Logged in. Welcome back!": "Login ho gaya. Khush amdeed!", "Your data could not be saved to the account just now. It will try again.": "Aap ka data abhi account mein save nahi ho saka. Dobara koshish hogi.", "Your PIN was changed": "Aap ka PIN badal gaya", "You are logged out": "Aap logout ho gaye", "Logged out. Some changes could not be saved first, so they stay on this phone.": "Logout ho gaye. Kuch tabdeeliyan pehle save nahi ho sakin, isliye woh is phone par rahengi.", "Your account was deleted": "Aap ka account delete ho gaya", "Accounts are not available right now": "Accounts abhi dastyab nahi hain", "You can still shop and order without an account.": "Aap bina account ke bhi khareed aur order kar sakte hain.", "Browse gear": "Samaan dekhein"}; Object.keys(X).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(UR, k)) UR[k] = X[k]; }); })();
   var UR_RE = [
     [/^On orders over (Rs [\d,]+)$/, function (m) { return m[1] + " se upar ke orders par"; }],
     [/^\((\d+) Items?\)$/, function (m) { return "(" + m[1] + " item)"; }],
@@ -1411,6 +1842,12 @@ function msSha256(s){
     [/^-(\d+)% OFF$/, function (m) { return "-" + m[1] + "% chhoot"; }],
     [/^Arrives (.+ - .+)$/, function (m) { return "Pohnchega: " + m[1]; }],
     [/^(.+) \(standard\) or (.+) \(express\)\.$/, function (m) { return m[1] + " (standard) ya " + m[2] + " (express)."; }]
+  );
+  UR_RE.push(
+    [/^Showing (\d+) of (\d+)$/, function (m) { return m[2] + " mein se " + m[1] + " dikh rahe hain"; }],
+    [/^Zoom picture (\d+)$/, function (m) { return "Tasveer " + m[1] + " bari karein"; }],
+    [/^Show picture (\d+)$/, function (m) { return "Tasveer " + m[1] + " dikhayein"; }],
+    [/^Hi, (.+)$/, function (m) { return "Salam, " + m[1]; }]
   );
   var trTxt = new Map(), trAttr = new Map(), trObs = null;
   var TR_SKIP = "script,style,noscript,textarea,.material-symbols-outlined,[data-ms=notr]", TR_ATTRS = ["placeholder", "aria-label", "title"];
@@ -1786,8 +2223,182 @@ function msSha256(s){
     ["Payment ki hifazat", "Hum kabhi card number, PIN ya password nahi maangte. <b>Cash on Delivery</b> mein aap parcel milne par hi paise dete hain. Easypaisa ya JazzCash mein aap apni app se checkout par dikhaye gaye number par paise bhejte hain."],
     ["Aap meri kya maloomat rakhte hain? (Privacy)", "Aap ka naam, phone, pata aur email sirf order pohnchane aur order ki updates bhejne ke liye istemal hota hai. <b>Remember my details</b> ka nishan aap ki maloomat sirf aap ke apne phone mein rakhta hai, aur aap jab chahein hata sakte hain."]
   ] });
-  var RENDER = { home: renderHome, shop: renderShop, saved: renderSaved, track: renderTrack, support: renderSupport, cart: renderCart, checkout: renderCheckout, order: renderOrder, product: renderProduct };
+  /* ================= Round 5: customer account (mobile number + PIN) ================= */
+  var AC = { tab: "in", busy: false, ask: "", pin: false };
+  var acctOn = function () { return !!(window.msCust && msCust.enabled()); };
+  var acctUser = function () { return window.msCust ? msCust.session() : null; };
+  var acctPh = function (u) { return u && u.ph ? "0" + u.ph.slice(0, 3) + " " + u.ph.slice(3) : ""; };
+  function acctName() { var n = window.msCust ? String(msCust.name() || "").trim() : ""; if (!n) { var c = rd("ms-cust-pk", null); n = c && c.name ? String(c.name).trim() : ""; } return n; }
+  function acctIni() { var n = acctName(); return n ? Array.from(n)[0].toUpperCase() : ""; }
+  var AC_ERR = { phone: "Enter a valid mobile number, like 03XX XXXXXXX.", pin: "Your PIN must be 4 to 8 digits.", weak: "That PIN is too easy to guess. Choose a different one.", mismatch: "The two PINs do not match.",
+    exists: "This number already has an account. Tap Login instead.", bad: "Wrong number or PIN. If you are new here, tap Sign up.", many: "Too many tries. Please wait a few minutes and try again.", off: "Login is not available right now.",
+    net: "Could not reach the shop. Check your internet and try again.", disabled: "This account is blocked. Please message us on WhatsApp.", login: "Please login again.", gone: "Please login again.", fail: "Something went wrong. Please try again." };
+  var acctErr = function (c) { return AC_ERR[c] || AC_ERR.fail; };
+  function weakPin(p) { if (/^(\d)\1+$/.test(p)) return true; var a = 1, d = 1; for (var i = 1; i < p.length; i++) { var x = p.charCodeAt(i) - p.charCodeAt(i - 1); if (x !== 1) a = 0; if (x !== -1) d = 0; } return !!(a || d); }
+
+  /* header button + menu item */
+  function acctUI() {
+    var on = acctOn(), u = acctUser(), b = $("#acct-btn"), mi = $("#mm-acct");
+    if (b) {
+      var ini = u ? acctIni() : "", iE = $("#acct-ini"), icE = $("#acct-ic"), dE = $("#acct-dot");
+      document.body.classList.toggle("has-acct", on); b.hidden = !on; iE.textContent = ini; iE.hidden = !ini; icE.hidden = !!ini; dE.hidden = !u; b.classList.toggle("acct-in", !!u);
+      b.setAttribute("aria-label", u ? "My account" : "Login or sign up");
+    }
+    if (mi) { mi.hidden = !on; $("#mm-acct-t").textContent = u ? "My account" : "Login / Sign up"; }
+  }
+  /* Home: a card that invites a new visitor to log in (hidden for 7 days once dismissed); a greeting once logged in */
+  function renderAcctCard() {
+    var box = $("#acct-card"); if (!box) return;
+    if (!acctOn()) { box.innerHTML = ""; return; }
+    var u = acctUser();
+    if (u) {
+      var nm = acctName();
+      box.innerHTML = '<button type="button" data-act="go" data-r="account" class="acard w-full text-left"><span class="acard-ic" data-ms="notr">' + esc(acctIni() || "U") + '</span><span class="min-w-0 flex-1 leading-tight"><span class="block font-bold text-body-sm truncate">' + (nm ? '<span data-ms="notr">' + esc(nm) + '</span>' : 'Welcome!') + '</span><span class="block text-[12px] text-on-surface-variant">Your account is on. Your cart and saved items are kept safe.</span></span><span class="material-symbols-outlined text-outline">chevron_right</span></button>';
+      return;
+    }
+    var d = 0; try { d = +localStorage.getItem("ms-acct-dismiss") || 0; } catch (e) {}
+    if (d && Date.now() - d < 7 * 864e5) { box.innerHTML = ""; return; }
+    box.innerHTML = '<div class="acard acard-col"><div class="flex items-start gap-space-sm w-full"><span class="acard-ic"><span class="material-symbols-outlined">account_circle</span></span><div class="min-w-0 flex-1 leading-tight pt-0.5"><div class="font-bold text-body-sm">Login with your mobile number</div><div class="text-[12px] text-on-surface-variant mt-0.5">Your cart, saved items and orders stay safe on any phone.</div></div>' +
+      '<button type="button" data-act="acct-dismiss" aria-label="Not now" class="acard-x"><span class="material-symbols-outlined text-[20px]">close</span></button></div><button type="button" data-act="go" data-r="account" class="acard-b w-full">Login / Sign up</button></div>';
+  }
+
+  /* the Account page */
+  function acctOrdersList() {
+    var seen = {}, out = [];
+    orders().forEach(function (o) { if (o && o.id && o.totals && o.lines && msCust.mine(o)) { seen[o.id] = 1; out.push({ id: o.id, t: o.placedAt, s: o.status, a: o.totals.total, n: o.lines.reduce(function (q, l) { return q + (l.qty | 0); }, 0), ph: o.customer && o.customer.phone || "" }); } });
+    (msCust.orders() || []).forEach(function (c) { if (c && c.id && !seen[c.id]) out.push({ id: c.id, t: c.t, s: c.s, a: c.a, n: (c.l || []).reduce(function (q, l) { return q + (l[2] | 0); }, 0), ph: c.p || "" }); });
+    out.sort(function (x, y) { return String(y.t).localeCompare(String(x.t)); });
+    return out;
+  }
+  function acctRows(list) {
+    return list.map(function (o) {
+      var k = live()[o.id] || o.s, st = Object.prototype.hasOwnProperty.call(STATUS, k) ? STATUS[k] : STATUS.pending, d = o.t ? new Date(o.t).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "";
+      return '<button type="button" data-act="acct-track" data-id="' + esc(o.id) + '" data-ph="' + esc(o.ph) + '" class="acc-ord"><span class="material-symbols-outlined text-[26px] text-tertiary shrink-0">inventory_2</span>' +
+        '<span class="flex-1 min-w-0 flex flex-col gap-0.5"><span class="flex items-center justify-between gap-space-sm"><span class="font-headline-sm text-[16px] tracking-wide" data-ms="notr">#' + esc(o.id) + '</span><span class="text-body-sm font-bold" data-ms="notr">' + money(o.a || 0) + '</span></span>' +
+        '<span class="flex items-center justify-between gap-space-sm text-[12px]"><span class="text-on-surface-variant" data-ms="notr">' + esc(d) + '</span><span class="font-bold ' + st[1] + '">' + st[0] + '</span></span></span><span class="material-symbols-outlined text-outline shrink-0">chevron_right</span></button>';
+    }).join("");
+  }
+  function acctLive() {
+    if (!LIVE) return;
+    var list = acctOrdersList().slice(0, 6); if (!list.length) return;
+    Promise.all(list.map(function (o) { return fetchTrack(o.id, o.ph); })).then(function () { var b = $("#acct-orders"); if (b && cur === "account") b.innerHTML = acctRows(acctOrdersList().slice(0, 10)); });
+  }
+  function acctGuestHTML(up) {
+    var tab = function (v, t) { var on = (v === "up") === up; return '<button type="button" role="tab" data-act="acct-tab" data-v="' + v + '" aria-selected="' + on + '" class="acc-tab' + (on ? " on" : "") + '">' + t + '</button>'; };
+    return '<div class="bg-surface-container rounded-2xl p-space-md shadow-md flex items-center gap-space-md"><span class="shrink-0">' + LOGO(48) + '</span><div class="min-w-0"><h1 class="font-headline-sm text-[20px] uppercase leading-tight">Your account</h1><p class="text-body-sm text-on-surface-variant">Use only your mobile number. Your cart, saved items, details and orders are kept safe on your account, on any phone.</p></div></div>' +
+      '<div class="acc-tabs" role="tablist">' + tab("in", "Login") + tab("up", "Sign up") + '</div>' +
+      '<div class="bg-surface-container rounded-2xl p-space-md flex flex-col gap-space-sm shadow-md">' +
+      (up ? '<label class="' + LBL + '">Your name<input id="a-name" type="text" autocomplete="name" maxlength="60" placeholder="Enter your name" class="' + INP + '"></label>' : '') +
+      '<label class="' + LBL + '">Mobile number<input id="a-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="03XX XXXXXXX" class="' + INP + '"></label>' +
+      '<label class="' + LBL + '">' + (up ? 'Choose a PIN (4 to 8 digits)' : 'Your PIN') + '<input id="a-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="' + (up ? "new-password" : "current-password") + '" placeholder="PIN" class="' + INP + '"></label>' +
+      (up ? '<label class="' + LBL + '">Type the PIN again<input id="a-pin2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="PIN" class="' + INP + '"></label>' : '') +
+      '<p id="a-err" role="alert" class="text-error text-body-sm min-h-[20px]"></p>' +
+      '<button type="button" id="a-go" data-act="acct-go" class="w-full bg-secondary-container text-on-secondary py-3.5 rounded-xl font-headline-sm text-[17px] uppercase tracking-wider shadow-lg active:scale-[0.98] transition-all">' + (up ? 'Create my account' : 'Login') + '</button>' +
+      (up ? '<p class="text-[12px] text-on-surface-variant leading-relaxed">No SMS is sent and it is free. Remember your PIN, and do not share it with anyone. A PIN like 1234 is easy to guess.</p>'
+        : '<a href="' + waLink("Hi Malik Sports, I forgot my account PIN. Please help me.") + '" target="_blank" rel="noopener" class="text-center text-body-sm font-bold underline">Forgot your PIN?</a>') + '</div>';
+  }
+  function acctUserHTML(u) {
+    var nm = acctName(), fl = favs().length, cn = units(S.cart), ol = acctOrdersList(), h = "";
+    var BT = "flex-1 py-3 rounded-xl font-bold text-body-sm ", PRI = BT + "bg-secondary-container text-on-secondary", SEC = BT + "bg-surface-container-high text-on-surface";
+    h += '<div class="acc-hero"><span class="acc-av" data-ms="notr">' + esc(acctIni() || "U") + '</span><div class="min-w-0 flex-1 leading-tight"><div class="font-headline-sm text-[22px] truncate">' + (nm ? '<span data-ms="notr">' + esc(nm) + '</span>' : 'Welcome!') + '</div>' +
+      '<div class="text-body-sm opacity-90" data-ms="notr">' + esc(acctPh(u)) + '</div><div class="flex items-center gap-1 text-[12px] opacity-90 mt-1"><span class="material-symbols-outlined text-[16px]">cloud_done</span><span>Saved on your account</span></div></div></div>';
+    h += '<div class="acc-stats"><button type="button" data-act="go" data-r="saved" class="acc-stat"><b class="font-headline-md text-[26px]">' + fl + '</b><span class="text-[12px] text-on-surface-variant">Saved</span></button>' +
+      '<button type="button" data-act="go" data-r="cart" class="acc-stat"><b class="font-headline-md text-[26px]">' + cn + '</b><span class="text-[12px] text-on-surface-variant">In cart</span></button>' +
+      '<button type="button" data-act="acct-scroll" class="acc-stat"><b class="font-headline-md text-[26px]">' + ol.length + '</b><span class="text-[12px] text-on-surface-variant">Orders</span></button></div>';
+    h += '<div><h2 class="font-bold uppercase tracking-wider text-label-md text-on-surface-variant mb-space-xs">My orders</h2><div id="acct-orders" class="flex flex-col gap-space-xs">' +
+      (ol.length ? acctRows(ol.slice(0, 10)) : '<div class="bg-surface-container rounded-xl p-space-md text-body-sm text-on-surface-variant text-center">No orders yet. When you order while logged in, it will show here.</div>') + '</div></div>';
+    var pinIn = function (id, lab) { return '<label class="' + LBL + '">' + lab + '<input id="' + id + '" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="PIN" class="' + INP + '"></label>'; };
+    h += '<div class="flex flex-col gap-space-xs">';
+    if (AC.pin) h += '<div class="bg-surface-container rounded-2xl p-space-md flex flex-col gap-space-sm"><h3 class="font-bold">Change my PIN</h3>' + pinIn("a-old", "Current PIN") + pinIn("a-new", "New PIN (4 to 8 digits)") + pinIn("a-new2", "Type the new PIN again") +
+      '<p id="a-err" role="alert" class="text-error text-body-sm min-h-[20px]"></p><div class="flex gap-space-sm"><button type="button" data-act="acct-pin-save" class="' + PRI + '">Save new PIN</button><button type="button" data-act="acct-cancel" class="' + SEC + '">Cancel</button></div></div>';
+    else h += '<button type="button" data-act="acct-pin" class="flex items-center gap-space-sm bg-surface-container rounded-xl px-space-md py-3 font-bold text-body-sm text-left"><span class="material-symbols-outlined text-[22px]">password</span><span class="flex-1">Change my PIN</span><span class="material-symbols-outlined text-outline">chevron_right</span></button>';
+    if (AC.ask === "out") h += '<div class="bg-surface-container rounded-2xl p-space-md flex flex-col gap-space-sm"><p class="text-body-sm">Log out from this phone? Your cart, saved items and details stay safe on your account. They are removed from this phone, so the next person cannot see them.</p><p id="a-err" role="alert" class="text-error text-body-sm min-h-[20px]"></p><div class="flex gap-space-sm"><button type="button" data-act="acct-out-yes" class="' + PRI + '">Yes, log out</button><button type="button" data-act="acct-cancel" class="' + SEC + '">Cancel</button></div></div>';
+    else h += '<button type="button" data-act="acct-ask" data-v="out" class="flex items-center gap-space-sm bg-surface-container rounded-xl px-space-md py-3 font-bold text-body-sm text-left"><span class="material-symbols-outlined text-[22px]">logout</span><span class="flex-1">Log out</span><span class="material-symbols-outlined text-outline">chevron_right</span></button>';
+    if (AC.ask === "del") h += '<div class="bg-surface-container rounded-2xl p-space-md flex flex-col gap-space-sm"><p class="text-body-sm">Delete your account? Everything saved on it is removed. Orders you already placed are not affected. This cannot be undone.</p>' + pinIn("a-del-pin", "Type your PIN to confirm") + '<p id="a-err" role="alert" class="text-error text-body-sm min-h-[20px]"></p><div class="flex gap-space-sm"><button type="button" data-act="acct-del-yes" class="' + BT + 'bg-error text-white">Yes, delete it</button><button type="button" data-act="acct-cancel" class="' + SEC + '">Cancel</button></div></div>';
+    else h += '<button type="button" data-act="acct-ask" data-v="del" class="text-center text-[13px] text-error font-bold underline py-2">Delete my account</button>';
+    return h + '</div>';
+  }
+  function renderAccount() {
+    var root = $("#acct-body"); if (!root) return;
+    if (!acctOn()) { root.dataset.v = "off"; root.innerHTML = '<div class="bg-surface-container rounded-2xl p-space-lg text-center"><span class="material-symbols-outlined text-[44px] text-outline">lock</span><h1 class="font-headline-sm text-xl mt-space-xs">Accounts are not available right now</h1><p class="text-body-sm text-on-surface-variant mt-1">You can still shop and order without an account.</p><button type="button" data-act="go" data-r="shop" class="' + BTN + '">Browse gear</button></div>'; return; }
+    var u = acctUser();
+    if (!u) { var key = "g" + AC.tab; if (root.dataset.v !== key) { root.dataset.v = key; root.innerHTML = acctGuestHTML(AC.tab === "up"); } return; }
+    if (root.dataset.v === "u" && (AC.pin || AC.ask) && root.querySelector("#a-err")) return;   /* a form is open: do not wipe what the customer is typing */
+    root.dataset.v = "u"; root.innerHTML = acctUserHTML(u); acctLive();
+  }
+  var acctForce = function () { var r = $("#acct-body"); if (r) r.dataset.v = ""; renderAccount(); };
+  function acctBusy(on) {
+    AC.busy = on; document.querySelectorAll("#acct-body button").forEach(function (b) { b.disabled = on; b.style.opacity = on ? ".6" : ""; });
+    var er = $("#a-err"); if (er && on) { er.className = "text-on-surface-variant text-body-sm min-h-[20px]"; er.textContent = "Please wait…"; }
+  }
+  /* things changed from outside (sign in, a sync from another phone, log out): re-read this phone's storage and redraw */
+  function acctReload() {
+    var n = load(); S.cart = (n.cart || []).filter(function (l) { return P[l.id] && l.qty > 0; });
+    if (!cur) return; chrome(cur);
+    if (["home", "saved", "cart", "track", "account"].indexOf(cur) < 0) return;
+    var ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && ae.closest && ae.closest("#acct-body")) return;
+    RENDER[cur]();
+  }
+  function acctGo() {
+    if (AC.busy) return;
+    var up = AC.tab === "up", er = $("#a-err"), ph = $("#a-phone").value, pin = $("#a-pin").value, nm = up ? $("#a-name").value.trim() : "";
+    var bad = !msCust.norm(ph) ? "phone" : !/^\d{4,8}$/.test(pin) ? "pin" : up && weakPin(pin) ? "weak" : up && pin !== $("#a-pin2").value ? "mismatch" : "";
+    if (bad) { er.textContent = acctErr(bad); return; }
+    acctBusy(true);
+    (up ? msCust.signUp(ph, pin, nm) : msCust.signIn(ph, pin)).then(function (r) {
+      AC.busy = false; AC.tab = "in"; AC.ask = ""; AC.pin = false; acctForce(); acctReload();
+      toast(up ? "Account created. Welcome!" : "Logged in. Welcome back!");
+      if (!r || (r.sync !== "ok" && r.sync !== "none")) setTimeout(function () { toast("Your data could not be saved to the account just now. It will try again."); }, 2800);
+    }, function (e) { acctBusy(false); var er2 = $("#a-err"); if (er2) { er2.className = "text-error text-body-sm min-h-[20px]"; er2.textContent = acctErr(e && e.code); } });
+  }
+  function acctPin() {
+    if (AC.busy) return;
+    var er = $("#a-err"), o = $("#a-old").value, n = $("#a-new").value;
+    var bad = !/^\d{4,8}$/.test(o) || !/^\d{4,8}$/.test(n) ? "pin" : weakPin(n) ? "weak" : n !== $("#a-new2").value ? "mismatch" : "";
+    if (bad) { er.textContent = acctErr(bad); return; }
+    acctBusy(true);
+    msCust.changePin(o, n).then(function () { AC.busy = false; AC.pin = false; acctForce(); toast("Your PIN was changed"); },
+      function (e) { acctBusy(false); var er2 = $("#a-err"); if (er2) { er2.className = "text-error text-body-sm min-h-[20px]"; er2.textContent = e && e.code === "bad" ? "Your current PIN is not correct." : acctErr(e && e.code); } });
+  }
+  function acctOut() {
+    if (AC.busy) return; acctBusy(true);
+    msCust.signOut(true).then(function (r) { AC.busy = false; AC.ask = ""; AC.pin = false; acctForce(); acctReload(); toast(r.wiped ? "You are logged out" : "Logged out. Some changes could not be saved first, so they stay on this phone."); go("home"); });
+  }
+  function acctDel() {
+    if (AC.busy) return; var er = $("#a-err"), pin = $("#a-del-pin").value;
+    if (!/^\d{4,8}$/.test(pin)) { er.textContent = acctErr("pin"); return; }
+    acctBusy(true);
+    msCust.remove(pin).then(function () { AC.busy = false; AC.ask = ""; acctForce(); acctReload(); toast("Your account was deleted"); go("home"); },
+      function (e) { acctBusy(false); var er2 = $("#a-err"); if (er2) { er2.className = "text-error text-body-sm min-h-[20px]"; er2.textContent = e && e.code === "bad" ? "Your PIN is not correct." : e && e.code === "net" ? acctErr("net") : "Could not delete the account. Please try again."; } });
+  }
+  document.addEventListener("keydown", function (e) {
+    var t = e.target; if (e.key !== "Enter" || !t || !t.id || t.id.indexOf("a-") !== 0) return;
+    if (/^a-(old|new2?)$/.test(t.id)) acctPin(); else if (t.id === "a-del-pin") acctDel(); else if (/^a-(name|phone|pin2?)$/.test(t.id)) acctGo();
+  });
+  document.addEventListener("input", function (e) { var t = e.target; if (t && t.id && /^a-(pin2?|old|new2?|del-pin)$/.test(t.id)) { var v = t.value.replace(/\D/g, "").slice(0, 8); if (v !== t.value) t.value = v; } });
+  window.addEventListener("ms-sync", function () { try { acctReload(); } catch (e) {} });
+
+  var RENDER = { home: renderHome, shop: renderShop, saved: renderSaved, track: renderTrack, support: renderSupport, cart: renderCart, checkout: renderCheckout, order: renderOrder, product: renderProduct, account: renderAccount };
   /* ---------- Product page: opens when a product card is tapped ---------- */
+  function galleryHTML(p) {
+    var ids = picIds(p), badge = '<span class="absolute top-3 left-3 z-10 ' + TONE[p.tone] + ' text-[11px] font-bold uppercase px-2.5 py-1 rounded tracking-wider">' + p.tag + '</span>';
+    if (ids && ids.length > 1) {
+      return '<div class="pgal"><div id="pg-track" class="pg-track no-scrollbar">' + ids.map(function (iid, i) {
+          return '<button type="button" data-act="zoom" data-id="' + p.id + '" data-i="' + i + '" aria-label="Zoom picture ' + (i + 1) + '" class="pg-slide">' + msImg.tag(iid, "f", "", qa(p.name), ' data-eager="1"') + '</button>'; }).join("") + '</div>' + badge +
+        '<span id="pg-count" class="pg-count">1 / ' + ids.length + '</span><div class="pg-dots">' + ids.map(function (x, i) { return '<i class="' + (i ? "" : "on") + '"></i>'; }).join("") + '</div></div>' +
+        '<div class="pg-thumbs no-scrollbar">' + ids.map(function (iid, i) { return '<button type="button" data-act="pg-go" data-i="' + i + '" aria-label="Show picture ' + (i + 1) + '" class="pg-th' + (i ? "" : " on") + '">' + msImg.tag(iid, "t", "", "") + '</button>'; }).join("") + '</div>';
+    }
+    var inner = ids ? msImg.tag(ids[0], "f", "", qa(p.name), ' data-eager="1"') : p.img ? '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '">' : '<div class="art">' + art(p.type) + '</div>';
+    return '<div data-act="zoom" data-id="' + p.id + '" data-i="0" role="button" tabindex="0" aria-label="Zoom picture" class="pfull"><span class="absolute bottom-3 right-3 z-10 w-9 h-9 rounded-full bg-surface/90 flex items-center justify-center shadow"><span class="material-symbols-outlined text-[20px]">zoom_in</span></span>' + badge + inner + '</div>';
+  }
+  function pgSync() {
+    var tr = $("#pg-track"); if (!tr) return;
+    var w = tr.clientWidth || 1, n = tr.children.length, i = Math.max(0, Math.min(n - 1, Math.round(tr.scrollLeft / w)));
+    var c = $("#pg-count"); if (c) c.textContent = (i + 1) + " / " + n;
+    document.querySelectorAll(".pg-dots i").forEach(function (d, k) { d.classList.toggle("on", k === i); });
+    document.querySelectorAll(".pg-th").forEach(function (d, k) { d.classList.toggle("on", k === i); });
+  }
+  function pgInit() { var tr = $("#pg-track"); if (tr) tr.addEventListener("scroll", pgSync, { passive: true }); }
   function renderProduct() {
     var p = P[ui.productId], root = $("#product-body"), bar = $("#product-bar");
     if (!p) { root.innerHTML = '<div class="bg-surface-container rounded-xl p-space-lg text-center"><h2 class="font-headline-sm text-xl">Product not found</h2><button type="button" data-act="go" data-r="shop" class="' + BTN + '">Browse gear</button></div>'; return; }
@@ -1798,7 +2409,7 @@ function msSha256(s){
     var info = function (icon, html) { return '<div class="flex gap-space-sm"><span class="material-symbols-outlined text-tertiary">' + icon + '</span><span>' + html + '</span></div>'; };
     root.innerHTML =
       '<nav aria-label="Breadcrumb" class="flex items-center gap-1 flex-wrap text-[12px] text-outline"><a href="#home" class="hover:underline">Home</a><span>&rsaquo;</span><button type="button" data-act="cat" data-cat="' + esc(p.cat) + '" class="hover:underline">' + cat + '</button><span>&rsaquo;</span><span class="truncate max-w-[55%] text-on-surface-variant" data-ms="notr">' + esc(p.name) + '</span></nav>' +
-      '<div data-act="zoom" data-id="' + p.id + '" role="button" tabindex="0" aria-label="Zoom picture" class="pfull"><span class="absolute bottom-3 right-3 z-10 w-9 h-9 rounded-full bg-surface/90 flex items-center justify-center shadow"><span class="material-symbols-outlined text-[20px]">zoom_in</span></span><span class="absolute top-3 left-3 z-10 ' + TONE[p.tone] + ' text-[11px] font-bold uppercase px-2.5 py-1 rounded tracking-wider">' + p.tag + '</span>' + (p.img ? '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '">' : '<div class="art">' + art(p.type) + '</div>') + '</div>' +
+      galleryHTML(p) +
       '<div class="' + box + '"><span class="text-outline text-[12px] uppercase tracking-wider">' + cat + '</span><h1 class="font-headline-md text-headline-md text-on-surface leading-snug mt-1">' + p.name + '</h1>' +
         (p.reviews ? '<div class="flex items-center gap-1 mt-1"><span class="material-symbols-outlined text-secondary-container text-[16px]" style="font-variation-settings:\'FILL\' 1">star</span><span class="text-label-md text-on-surface">' + p.rating.toFixed(1) + '</span><span class="text-outline text-[12px]">(' + p.reviews + ' reviews)</span></div>' : '') +
         '<div class="flex items-end flex-wrap gap-x-3 gap-y-1 mt-space-sm"><span class="font-headline-md text-headline-md text-secondary-container tabular-nums leading-none">' + money(p.price) + '</span>' + (saleOf(p) ? '<s class="pw text-[15px]">' + money(p.was) + '</s><span class="bg-[#e11d48] text-white text-[12px] font-extrabold px-2 py-0.5 rounded-md">-' + saleOf(p) + '% OFF</span>' : '') + '</div>' + (saleOf(p) ? '<p class="text-body-sm font-bold text-secondary-container mt-1">You save ' + money(p.was - p.price) + '</p>' : '') +
@@ -1814,6 +2425,7 @@ function msSha256(s){
       '<div class="' + box + '"><h2 class="font-headline-sm text-[18px] mb-space-xs">Details</h2>' + det.map(function (m) { return '<div class="flex justify-between gap-space-md py-2.5 border-b border-surface-variant last:border-b-0 text-body-sm"><span class="text-on-surface-variant">' + m[0] + '</span><span class="text-on-surface font-semibold text-right">' + m[1] + '</span></div>'; }).join("") + '</div>' +
       (p.desc ? '<div class="' + box + '"><h2 class="font-headline-sm text-[18px] mb-space-xs">Description</h2><p class="text-body-sm text-on-surface-variant whitespace-pre-line leading-relaxed">' + esc(p.desc) + '</p></div>' : '') +
       (rel.length ? '<h2 class="font-headline-sm text-[18px] mt-space-sm">You may also like</h2><div class="grid grid-cols-2 gap-space-sm">' + rel.map(function (x) { return card(x, "grid"); }).join("") + '</div>' : '');
+    pgInit();
     var bt = "flex-1 py-3.5 rounded-xl font-bold uppercase tracking-wider text-label-lg active:scale-95 transition-all";
     if (soldOut(p)) bar.innerHTML = '<button type="button" disabled class="' + bt + ' bg-surface-container-high text-outline cursor-not-allowed">Sold out</button><a href="' + waLink("Hi Malik Sports, please tell me when \"" + p.name + "\" is back in stock. (Ye maal wapas aaye to mujhe bata dein.)") + '" target="_blank" rel="noopener" class="' + bt + ' bg-secondary-container text-on-secondary text-center flex items-center justify-center gap-1"><span class="material-symbols-outlined text-[18px]">notifications_active</span>Notify me</a>';
     else bar.innerHTML = '<button type="button" data-act="add" data-id="' + p.id + '" class="' + bt + ' bg-surface-container-high text-on-surface">Add to cart</button><button type="button" data-act="buy" data-id="' + p.id + '" class="' + bt + ' bg-secondary-container text-on-secondary">Buy now</button>';
@@ -1828,7 +2440,7 @@ function msSha256(s){
       if (TRAIL.length && TRAIL[TRAIL.length - 1].r === r) backTo = TRAIL.pop().y; else if (old) { TRAIL.push({ r: old, y: y0 }); if (TRAIL.length > 20) TRAIL.shift(); }
       if (cur) prev = cur; cur = r;
     }
-    ["home", "shop", "saved", "track", "support", "cart", "checkout", "order", "product"].forEach(function (v) { $("#view-" + v).hidden = v !== r; });
+    ["home", "shop", "saved", "track", "support", "cart", "checkout", "order", "product", "account"].forEach(function (v) { $("#view-" + v).hidden = v !== r; });
     $("#product-bar").hidden = true;
     RENDER[r]();
     chrome(r);
@@ -1860,11 +2472,12 @@ function msSha256(s){
     var od = { id: "MS-" + Date.now().toString(36).toUpperCase().slice(-6), placedAt: new Date().toISOString(), status: "pending", customer: cu, pay: { method: ui.pay, txn: txn }, delivery: S.delivery, totals: tt, voucher: tt.discount ? { code: tt.code, discount: tt.discount } : null,
       lines: S.cart.map(function (l) { var p = P[l.id]; return { id: p.id, name: p.cartName, price: p.price, qty: l.qty }; }) };
     try { var rem = $("#f-remember"); if (!rem || rem.checked) wr("ms-cust-pk", cu); else localStorage.removeItem("ms-cust-pk"); } catch (e) {}
+    try { var cs = window.msCust && msCust.session(); if (cs) od.u = cs.u; } catch (e) {}
     var all = orders(); all.unshift(od); wr("ms-orders-pk", all); if (window.msMail) msMail(od, "placed");
     msNotify("New order " + od.id, money(tt.total) + " - " + od.lines.length + " item(s). Open admin.html to confirm it.", 5, "shopping_cart");
     S.cart = []; S.promo = null; ui.promoMsg = ""; ui.orderId = od.id; save(); $("#checkout-body").innerHTML = ""; go("order");
   }
-  document.addEventListener("keydown", function (e) { var t = e.target; if (e.key === "Enter" && t && t.dataset && (t.dataset.act === "open" || t.dataset.act === "zoom")) t.click(); if (e.key === "Escape") zoomClose(); if (e.key === "Enter" && t && (t.id === "t-id" || t.id === "t-phone")) doTrack(); });
+  document.addEventListener("keydown", function (e) { var t = e.target; if (e.key === "Enter" && t && t.dataset && (t.dataset.act === "open" || t.dataset.act === "zoom")) t.click(); if (e.key === "Escape") zoomClose(); if ($("#zoom") && (e.key === "ArrowLeft" || e.key === "ArrowRight")) zoomNav(e.key === "ArrowLeft" ? -1 : 1); if (e.key === "Enter" && t && (t.id === "t-id" || t.id === "t-phone")) doTrack(); });
   document.addEventListener("click", function (e) {
     var t = e.target.closest("[data-act]"); if (!t) return;
     var a = t.dataset.act, id = t.dataset.id;
@@ -1887,6 +2500,17 @@ function msSha256(s){
       case "saved-all": { var sa = 0, sk = 0; favs().forEach(function (fid) { var fp = P[fid]; if (!fp || soldOut(fp)) { sk++; return; } if (addToCart(fid, 1) === "ok") sa++; else sk++; }); save(); toast(sa ? sa + " item" + (sa === 1 ? "" : "s") + " added to your cart" + (sk ? " (" + sk + " not available)" : "") : "These items are not available right now"); if (sa) go("cart"); break; }
       case "undo-remove": { var u = ui.undo; if (u && P[u.line.id]) { S.cart.splice(Math.min(u.ix, S.cart.length), 0, u.line); ui.undo = null; refresh(); toast("Item put back in your cart"); } snackHide(); break; }
       case "go": go(t.dataset.r); break;
+      case "acct-tab": AC.tab = t.dataset.v === "up" ? "up" : "in"; renderAccount(); break;
+      case "acct-go": acctGo(); break;
+      case "acct-dismiss": try { localStorage.setItem("ms-acct-dismiss", String(Date.now())); } catch (x) {} renderAcctCard(); break;
+      case "acct-track": ui.trackId = id; ui.trackPhone = t.dataset.ph || ""; go("track"); break;
+      case "acct-pin": AC.pin = true; AC.ask = ""; acctForce(); break;
+      case "acct-ask": AC.ask = t.dataset.v; AC.pin = false; acctForce(); break;
+      case "acct-cancel": AC.pin = false; AC.ask = ""; acctForce(); break;
+      case "acct-pin-save": acctPin(); break;
+      case "acct-out-yes": acctOut(); break;
+      case "acct-del-yes": acctDel(); break;
+      case "acct-scroll": { var ao = $("#acct-orders"); if (ao) ao.scrollIntoView({ behavior: "smooth", block: "start" }); break; }
       case "open": posHint = window.scrollY; go("product-" + id); window.scrollTo(0, 0); break;
       case "buy": if (addToCart(id, 1) === "out") { toast(P[id].name + " is sold out"); break; } save(); go("cart"); break;
       case "back": go(cur === "order" ? "shop" : prev && prev !== cur ? prev : "home"); break;
@@ -1938,7 +2562,10 @@ function msSha256(s){
       case "my-track": { var mo = orders().filter(function (x) { return x.id === id; })[0], ti = $("#t-id"); if (mo && ti) { ti.value = mo.id; $("#t-phone").value = mo.customer.phone; doTrack(); var tr = $("#track-result"); if (tr) tr.scrollIntoView({ behavior: "smooth", block: "start" }); } break; }
       case "my-toggle": try { localStorage.setItem("ms-myorders-off", t.dataset.v); } catch (x) {} renderMyOrders(true); break;
       case "reorder": reorder(id); break;
-      case "zoom": zoomOpen(id); break;
+      case "zoom": zoomOpen(id, Number(t.dataset.i) || 0); break;
+      case "zoom-nav": zoomNav(Number(t.dataset.d) || 1); break;
+      case "pg-go": { var gt = $("#pg-track"); if (gt) gt.scrollTo({ left: (Number(t.dataset.i) || 0) * gt.clientWidth, behavior: "smooth" }); break; }
+      case "shop-more": shopMore(); break;
       case "zoom-close": zoomClose(); break;
       case "zoom-toggle": zoomToggle(); break;
       case "cust-edit": ["name", "phone", "email", "city", "address"].forEach(function (k) { var e2 = $("#f-" + k); if (e2) e2.value = ""; }); { var cn = $("#cust-note"); if (cn) cn.innerHTML = ""; var f1 = $("#f-name"); if (f1) f1.focus(); } break;

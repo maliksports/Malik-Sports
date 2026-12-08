@@ -56,6 +56,13 @@ label{display:block;font-size:14px;font-weight:600;color:var(--mute)}
 input,select,textarea{display:block;width:100%;margin-top:4px;padding:11px 12px;font:inherit;color:var(--fg);background:#0e0e12;border:1px solid var(--line);border-radius:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 [hidden]{display:none!important}.thumb{width:64px;height:64px;object-fit:cover;border-radius:8px;background:#0e0e12}
+img.lz{background:linear-gradient(100deg,#17171c 30%,#24242b 50%,#17171c 70%);background-size:220% 100%;animation:lzs 1.3s linear infinite}@keyframes lzs{to{background-position:-220% 0}}
+.thw{position:relative;display:inline-block;flex:none}.thn{position:absolute;right:-4px;bottom:-4px;background:var(--acc);color:#04120a;font-size:11px;font-weight:800;border-radius:99px;padding:1px 6px}
+.phgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.phc{position:relative;border-radius:10px;overflow:hidden;background:#0e0e12;aspect-ratio:1;border:2px solid transparent}.phc.cov{border-color:var(--acc)}.phc img{width:100%;height:100%;object-fit:cover;display:block}
+.phb{position:absolute;left:4px;top:4px;background:var(--acc);color:#04120a;font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px}
+.phx{position:absolute;left:0;right:0;bottom:0;display:flex;gap:2px;padding:3px;background:rgba(0,0,0,.65);justify-content:center}
+.phbtn{flex:1;min-width:0;border:0;border-radius:6px;background:#2a2a32;color:#fff;font-size:14px;padding:6px 0;cursor:pointer}.phbtn:disabled{opacity:.3}.phbtn.bad{background:#7a1d2b}
 textarea{resize:vertical}
 .empty{text-align:center;padding:32px 16px}.empty p{margin:4px 0 0}
 .gate{max-width:24rem;margin:15vh auto 0}.gate p{margin:8px 0 16px}.gate .btn{width:100%}
@@ -197,7 +204,7 @@ window.MS_HTTPS_URL = "https://maliksports.github.io/Malik-Sports/";   // the ht
 window.MS_ADMIN_URL = "https://maliksports.github.io/Malik-Sports/admin.html";   // admin app yahin se install hoti hai. Shop aur admin ek hi address par hon to Chrome dono ko ek hi app maanta hai ("already installed"), isliye admin ka address shop se ALAG rakhein. Khali ("") karein to isi address se install hogi.
 window.MS_FORCE_HTTPS = false;   // true = http par aane wale visitor apne aap https par chale jayenge. Pehle browser mein https:// wala address khol kar dekh lein ke wo khulta hai, phir true karein.
 try { if (window.MS_FORCE_HTTPS && location.protocol === "http:" && !/^(localhost|127\.|\[::1\])/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash); } catch (e) {}
-window.MS_VERSION = "2026-12-05b";   // sirf nishan: upload ke baad admin ke neeche likha nazar aata hai, taake pata chale nayi file lagi ya purani
+window.MS_VERSION = "2026-12-08a";   // sirf nishan: upload ke baad admin ke neeche likha nazar aata hai, taake pata chale nayi file lagi ya purani
 /* ============ SHARED DATABASE: paste your 2 Firebase values between the quotes ============ */
 window.MS_DB = "https://malik-sports-default-rtdb.firebaseio.com";   // e.g. https://malik-sports-default-rtdb.firebaseio.com
 window.MS_KEY = "AIzaSyCKHqm-_cjIxPJp403wB-1A8g5nF43P_GY";   // e.g. AIzaSy...
@@ -346,6 +353,42 @@ function msSha256(s){
       });
   };
   window.msDb = db;
+  window.msUid = function () { return S ? uidOf(S.id) : null; };
+  /* Safety check for the Firebase rules: makes a throw-away "customer" account, tries things only the owner may do, then deletes that account again. Nothing real is changed (the same value is written back). */
+  window.msRulesTest = function () {
+    if (!ready) return Promise.reject(new Error("setup"));
+    var items = [], T = "", U = "", email = "rt" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + "@phone.example.com", pw = "Rt-" + Math.random().toString(36).slice(2, 10) + "-71";
+    var add = function (n, ok, bad) { items.push({ n: n, ok: !!ok, bad: ok ? "" : bad }); };
+    var cr = function (m, p, body, q) { return fetch(DB + "/" + p + ".json?auth=" + encodeURIComponent(T) + (q || ""), { method: m, body: body === undefined ? undefined : JSON.stringify(body) }).then(function (r) { return r.status; }, function () { return 0; }); };
+    var idt = function (act, body) { return fetch("https://identitytoolkit.googleapis.com/v1/accounts:" + act + "?key=" + encodeURIComponent(KEY), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); };
+    var cleanup = function () { return T ? idt("delete", { idToken: T }).catch(function () {}) : Promise.resolve(); };
+    return idt("signUp", { email: email, password: pw, returnSecureToken: true }).then(function (j) {
+      if (!j || !j.idToken) return { unknown: true };
+      T = j.idToken; U = j.localId;
+      return db("GET", "products").then(function (cur) {
+        var val = typeof cur === "string" ? cur : null;
+        return cr("PUT", "products", val).then(function (st1) {
+          add("Customer aap ke products nahi badal sakta", st1 === 401 || st1 === 403, "Koi bhi customer aap ke products badal sakta hai (rules purane hain).");
+          return cr("GET", "orders", undefined, "&shallow=true");
+        }).then(function (st2) {
+          add("Customer sab orders nahi parh sakta", st2 === 401 || st2 === 403, "Koi bhi customer sab orders parh sakta hai (rules purane hain).");
+          return db("PUT", "products", val).then(function () { return true; }, function () { return false; });
+        }).then(function (okOwner) {
+          add("Aap (owner) save kar sakte hain", okOwner, "Aap khud save nahi kar pa rahe: rules mein Owner ID ghalat hai. Rules dobara copy kar ke publish karein.");
+          return cr("PUT", "users/" + U + "/p", "{}");
+        }).then(function (st4) {
+          add("Customer ka apna data save hota hai", st4 === 200, "Customer login ka data save nahi hoga (naye rules chahiye).");
+          return cr("DELETE", "users/" + U);
+        }).then(function () {
+          return db("PUT", "pth/rtest", "data:image/gif;base64,R0lGODlhAQABAAAAACw=").then(function () { return db("DELETE", "pth/rtest").catch(function () {}); }).then(function () { return true; }, function () { return false; });
+        }).then(function (okPh) { add("Photos online save ho sakti hain", okPh, "Photos online save nahi hongi (naye rules chahiye)."); });
+      });
+    }).then(function (r) {
+      if (r && r.unknown) return { ok: false, unknown: true, items: [], bad: "" };
+      var bad = items.filter(function (x) { return !x.ok; });
+      return cleanup().then(function () { return { ok: !bad.length, unknown: false, items: items, bad: bad.length ? bad[0].bad : "" }; });
+    }, function () { return cleanup().then(function () { return { ok: false, unknown: true, items: items, bad: "" }; }); });
+  };
   /* Check an email + password against Firebase WITHOUT changing the current login (asked before an order is deleted). */
   function uidOf(t) { try { return JSON.parse(atob(String(t).split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).user_id || null; } catch (e) { return null; } }
   window.msVerify = function (email, pw) {
@@ -369,7 +412,7 @@ function msSha256(s){
   Storage.prototype.setItem = function (k, v) {
     raw.call(this, k, v);
     if (this !== localStorage || !ready) return;
-    if (k === "ms-products-pk") db("PUT", "products", v).catch(fail);
+    if (k === "ms-products-pk") db("PUT", "products", v).then(function () { return db("PUT", "meta/pv", String(Date.now())).catch(function () {}); }).catch(fail);   /* meta/pv = tiny version number: the shop downloads the product list only when it changed */
     else if (k === "ms-settings-pk") db("PUT", "settings", v).catch(fail2);
     else if (k === "ms-costs-pk") db("PUT", "costs", v).catch(fail2);
     else if (k === "ms-vouchers-pk") { db("PUT", "vouchers", v).catch(fail); try { vsync(JSON.parse(v)); } catch (e) {} }
@@ -377,6 +420,120 @@ function msSha256(s){
       try { JSON.parse(v).forEach(function (o) { if (gone[o.id]) return; var s = JSON.stringify(o), old = snap[o.id], ps = null; try { ps = old ? JSON.parse(old).status : null; } catch (e) {} if (old !== s) { snap[o.id] = s; db("PUT", "orders/" + o.id, s).catch(fail); if (ps !== o.status) db("PUT", "track/" + o.id + "/s", o.status).catch(function () {}); var po = null; try { po = old ? JSON.parse(old) : null; } catch (e) {} [["courier", "c"], ["tracking", "n"]].forEach(function (f) { var nv = String(o[f[0]] || ""), ov = po ? String(po[f[0]] || "") : ""; if (nv !== ov) db("PUT", "track/" + o.id + "/" + f[1], nv).catch(function () {}); }); } }); } catch (e) {}
     }
   };
+})();
+</script>
+<script>
+/* ===== Round 5: product photos. Every photo is saved in its own place in the database: "pth" = small picture (cards, lists), "pimg" = big picture (product page, zoom).
+   They are fetched one by one when they come near the screen, then remembered on the phone (IndexedDB), so the product list itself stays tiny even with thousands of products. ===== */
+(function () {
+  var DB = String(window.MS_DB || "").replace(/\/+$/, ""), LIVE = DB.indexOf("https://") === 0;
+  var PRE = /^data:image\/(jpeg|png|webp);base64,/, ID = /^[a-z0-9_]{1,40}$/;
+  var MEM = {}, MN = 0, idb = null, Q = [], busy = 0, PEND = {};
+  var GIF = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+  function open() {
+    if (idb) return idb;
+    idb = new Promise(function (ok) {
+      try {
+        var r = indexedDB.open("ms-imgs-v1", 1);
+        r.onupgradeneeded = function () { try { r.result.createObjectStore("i"); } catch (e) {} };
+        r.onsuccess = function () { ok(r.result); };
+        r.onerror = r.onblocked = function () { ok(null); };
+      } catch (e) { ok(null); }
+    });
+    return idb;
+  }
+  function idbGet(k) {
+    return open().then(function (d) {
+      if (!d) return "";
+      return new Promise(function (ok) { try { var q = d.transaction("i").objectStore("i").get(k); q.onsuccess = function () { var v = q.result; ok(v && typeof v.d === "string" ? v.d : ""); }; q.onerror = function () { ok(""); }; } catch (e) { ok(""); } });
+    });
+  }
+  function idbPut(k, v) {
+    return open().then(function (d) {
+      if (!d) return false;
+      return new Promise(function (ok) { try { var t = d.transaction("i", "readwrite"); t.objectStore("i").put({ d: v, a: Date.now() }, k); t.oncomplete = function () { ok(true); }; t.onerror = t.onabort = function () { ok(false); }; } catch (e) { ok(false); } });
+    });
+  }
+  function idbDel(k) {
+    return open().then(function (d) {
+      if (!d) return false;
+      return new Promise(function (ok) { try { var t = d.transaction("i", "readwrite"); t.objectStore("i").delete(k); t.oncomplete = function () { ok(true); }; t.onerror = t.onabort = function () { ok(false); }; } catch (e) { ok(false); } });
+    });
+  }
+  /* The phone keeps at most about 2000 pictures; the oldest ones go first (they can always be fetched again from the database). */
+  function prune() {
+    if (!LIVE) return;
+    open().then(function (d) {
+      if (!d) return;
+      try {
+        var c = d.transaction("i").objectStore("i").count();
+        c.onsuccess = function () {
+          if (c.result < 2600) return;
+          var all = [], cur = d.transaction("i").objectStore("i").openCursor();
+          cur.onsuccess = function () {
+            var x = cur.result;
+            if (x) { all.push([x.key, (x.value && x.value.a) || 0]); x.continue(); return; }
+            all.sort(function (a, b) { return a[1] - b[1]; });
+            var t = d.transaction("i", "readwrite"), st = t.objectStore("i");
+            all.slice(0, Math.max(0, all.length - 2000)).forEach(function (z) { st.delete(z[0]); });
+          };
+        };
+      } catch (e) {}
+    });
+  }
+  function pump() { while (busy < 6 && Q.length) { busy++; Q.shift()(function () { busy--; pump(); }); } }
+  function net(kind, iid) {
+    if (!LIVE) return Promise.resolve("");
+    return fetch(DB + "/" + (kind === "t" ? "pth/" : "pimg/") + iid + ".json").then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { return typeof d === "string" && PRE.test(d) ? d : ""; }).catch(function () { return ""; });
+  }
+  function get(kind, iid) {
+    if (!ID.test(String(iid))) return Promise.resolve("");
+    var k = kind + ":" + iid;
+    if (MEM[k]) return Promise.resolve(MEM[k]);
+    if (PEND[k]) return PEND[k];
+    PEND[k] = new Promise(function (ok) {
+      Q.push(function (done) {
+        idbGet(k).then(function (v) { return v || net(kind, iid).then(function (d) { if (d) idbPut(k, d); return d; }); })
+          .then(function (v) { if (v) { if (MN > 500) { MEM = {}; MN = 0; } MEM[k] = v; MN++; } delete PEND[k]; ok(v || ""); done(); }, function () { delete PEND[k]; ok(""); done(); });
+      });
+      pump();
+    });
+    return PEND[k];
+  }
+  function put(kind, iid, d) { var k = kind + ":" + iid; MEM[k] = d; return idbPut(k, d); }
+  function del(kind, iid) { var k = kind + ":" + iid; delete MEM[k]; return idbDel(k); }
+  /* <img> that fills itself when it comes near the screen. kind: "t" small, "f" full. alt must already be escaped. */
+  function tag(iid, kind, cls, alt, extra) {
+    return '<img class="lz ' + (cls || "") + '" data-iid="' + iid + '" data-k="' + kind + '" src="' + GIF + '" alt="' + (alt || "") + '" decoding="async"' + (extra || "") + '>';
+  }
+  function load(img) {
+    var iid = img.getAttribute("data-iid"), kind = img.getAttribute("data-k") === "f" ? "f" : "t";
+    get(kind, iid).then(function (d) { return d || get(kind === "f" ? "t" : "f", iid); }).then(function (d) {
+      if (img.getAttribute("data-iid") !== iid) return;
+      img.classList.remove("lz");
+      if (d) { img.src = d; img.classList.add("lzd"); } else img.classList.add("lze");
+    });
+  }
+  var io = null;
+  try { if ("IntersectionObserver" in window) io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); load(e.target); } }); }, { rootMargin: "500px 400px" }); } catch (e) {}
+  function one(im) {
+    if (im.getAttribute("data-h")) return;
+    im.setAttribute("data-h", "1");
+    if (io && !im.hasAttribute("data-eager")) io.observe(im); else load(im);
+  }
+  function scan(root) {
+    if (!root || root.nodeType !== 1) return;
+    if (root.matches && root.matches("img[data-iid]")) one(root);
+    if (root.querySelectorAll) { var l = root.querySelectorAll("img[data-iid]:not([data-h])"); for (var i = 0; i < l.length; i++) one(l[i]); }
+  }
+  function start() {
+    scan(document.body);
+    try { new MutationObserver(function (ms) { ms.forEach(function (m) { for (var i = 0; i < m.addedNodes.length; i++) scan(m.addedNodes[i]); }); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+    setTimeout(prune, 8000);
+  }
+  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
+  window.msImg = { get: get, put: put, del: del, tag: tag, GIF: GIF, ID: ID, live: LIVE };
 })();
 </script>
 </head>
@@ -393,10 +550,8 @@ const $=s=>document.querySelector(s);
 const LOGOA=px=>`<svg class="lgm" width="${px}" height="${px}" aria-hidden="true"><use href="#ms-alogo"/></svg>`;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const money=n=>"Rs "+Math.round(Number(n)).toLocaleString("en-PK");
-let photo="",editId=null;
+let photos=[],editId=null,pq="",plim=30,pePh=null;
 const descEditor=p=>`<div class="card" style="margin-top:-4px"><label>Description for “${esc(p.name)}”<textarea id="de" rows="6" maxlength="1500" placeholder="Material, size, features, what is in the box…">${esc(p.desc||"")}</textarea></label><div class="acts"><button class="btn pri" data-a="dsave" data-id="${esc(p.id)}">Save description</button><button class="btn" data-a="dcancel">Cancel</button></div></div>`;
-const prevHTML=()=>photo?`<img class="thumb" src="${photo}" alt="Photo preview"><button class="btn bad" data-a="rmph">Remove photo</button>`:"";
-const shrink=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,640/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext("2d").drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.8))};i.onerror=no;i.src=r.result};r.onerror=no;r.readAsDataURL(f)});
 const ST={pending:["Pending","p"],confirmed:["Confirmed","c"],dispatched:["Dispatched","d"],delivered:["Delivered","ok"],cancelled:["Cancelled","x"],returned:["Returned","x"],refunded:["Refunded","x"]};
 const MORE={delivered:[["returned","Mark returned"]],returned:[["refunded","Mark refunded"]]};
 const DEAD=new Set(["cancelled","returned","refunded"]);
@@ -439,9 +594,10 @@ function badge(){
 }
 function main(){
   $("#app").innerHTML=`<header class="top"><h1>${LOGOA(38)}<span class="tt">Malik Sports<small>Owner desk · ${TL[tab]}</small></span></h1><div class="row g" style="gap:8px"><a class="ibtn" href="https://maliksports.github.io/Malik-Sports/" aria-label="View shop" title="Shop dekhein"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9a3 3 0 006 0 3 3 0 006 0 3 3 0 006 0"/></svg><span class="lbl">View shop</span></a><button class="ibtn" data-a="lock" aria-label="Lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><span class="lbl">Lock</span></button></div></header>
-  ${alertsHTML()}
+  ${alertsHTML()}${rulesBanner()}
   <nav class="tabs" aria-label="Main">${TABS.map(t=>`<button class="tab${tab===t?" on":""}" data-a="tab" data-v="${t}"${tab===t?' aria-current="page"':""}>${TI[t]}<span>${TL[t]}</span>${t==="orders"?'<span id="nb"></span>':""}</button>`).join("")}</nav>`+(tab==="orders"?ordersView():tab==="customers"?customersView():tab==="vouchers"?vouchersView():tab==="report"?reportView():tab==="settings"?settingsView():productsView())+`<p class="mute sm" style="text-align:center;margin:28px 0 0">Malik Controller · version ${esc(window.MS_VERSION||"")}</p>`;
   badge();
+  rulesAuto();
   splashOff();
 }
 /* ================= Round 4: customers, Excel (CSV) download, sale tool ================= */
@@ -745,12 +901,43 @@ function alertsHTML(){
   <div class="sm mute" id="alert-status" style="margin-top:12px">${alertChecks()}</div>
   <p class="mute sm" style="margin:10px 0 0">Notification mein sirf order number aur raqam jata hai. Naam, pata ya phone number nahi.</p></div>`;
 }
+/* ================= Round 5: many photos per product, cover, paging, migration, rules ================= */
+const MAXPH=8;
+const newId=()=>"i"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const WEBP=(()=>{try{return document.createElement("canvas").toDataURL("image/webp").indexOf("data:image/webp")===0}catch(e){return false}})();
+const drawTo=(img,max,q)=>{const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.width*s));c.height=Math.max(1,Math.round(img.height*s));const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);return c.toDataURL(WEBP?"image/webp":"image/jpeg",q)};
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error("img"));i.src=src});
+const fromSrc=async(src,keepFull)=>{const i=await loadImg(src);let f=keepFull&&src.length<300000?src:drawTo(i,900,.78);if(f.length>300000)f=drawTo(i,800,.6);return{id:newId(),f,t:drawTo(i,420,.7)}};
+const fromFile=async file=>{const u=URL.createObjectURL(file);try{return await fromSrc(u,false)}finally{URL.revokeObjectURL(u)}};
+const dbOn=()=>String(window.MS_DB||"").indexOf("https://")===0;
+const savePh=async ph=>{await msImg.put("f",ph.id,ph.f);await msImg.put("t",ph.id,ph.t);if(dbOn()){await msDb("PUT","pimg/"+ph.id,ph.f);await msDb("PUT","pth/"+ph.id,ph.t)}};
+const dropPh=async id=>{await msImg.del("f",id);await msImg.del("t",id);if(dbOn()){try{await msDb("DELETE","pimg/"+id)}catch(e){}try{await msDb("DELETE","pth/"+id)}catch(e){}}};
+const usedIds=P=>{const s=new Set();P.forEach(p=>(p.pi||[]).forEach(x=>s.add(x)));return s};
+const dropUnused=(ids,P)=>{const u=usedIds(P);(ids||[]).filter(x=>!u.has(x)).forEach(x=>{dropPh(x)})};
+const upMsg=e=>/^40[13]$/.test(String(e&&e.message))?"Photo online save nahi hui: Firebase ke naye rules publish karein (Settings → Security).":"Photo save nahi hui. Internet check karein aur dobara koshish karein.";
+const upPhotos=async list=>{for(const ph of list){if(!ph.up){await savePh(ph);ph.up=1}}return list.map(x=>x.id)};
+const phImg=x=>x.t?`<img src="${x.t}" alt="">`:msImg.tag(x.id,"t","","");
+const phGrid=(list,pfx)=>list.length?list.map((x,i)=>`<div class="phc${i===0?" cov":""}">${phImg(x)}${i===0?`<span class="phb">Cover</span>`:""}<div class="phx">${i===0?"":`<button type="button" class="phbtn" data-a="${pfx}-cov" data-i="${i}" title="Cover banao" aria-label="Cover banao">★</button>`}<button type="button" class="phbtn" data-a="${pfx}-l" data-i="${i}" aria-label="Pehle karein"${i===0?" disabled":""}>←</button><button type="button" class="phbtn" data-a="${pfx}-r" data-i="${i}" aria-label="Baad mein karein"${i===list.length-1?" disabled":""}>→</button><button type="button" class="phbtn bad" data-a="${pfx}-x" data-i="${i}" aria-label="Hatayein">✕</button></div></div>`).join(""):`<span class="mute sm">Abhi koi photo nahi</span>`;
+const phOp=(list,op,i,removed)=>{i=Number(i);if(!(i>=0&&i<list.length))return;if(op==="cov"){const x=list.splice(i,1)[0];list.unshift(x)}else if(op==="l"&&i>0){const x=list[i-1];list[i-1]=list[i];list[i]=x}else if(op==="r"&&i<list.length-1){const x=list[i+1];list[i+1]=list[i];list[i]=x}else if(op==="x"){const x=list.splice(i,1)[0];if(removed&&!x.isNew)removed.push(x.id)}};
+const addFiles=async(files,list,box,pfx)=>{const room=MAXPH-list.length;if(room<=0){toast("Ek product mein zyada se zyada "+MAXPH+" photos");return}let bad=0;toast("Photo tayyar ho rahi hai…");for(const f of Array.from(files).slice(0,room)){try{const ph=await fromFile(f);ph.isNew=true;list.push(ph)}catch(e){bad++}}if(bad)toast("Kuch photos parh nahi saka");if(box)box.innerHTML=phGrid(list,pfx)};
+const thumbOf=p=>p.pi&&p.pi.length?`<span class="thw">${msImg.tag(p.pi[0],"t","thumb","")}${p.pi.length>1?`<span class="thn">${p.pi.length}</span>`:""}</span>`:typeof p.img==="string"&&p.img?`<img class="thumb" src="${p.img}" alt="">`:"";
+const pMatch=p=>{const q=pq.toLowerCase();return !q||(String(p.name)+" "+(CATN[p.cat]||p.cat)).toLowerCase().includes(q)};
+const plistHTML=()=>{const P=rd("ms-products-pk",[]),l=P.filter(pMatch),sh=l.slice(0,plim);return (l.length?sh.map(pRow).join(""):`<div class="card empty"><b>Koi product nahi mila</b><p class="mute">Naam ya category badal kar dekhein.</p></div>`)+(l.length>sh.length?`<button class="btn" data-a="pmore" style="width:100%;margin-top:6px">Aur dikhayein (${l.length-sh.length} baqi)</button>`:"")};
+const legacyList=P=>P.filter(p=>!(p.pi&&p.pi.length)&&typeof p.img==="string"&&p.img.indexOf("data:image/")===0);
+const migCard=P=>{const n=legacyList(P).length;return n?`<div class="card" style="box-shadow:inset 0 0 0 1px var(--acc)"><h2>Purani photos naye tareeke par</h2><p class="mute sm" style="margin:-4px 0 10px"><b>${n}</b> product ki photo purane tareeke se save hai. Is se shop bhari ho jati hai aur 60-80 products ke baad jagah khatam ho jati hai. "Abhi badlein" dabayein: photos alag jagah chali jayengi, shop tez hogi aur hazaron products ban sakenge. Pehle Settings → Security mein naye rules publish karein.</p><button class="btn pri" data-a="migrate">Abhi badlein</button><div id="mig-st" class="sm" style="margin-top:8px"></div></div>`:""};
+const copyTxt=(v,okm)=>{const done=()=>toast(okm);const fb=()=>{const x=document.createElement("textarea");x.value=v;x.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(x);x.select();try{document.execCommand("copy");done()}catch(e){toast("Copy nahi ho saka")}x.remove()};try{navigator.clipboard.writeText(v).then(done,fb)}catch(e){fb()}};
+const RULES_OBJ={"rules":{"products":{".read":true,".write":"auth != null && auth.uid === '__OWNER__'"},"settings":{".read":true,".write":"auth != null && auth.uid === '__OWNER__'",".validate":"newData.isString() && newData.val().length < 4000"},"costs":{".read":"auth != null && auth.uid === '__OWNER__'",".write":"auth != null && auth.uid === '__OWNER__'",".validate":"newData.isString() && newData.val().length < 20000"},"content":{".read":true,".write":"auth != null && auth.uid === '__OWNER__'",".validate":"newData.isString() && newData.val().length < 12000"},"cimg":{"$k":{".read":true,".write":"auth != null && auth.uid === '__OWNER__'",".validate":"$k.matches(/^[a-z0-9_]{1,24}$/) && newData.isString() && newData.val().length < 260000 && newData.val().beginsWith('data:image/')"}},"pth":{"$k":{".read":true,".write":"auth != null && auth.uid === '__OWNER__'",".validate":"$k.matches(/^[a-z0-9_]{1,40}$/) && newData.isString() && newData.val().length < 60000 && newData.val().beginsWith('data:image/')"}},"pimg":{"$k":{".read":true,".write":"auth != null && auth.uid === '__OWNER__'",".validate":"$k.matches(/^[a-z0-9_]{1,40}$/) && newData.isString() && newData.val().length < 330000 && newData.val().beginsWith('data:image/')"}},"meta":{".read":true,".write":"auth != null && auth.uid === '__OWNER__'","pv":{".validate":"newData.isString() && newData.val().length < 20"},"$other":{".validate":false}},"vouchers":{".read":"auth != null && auth.uid === '__OWNER__'",".write":"auth != null && auth.uid === '__OWNER__'"},"vcheck":{"$h":{".read":true,".write":"auth != null && auth.uid === '__OWNER__'",".validate":"newData.isString() && newData.val().length < 1500 && $h.matches(/^[0-9a-f]{64}$/)"}},"orders":{".read":"auth != null && auth.uid === '__OWNER__'","$id":{".write":"(auth != null && auth.uid === '__OWNER__') || !data.exists()",".validate":"$id.matches(/^MS-[A-Z0-9]{3,10}$/) && newData.isString() && newData.val().length < 9000"}},"track":{"$id":{".read":true,".write":"(auth != null && auth.uid === '__OWNER__') || !data.exists()",".validate":"$id.matches(/^MS-[A-Z0-9]{3,10}$/) && newData.hasChildren(['s','h','t'])","s":{".validate":"newData.isString() && newData.val().length < 20"},"h":{".validate":"newData.isString() && newData.val().length < 30"},"t":{".validate":"newData.isString() && newData.val().length < 40"},"c":{".validate":"newData.isString() && newData.val().length < 40"},"n":{".validate":"newData.isString() && newData.val().length < 40"},"$other":{".validate":false}}},"users":{"$uid":{".read":"auth != null && auth.uid === $uid",".write":"auth != null && auth.uid === $uid",".validate":"newData.hasChildren()","p":{".validate":"newData.isString() && newData.val().length < 1500"},"f":{".validate":"newData.isString() && newData.val().length < 8000"},"c":{".validate":"newData.isString() && newData.val().length < 8000"},"o":{".validate":"newData.isString() && newData.val().length < 40000"},"$other":{".validate":false}}}}};
+const rulesText=uid=>JSON.stringify(RULES_OBJ,null,2).split("__OWNER__").join(uid);
+const rulesBanner=()=>{const r=window.msRules;if(!r||r.ok||r.unknown||!r.bad)return"";return `<div class="card" id="rules-bn" style="box-shadow:inset 0 0 0 1px var(--err)"><b style="color:var(--err)">Firebase rules abhi theek nahi</b><p class="mute sm" style="margin:6px 0 8px">${esc(r.bad)}</p><button class="btn" data-a="tab" data-v="settings">Settings → Security kholein</button></div>`};
+const rulesAuto=()=>{if(window.msRTrun||!window.msUid||!window.msUid())return;window.msRTrun=1;setTimeout(()=>{msRulesTest().then(r=>{window.msRules=r;if(r&&!r.ok&&!r.unknown){const n=document.querySelector(".tabs");if(n&&!$("#rules-bn"))n.insertAdjacentHTML("beforebegin",rulesBanner())}},()=>{})},4000)};
+const secCard=()=>{const uid=(window.msUid&&window.msUid())||"";return `<div class="card" id="sec-card"><h2>Security aur Firebase rules</h2><p class="mute sm" style="margin:-4px 0 10px">Ab customers apne number se login kar sakte hain. Is liye Firebase ke rules mein sirf <b>aap</b> ko likhne (products, settings, orders, photos) ki ijazat honi chahiye. Ye 3 qadam sirf ek baar karne hain:</p><ol class="sm" style="padding-left:20px;line-height:1.8;margin:0 0 10px"><li>"Rules copy karein" dabayein.</li><li>Firebase Console, Realtime Database, <b>Rules</b> tab: purane rules mita kar paste karein.</li><li><b>Publish</b> dabayein, phir yahan "Rules check karein" dabayein.</li></ol><div class="mute sm">Aap ka Owner ID (UID):</div><code id="sec-uid" style="display:block;word-break:break-all;font-size:12px;margin:4px 0 10px">${esc(uid||"(dobara login karein)")}</code><div class="acts"><button class="btn pri" data-a="rulescopy">Rules copy karein</button><button class="btn" data-a="rulestest">Rules check karein</button></div><div id="sec-out" class="sm" style="margin-top:10px" role="status"></div><h2 style="margin-top:18px;font-size:18px">Customer login (number + PIN)</h2><label class="chkrow"><input id="st-acct" type="checkbox"${setts().acct==="1"?" checked":""}>Customer login chalu karein</label><p class="mute sm" style="margin:8px 0 0">Pehle upar ke 3 qadam karein aur "Rules check karein" se <b>Sab theek hai</b> dekh lein. Phir ise chalu kar ke neeche "Settings save karein" dabayein. Chalu hone par shop mein "Login / Sign up" nazar aata hai: customer sirf apne mobile number aur PIN se login karta hai, aur uska cart, save kiye items, tafseelat aur orders uske account mein mehfooz rehte hain. (Free hai, SMS nahi jata.)</p></div>`};
+const pRow=p=>`<div class="card row g" style="flex-wrap:wrap"><div class="row g">${thumbOf(p)}<div><b>${esc(p.name)}</b><div class="mute sm">${esc(CATN[p.cat]||p.cat)} · ${money(p.price)}${p.was>p.price?` <s class="was">${money(p.was)}</s> <span class="pill s">-${Math.round((1-p.price/p.was)*100)}%</span>`:""}${costNote(p)}${typeof p.stock==="number"?(p.stock>0?" · Stock "+p.stock:` · <b style="color:var(--err)">Sold out</b>`):""}</div></div></div><div class="acts" style="margin:0"><button class="btn${typeof p.stock==="number"&&p.stock<=LOW()?" bad":""}" data-a="stock" data-id="${esc(p.id)}">Stock</button><button class="btn${p.noVoucher?"":" pri"}" data-a="vtog" data-id="${esc(p.id)}">Voucher: ${p.noVoucher?"OFF":"ON"}</button><button class="btn" data-a="desc" data-id="${esc(p.id)}">Description${p.desc?" ✓":""}</button><button class="btn" data-a="price" data-id="${esc(p.id)}">Set price</button><button class="btn" data-a="pedit" data-id="${esc(p.id)}">Edit</button><button class="btn" data-a="pcopy" data-id="${esc(p.id)}">Copy</button><button class="btn" data-a="cost" data-id="${esc(p.id)}">Cost${typeof costs()[p.id]==="number"?" ✓":""}</button><button class="btn bad" data-a="del" data-id="${esc(p.id)}">Delete</button></div></div>${editId===p.id?descEditor(p):""}`;
 function productsView(){
   const P=rd("ms-products-pk",null);
   if(!Array.isArray(P))return `<div class="card empty"><b>Shop products not loaded yet</b><p class="mute"><a href="https://maliksports.github.io/Malik-Sports/">Open the shop</a> once in this browser, then come back here.</p></div>`;
   return `<div class="card"><h2>Add a product</h2><div class="grid"><label>Name<input id="pn" maxlength="60" placeholder="e.g. Hard Tennis Ball"></label><label>Category<select id="pc">${Object.entries(CATN).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label><label>Price (Rs)<input id="pp" type="number" min="1" step="1" inputmode="numeric"></label><label>Purani price (sale ke liye, khali = sale nahi)<input id="pw0" type="number" min="1" step="1" inputmode="numeric"></label><label>Label (optional)<input id="pt" maxlength="14" placeholder="New, Sale"></label><label>Stock (optional)<input id="ps" type="number" min="0" step="1" inputmode="numeric" placeholder="khali = unlimited"></label></div><label style="margin-top:12px">Description (optional)<textarea id="pd" rows="4" maxlength="1500" placeholder="Tell customers about this product: material, size, features, what is in the box…"></textarea></label>
-  <label style="display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--fg)"><input id="pv" type="checkbox" checked style="display:inline-block;width:22px;height:22px;margin:0;padding:0;accent-color:#00fe66">Vouchers can be used on this product</label><div style="margin-top:12px"><span class="mute sm">Photo (optional)</span><div class="acts" style="margin-top:6px"><button class="btn" data-a="cam">Take photo</button><button class="btn" data-a="gal">Choose from gallery</button></div><div id="prev" class="acts g">${prevHTML()}</div><input id="ph1" type="file" accept="image/*" capture="environment" hidden><input id="ph2" type="file" accept="image/*" hidden></div><p id="perr" class="err" role="alert"></p><button class="btn pri" data-a="add">Add to shop</button></div>
-  ${P.length?saleCard()+bulkPriceCard():""}<h2 class="h2">In the shop (${P.length})</h2><p class="mute sm">Customers see changes when they open or reload the shop.</p>`+(P.length?P.map(p=>`<div class="card row g" style="flex-wrap:wrap"><div class="row g">${p.img?`<img class="thumb" src="${p.img}" alt="">`:""}<div><b>${esc(p.name)}</b><div class="mute sm">${esc(CATN[p.cat]||p.cat)} · ${money(p.price)}${p.was>p.price?` <s class="was">${money(p.was)}</s> <span class="pill s">-${Math.round((1-p.price/p.was)*100)}%</span>`:""}${costNote(p)}${typeof p.stock==="number"?(p.stock>0?" · Stock "+p.stock:` · <b style="color:var(--err)">Sold out</b>`):""}</div></div></div><div class="acts" style="margin:0"><button class="btn${typeof p.stock==="number"&&p.stock<=LOW()?" bad":""}" data-a="stock" data-id="${esc(p.id)}">Stock</button><button class="btn${p.noVoucher?"":" pri"}" data-a="vtog" data-id="${esc(p.id)}">Voucher: ${p.noVoucher?"OFF":"ON"}</button><button class="btn" data-a="desc" data-id="${esc(p.id)}">Description${p.desc?" ✓":""}</button><button class="btn" data-a="price" data-id="${esc(p.id)}">Set price</button><button class="btn" data-a="pedit" data-id="${esc(p.id)}">Edit</button><button class="btn" data-a="pcopy" data-id="${esc(p.id)}">Copy</button><button class="btn" data-a="cost" data-id="${esc(p.id)}">Cost${typeof costs()[p.id]==="number"?" ✓":""}</button><button class="btn bad" data-a="del" data-id="${esc(p.id)}">Delete</button></div></div>${editId===p.id?descEditor(p):""}`).join(""):`<div class="card empty">No products in the shop. Add one above.</div>`);
+  <label style="display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--fg)"><input id="pv" type="checkbox" checked style="display:inline-block;width:22px;height:22px;margin:0;padding:0;accent-color:#00fe66">Vouchers can be used on this product</label><div style="margin-top:12px"><span class="mute sm">Photos (optional, ${MAXPH} tak). Pehli photo cover hoti hai; ★ se koi bhi photo cover bana sakte hain.</span><div class="acts" style="margin-top:6px"><button class="btn" data-a="cam">Take photo</button><button class="btn" data-a="gal">Choose from gallery</button></div><div id="prev" class="phgrid" style="margin-top:8px">${phGrid(photos,"ph")}</div><input id="ph1" type="file" accept="image/*" capture="environment" hidden><input id="ph2" type="file" accept="image/*" multiple hidden></div><p id="perr" class="err" role="alert"></p><button class="btn pri" data-a="add">Add to shop</button></div>
+  ${migCard(P)}${P.length?saleCard()+bulkPriceCard():""}<h2 class="h2">In the shop (${P.length})</h2><p class="mute sm">Customers see changes when they open or reload the shop.</p>`+(P.length?`<label style="margin-bottom:8px">Product dhoondhein<input id="psq" type="search" autocomplete="off" placeholder="naam ya category" value="${esc(pq)}"></label><div id="plist">${plistHTML()}</div>`:`<div class="card empty">No products in the shop. Add one above.</div>`);
 }
 
 const left=ms=>{const m=Math.floor(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d?`${d}d ${h}h left`:`${h}h ${m%60}m left`};
@@ -826,8 +1013,10 @@ document.addEventListener("click",e=>{
   }
   else if(a==="backup"){
     t.disabled=true;t.textContent="Backup ban raha hai…";let fresh=true;
-    msPull(true).catch(()=>{fresh=false}).then(()=>{
-      try{const b=new Blob([JSON.stringify(window.msBackup())],{type:"application/json"}),l=document.createElement("a");l.href=URL.createObjectURL(b);l.download="malik-sports-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),4000);toast(fresh?"Backup file download ho gayi":"Internet nahi tha: backup phone ke aakhri data se bani")}catch(e){toast("Backup nahi ban saka")}
+    msPull(true).catch(()=>{fresh=false}).then(async()=>{
+      try{const bk=window.msBackup(),ids=Array.from(usedIds(rd("ms-products-pk",[])));
+        if(ids.length){bk.pth={};bk.pimg={};let n=0;for(let i=0;i<ids.length;i+=6){await Promise.all(ids.slice(i,i+6).map(async id=>{const f=await msImg.get("f",id),th=await msImg.get("t",id);if(f)bk.pimg[id]=f;if(th)bk.pth[id]=th;n++}));t.textContent="Photos le raha hoon "+n+"/"+ids.length+"…"}}
+        const b=new Blob([JSON.stringify(bk)],{type:"application/json"}),l=document.createElement("a");l.href=URL.createObjectURL(b);l.download="malik-sports-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),4000);toast(fresh?"Backup file download ho gayi":"Internet nahi tha: backup phone ke aakhri data se bani")}catch(e){toast("Backup nahi ban saka")}
       t.disabled=false;t.textContent="Backup download karein (sab data)";
     });
   }
@@ -897,12 +1086,18 @@ document.addEventListener("click",e=>{
     p.name=name;p.price=price;if(tag){p.tag=tag;p.cartTag=tag.toUpperCase()}else{p.tag="";p.cartTag=""}
     if(p.cat!==cat){p.cat=cat;p.type=TYPE[cat]||p.type}
     if(sv==="")delete p.stock;else p.stock=sn;
-    const o=$("#install-sheet");if(o)o.remove();
-    if(!wr("ms-products-pk",P)){toast("Storage full hai");return}main();toast("Product update ho gaya");
+    const lst=pePh&&pePh.pid===p.id?pePh.list:null;
+    if(pePh&&pePh.busy){er.textContent="Photo tayyar ho rahi hai, ek second ruk kar dobara dabayein.";return}
+    const fin=()=>{const o=$("#install-sheet");if(o)o.remove();
+      if(lst){if(lst.length){p.pi=lst.map(x=>x.id);delete p.img}else{delete p.pi;if(typeof p.img==="string"&&p.img.indexOf("data:image/")===0)delete p.img}}
+      if(!wr("ms-products-pk",P)){toast("Jagah khatam: kuch purane products ya photos kam karein.");return}
+      if(lst&&pePh.removed.length)dropUnused(pePh.removed,P);pePh=null;main();toast("Product update ho gaya")};
+    const news=lst?lst.filter(x=>!x.up&&x.f):[];
+    if(news.length){t.disabled=true;er.textContent="";toast("Photos upload ho rahi hain…");upPhotos(news).then(fin,e=>{t.disabled=false;er.textContent=upMsg(e)})}else fin();
   }
   else if(a==="pcopy"){
     const P=rd("ms-products-pk",[]),i=P.findIndex(x=>x.id===id);if(i<0)return;const p=P[i];
-    const c=Object.assign({},p,{id:"p"+Date.now().toString(36),name:p.name+" (copy)",cartName:(p.cartName||p.name)+" (copy)"});
+    const c=Object.assign({},p,{id:"p"+Date.now().toString(36),name:p.name+" (copy)",cartName:(p.cartName||p.name)+" (copy)",pi:p.pi?p.pi.slice():undefined});
     P.splice(i+1,0,c);if(!wr("ms-products-pk",P)){toast("Storage full hai: photo wale product ki copy nahi ban saki");return}main();toast("Copy ban gayi. Ab Edit se naam aur price badlein.");
   }
   else if(a==="pbulk"){
@@ -973,7 +1168,19 @@ document.addEventListener("click",e=>{
   else if(a==="csv")csvDownload();
   else if(a==="cam")$("#ph1").click();
   else if(a==="gal")$("#ph2").click();
-  else if(a==="rmph"){photo="";$("#prev").innerHTML=""}
+  else if(a==="pe-add"){const f=$("#pe-file");if(f)f.click()}
+  else if(/^(ph|pe)-(cov|l|r|x)$/.test(a)){const pf=a.split("-")[0],op=a.split("-")[1];if(pf==="ph"){phOp(photos,op,t.dataset.i);const b=$("#prev");if(b)b.innerHTML=phGrid(photos,"ph")}else if(pePh){phOp(pePh.list,op,t.dataset.i,pePh.removed);const b=$("#pe-ph");if(b)b.innerHTML=phGrid(pePh.list,"pe")}}
+  else if(a==="pmore"){plim+=30;const l=$("#plist");if(l)l.innerHTML=plistHTML()}
+  else if(a==="migrate"){
+    const P=rd("ms-products-pk",[]),todo=legacyList(P);if(!todo.length)return;t.disabled=true;window.msBusy=true;let n=0,bad=null;const st=$("#mig-st");
+    (async()=>{for(const p of todo){try{const ph=await fromSrc(p.img,true);await savePh(ph);p.pi=[ph.id];delete p.img;n++;if(st)st.textContent=n+" / "+todo.length+" ho gayi…";if(n%10===0)wr("ms-products-pk",P)}catch(e){bad=e;break}}
+      wr("ms-products-pk",P);window.msBusy=false;main();toast(bad?upMsg(bad):n+" product ki photo naye tareeke par aa gayi")})();
+  }
+  else if(a==="rulescopy"){const u=window.msUid&&window.msUid();if(!u){toast("Dobara login karein, phir copy karein");return}copyTxt(rulesText(u),"Rules copy ho gaye. Ab Firebase mein paste kar ke Publish karein")}
+  else if(a==="rulestest"){
+    const out=$("#sec-out");t.disabled=true;if(out)out.textContent="Check ho raha hai…";
+    msRulesTest().then(r=>{window.msRules=r;const o=$("#sec-out");if(!o)return;o.innerHTML=r.unknown?`<b>Check nahi ho saka.</b> Internet dekhein aur thori der baad dobara koshish karein.`:r.items.map(x=>`<div>${x.ok?"✅":"❌"} ${esc(x.n)}</div>`).join("")+(r.ok?`<p style="margin:8px 0 0"><b>Sab theek hai.</b> Rules mehfooz hain.</p>`:`<p class="err" style="margin:8px 0 0">${esc(r.bad)}</p>`)},()=>{const o=$("#sec-out");if(o)o.textContent="Check nahi ho saka."}).then(()=>{t.disabled=false});
+  }
   else if(a==="desc"){editId=editId===id?null:id;main()}
   else if(a==="dsave"){const P=rd("ms-products-pk",[]),p=P.find(x=>x.id===id);if(!p)return;const t=$("#de").value.trim();if(t)p.desc=t;else delete p.desc;wr("ms-products-pk",P);editId=null;main();toast("Description saved")}
   else if(a==="dcancel"){editId=null;main()}
@@ -985,9 +1192,12 @@ document.addEventListener("click",e=>{
   }else if(a==="add"){
     const name=$("#pn").value.trim(),price=parseFloat($("#pp").value),cat=$("#pc").value,tag=$("#pt").value.trim();
     if(!name||!(price>0)){$("#perr").textContent="Enter a name and a price above 0.";return}
-    const P=rd("ms-products-pk",[]),sv=($("#ps")||{value:""}).value.trim(),sn=sv===""?NaN:Math.floor(Number(sv)),stock=Number.isFinite(sn)&&sn>=0?sn:undefined;
-    P.unshift({id:"p"+Date.now().toString(36),name,cartName:name,cat,type:TYPE[cat],price:Math.round(price),was:(w=>w>Math.round(price)?w:undefined)(Math.round(parseFloat(($("#pw0")||{value:""}).value))),img:photo||undefined,noVoucher:$("#pv").checked?undefined:true,desc:$("#pd").value.trim()||undefined,stock,rating:0,reviews:0,tag:tag||"New",tone:"green",sub:CATN[cat],cartTag:(tag||"New").toUpperCase(),meta:[["Category",CATN[cat]]],keys:name.toLowerCase()});
-    if(!wr("ms-products-pk",P)){toast("Not enough storage. Try a smaller photo or delete a product.");return}photo="";main();toast("Added to the shop");
+    const sv=($("#ps")||{value:""}).value.trim(),sn=sv===""?NaN:Math.floor(Number(sv)),stock=Number.isFinite(sn)&&sn>=0?sn:undefined;
+    const wasN=Math.round(parseFloat(($("#pw0")||{value:""}).value)),noV=$("#pv").checked?undefined:true,desc=$("#pd").value.trim()||undefined;
+    const fin=ids=>{const P=rd("ms-products-pk",[]);
+      P.unshift({id:"p"+Date.now().toString(36),name,cartName:name,cat,type:TYPE[cat],price:Math.round(price),was:wasN>Math.round(price)?wasN:undefined,pi:ids.length?ids:undefined,noVoucher:noV,desc,stock,rating:0,reviews:0,tag:tag||"New",tone:"green",sub:CATN[cat],cartTag:(tag||"New").toUpperCase(),meta:[["Category",CATN[cat]]],keys:name.toLowerCase()});
+      if(!wr("ms-products-pk",P)){toast("Jagah khatam: kuch purane products ya photos kam karein.");return}photos=[];main();toast("Added to the shop")};
+    if(photos.length){t.disabled=true;toast("Photos upload ho rahi hain…");upPhotos(photos).then(fin,e=>{t.disabled=false;const pe=$("#perr");if(pe)pe.textContent=upMsg(e);toast(upMsg(e))})}else fin([]);
   }else if(a==="suggest"){
     const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(const b of crypto.getRandomValues(new Uint8Array(6)))s+=A[b%A.length];$("#vc").value="MALIK-"+s;
   }else if(a==="vadd"){
@@ -1002,26 +1212,27 @@ document.addEventListener("click",e=>{
     if(confirm("Delete voucher "+id+"?")){wr("ms-vouchers-pk",rd("ms-vouchers-pk",[]).filter(v=>v.code!==id));main();toast("Voucher deleted")}
   }else if(a==="del"){
     const P=rd("ms-products-pk",[]),p=P.find(x=>x.id===id);
-    if(p&&confirm("Delete “"+p.name+"” from the shop?")){wr("ms-products-pk",P.filter(x=>x.id!==id));main();toast("Deleted from the shop")}
+    if(p&&confirm("Delete “"+p.name+"” from the shop?")){const rest=P.filter(x=>x.id!==id);wr("ms-products-pk",rest);dropUnused(p.pi,rest);main();toast("Deleted from the shop")}
   }
 });
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="pw")$("[data-a=login]").click();else if(e.key==="Enter"&&e.target.id==="em"){e.preventDefault();const p=$("#pw");if(p)p.focus()}});
-document.addEventListener("input",e=>{if(e.target.id==="osq"){oq=e.target.value.trim();olim=50;const l=$("#olist");if(l)l.innerHTML=olistHTML()}if(e.target.id==="csq"){cq=e.target.value.trim();clim=40;const l=$("#clist");if(l)l.innerHTML=clistHTML()}});
+document.addEventListener("input",e=>{if(e.target.id==="psq"){pq=e.target.value.trim();plim=30;const l=$("#plist");if(l)l.innerHTML=plistHTML();return}if(e.target.id==="osq"){oq=e.target.value.trim();olim=50;const l=$("#olist");if(l)l.innerHTML=olistHTML()}if(e.target.id==="csq"){cq=e.target.value.trim();clim=40;const l=$("#clist");if(l)l.innerHTML=clistHTML()}});
 document.addEventListener("change",e=>{
   if(e.target.classList&&e.target.classList.contains("sel")){if(e.target.checked)sel.add(e.target.dataset.id);else sel.delete(e.target.dataset.id);const b=$("#bulkbar");if(b)b.innerHTML=bulkHTML();return}
   if(e.target.id==="wat"){const x=rd("ms-orders-pk",[]).find(o=>o.id===e.target.dataset.id),m=$("#wam");if(x&&m&&WAT[e.target.value])m.value=WAT[e.target.value][1](x)}
 });
-document.addEventListener("change",async e=>{if(e.target.id==="odt"){odt=e.target.value;olim=50;main();return}if(e.target.id==="vs"){$("#vpl").hidden=e.target.value!=="sel";return}if(e.target.id!=="ph1"&&e.target.id!=="ph2")return;const f=e.target.files[0];if(!f)return;try{photo=await shrink(f);$("#prev").innerHTML=prevHTML()}catch(x){toast("Could not read that photo")}e.target.value=""});
+document.addEventListener("change",async e=>{if(e.target.id==="odt"){odt=e.target.value;olim=50;main();return}if(e.target.id==="vs"){$("#vpl").hidden=e.target.value!=="sel";return}const fid=e.target.id;if(fid==="ph1"||fid==="ph2"){const fs=Array.from(e.target.files||[]);e.target.value="";if(fs.length)await addFiles(fs,photos,$("#prev"),"ph");return}if(fid==="pe-file"&&pePh){const fs=Array.from(e.target.files||[]);e.target.value="";if(fs.length)await addFiles(fs,pePh.list,$("#pe-ph"),"pe")}});
 addEventListener("storage",e=>{
   if(!ok()||e.key!=="ms-orders-pk")return;
   toast("Orders updated");if(tab==="orders")main();else badge();
 });
 /* Every 15 s only the orders are checked (light). Products and vouchers are checked again every 5 minutes and when you come back to the app. */
 let tk=0;
-const tick=full=>{if(!ok())return;tk++;msPull(full===true||tk%20===0).then(c=>{if(!c)return;checkNewOrders();const g=window.msChg||{o:true},seeing=tab==="settings"?false:tab==="orders"?(g.o||g.p):tab==="customers"?g.o:tab==="report"?g.o:tab==="products"?g.p:g.v;
+const tick=full=>{if(!ok()||window.msBusy)return;tk++;msPull(full===true||tk%20===0).then(c=>{if(!c)return;checkNewOrders();const g=window.msChg||{o:true},seeing=tab==="settings"?false:tab==="orders"?(g.o||g.p):tab==="customers"?g.o:tab==="report"?g.o:tab==="products"?g.p:g.v;
   if(!seeing){badge();return}
   const a=document.activeElement;if(tab==="orders"&&a&&a.id==="osq"){const l=$("#olist");if(l)l.innerHTML=olistHTML();badge();return}
   if(tab==="customers"&&a&&a.id==="csq"){const l=$("#clist");if(l)l.innerHTML=clistHTML();badge();return}
+  if(tab==="products"&&a&&a.id==="psq"){badge();return}
   main()},()=>{})};
 setInterval(()=>tick(),15000);
 /* Coming back to the app (or the internet returning) refreshes the orders straight away. */
@@ -1058,6 +1269,7 @@ function settingsView(){
   <label class="chkrow" style="margin-top:16px"><input id="st-closed" type="checkbox"${s.closed?" checked":""}>Shop abhi band hai (peela notice dikhayein)</label><label style="margin-top:10px">Band hone ka message (khali = default)<input id="st-cmsg" maxlength="200" value="${esc(s.closedMsg||"")}" placeholder="jaise: Shop Peer tak band hai"></label></div>
   <div class="card"><h2>Flash sale (ginti ke saath)</h2><p class="mute sm" style="margin:-4px 0 12px">Shop ke upar laal patti dikhti hai jis mein ginti chalti hai ("Khatam hone mein 02:10:33"). Time khatam hote hi patti apne aap hat jati hai.</p><label class="chkrow"><input id="st-saleon" type="checkbox"${s.saleOn?" checked":""}>Flash sale ki patti dikhayein</label><div class="grid" style="margin-top:10px"><label>Patti ka text<input id="st-saletxt" maxlength="80" value="${val("saleText","")}" placeholder="jaise Eid Sale: 20% tak chhoot"></label><label>Sale kab khatam hogi<input id="st-saleend" type="datetime-local" value="${s.saleEnd>0?esc(new Date(s.saleEnd-new Date(s.saleEnd).getTimezoneOffset()*6e4).toISOString().slice(0,16)):""}"></label></div><p class="mute sm" style="margin:8px 0 0">Products par % off dikhane ke liye Products tab mein "Sale lagayein" ya har product ki "Purani price" likhein.</p></div>
   <div class="card"><h2>Delivery ke din aur shop ki maloomat</h2><p class="mute sm" style="margin:-4px 0 12px">Customer ko product aur cart mein delivery ki tareekh dikhti hai (itwar chhor kar kaam ke din). Pata aur auqat shop ke neeche "Hum se milein" mein nazar aate hain. <b>Instagram / Facebook:</b> link likhein to shop ke upar 3-dot menu mein (app aur website dono mein) "Instagram" / "Facebook" ka option aa jata hai, dabane par aap ka page khulta hai. Link khali chhorein to wo option customer ko nazar nahi aata.</p><div class="grid"><label>Standard delivery ke din (jaise 4-6)<input id="st-etas" maxlength="5" inputmode="text" value="${val("etaS","")}" placeholder="4-6"></label><label>Express delivery ke din (jaise 2-4)<input id="st-etae" maxlength="5" inputmode="text" value="${val("etaE","")}" placeholder="2-4"></label><label>Shop ka pata<input id="st-addr" maxlength="120" value="${val("addr","")}" placeholder="Shop no., bazaar, sheher"></label><label>Khulne ka waqt<input id="st-hours" maxlength="60" value="${val("hours","")}" placeholder="Mon-Sat 10am-9pm"></label><label>Instagram link (https://...)<input id="st-ig" maxlength="150" inputmode="url" value="${val("ig","")}" placeholder="https://instagram.com/..."></label><label>Facebook link (https://...)<input id="st-fb" maxlength="150" inputmode="url" value="${val("fb","")}" placeholder="https://facebook.com/..."></label></div></div>
+  ${secCard()}
   <div class="card"><h2>Kam stock ka alert</h2><label>Jab stock itna ya is se kam ho jaye (phone par alert aayega)<input id="st-low" type="number" min="0" step="1" inputmode="numeric" value="${val("lowAt",SETD.lowAt)}"></label></div>
   <p id="st-err" class="err" role="alert"></p><div class="acts" style="margin-top:0"><button class="btn pri" data-a="setsave" style="width:100%">Settings save karein</button></div>
   <p class="mute sm">Save karne ke baad customers ko naya set-up shop kholne par nazar aata hai (shop apne aap check karta hai).</p>`;
@@ -1077,6 +1289,9 @@ function saveSettings(){
   if(ep)o.easypaisa={no:ep};if(jc)o.jazzcash={no:jc};
   if(etaS)o.etaS=etaS.replace(/\s/g,"");if(etaE)o.etaE=etaE.replace(/\s/g,"");const adr=($("#st-addr").value||"").trim().slice(0,120),hrs=($("#st-hours").value||"").trim().slice(0,60);if(adr)o.addr=adr;if(hrs)o.hours=hrs;if(ig)o.ig=ig.slice(0,150);if(fb)o.fb=fb.slice(0,150);
   if(saleOn){o.saleOn=true;o.saleEnd=saleEnd;const stx=($("#st-saletxt").value||"").trim().slice(0,80);if(stx)o.saleText=stx}
+  const acctOn=!!($("#st-acct")&&$("#st-acct").checked);
+  if(acctOn&&setts().acct!=="1"){const r=window.msRules,why=!window.msUid||!window.msUid()?"Customer login ke liye online (Firebase) login zaroori hai.":!r||r.unknown?"Pehle Security card mein \"Rules check karein\" dabayein. Sab theek aaye tab login chalu karein.":!r.ok?"Firebase rules abhi theek nahi. Pehle unhein theek karein (Rules copy, Publish, Rules check), phir login chalu karein.":"";if(why){er.textContent=why;const sc=$("#sec-card");if(sc)sc.scrollIntoView({block:"center"});return}}
+  if(acctOn)o.acct="1";
   const pick=(n,d)=>{const e=document.querySelector(`input[name="${n}"]:checked`);return e?e.value:d};
   const sty=pick("st-style","grid"),pz=pick("st-pz","m"),pf=pick("st-pf","contain");
   if(STYLES.some(x=>x[0]===sty)&&sty!=="grid")o.style=sty;if(PSIZES.some(x=>x[0]===pz)&&pz!=="m")o.pz=pz;if(pz==="c")o.ph=Math.min(480,Math.max(80,Math.round(Number($("#st-ph").value)||150)));if(pf==="cover")o.pf="cover";
@@ -1147,7 +1362,9 @@ function waSheet(x){
 
 /* Products: edit, copy, bulk price */
 function pEditSheet(p){
-  sheet(`<label>Naam<input id="pe-n" maxlength="60" value="${esc(p.name)}"></label><label style="margin-top:10px">Category<select id="pe-c">${Object.entries(CATN).map(([k,v])=>`<option value="${k}"${p.cat===k?" selected":""}>${v}</option>`).join("")}</select></label><div class="grid" style="margin-top:10px"><label>Price (Rs)<input id="pe-p" type="number" min="1" step="1" inputmode="numeric" value="${esc(p.price)}"></label><label>Purani price (sale, khali = sale nahi)<input id="pe-w" type="number" min="1" step="1" inputmode="numeric" value="${p.was>p.price?esc(p.was):""}"></label><label>Label<input id="pe-t" maxlength="14" value="${esc(p.tag||"")}"></label><label>Stock (khali = unlimited)<input id="pe-s" type="number" min="0" step="1" inputmode="numeric" value="${typeof p.stock==="number"?p.stock:""}"></label></div><p id="pe-err" class="err" role="alert"></p>`,"Product badlein",
+  pePh={pid:p.id,list:(p.pi||[]).map(id=>({id})),removed:[],busy:false};
+  if(!(p.pi&&p.pi.length)&&typeof p.img==="string"&&p.img.indexOf("data:image/")===0){pePh.busy=true;const mine=pePh;fromSrc(p.img,true).then(ph=>{ph.isNew=true;mine.list.unshift(ph);mine.busy=false;const b=$("#pe-ph");if(b&&pePh===mine)b.innerHTML=phGrid(mine.list,"pe")},()=>{mine.busy=false})}
+  sheet(`<label>Naam<input id="pe-n" maxlength="60" value="${esc(p.name)}"></label><label style="margin-top:10px">Category<select id="pe-c">${Object.entries(CATN).map(([k,v])=>`<option value="${k}"${p.cat===k?" selected":""}>${v}</option>`).join("")}</select></label><div class="grid" style="margin-top:10px"><label>Price (Rs)<input id="pe-p" type="number" min="1" step="1" inputmode="numeric" value="${esc(p.price)}"></label><label>Purani price (sale, khali = sale nahi)<input id="pe-w" type="number" min="1" step="1" inputmode="numeric" value="${p.was>p.price?esc(p.was):""}"></label><label>Label<input id="pe-t" maxlength="14" value="${esc(p.tag||"")}"></label><label>Stock (khali = unlimited)<input id="pe-s" type="number" min="0" step="1" inputmode="numeric" value="${typeof p.stock==="number"?p.stock:""}"></label></div><div style="margin-top:12px"><span class="mute sm">Photos (pehli = cover, ${MAXPH} tak)</span><div id="pe-ph" class="phgrid" style="margin-top:6px">${phGrid(pePh.list,"pe")}</div><div class="acts" style="margin-top:6px"><button type="button" class="btn" data-a="pe-add">+ Photo jorein</button></div><input id="pe-file" type="file" accept="image/*" multiple hidden></div><p id="pe-err" class="err" role="alert"></p>`,"Product badlein",
     `<div class="dlg-acts"><button class="btn pri" data-a="pedit-save" data-id="${esc(p.id)}">Save karein</button><button class="btn" data-a="sheet-close">Band karein</button></div>`);
 }
 function bulkPriceCard(){
