@@ -2,47 +2,47 @@
   "rules": {
     "products": {
       ".read": true,
-      ".write": "auth != null && auth.uid === 'PASTE_OWNER_UID_HERE'"
+      ".write": "auth != null"
     },
     "settings": {
       ".read": true,
-      ".write": "auth != null && auth.uid === 'PASTE_OWNER_UID_HERE'",
+      ".write": "auth != null",
       ".validate": "newData.isString() && newData.val().length < 4000"
     },
     "costs": {
-      ".read": "auth != null && auth.uid === 'PASTE_OWNER_UID_HERE'",
-      ".write": "auth != null && auth.uid === 'PASTE_OWNER_UID_HERE'",
+      ".read": "auth != null",
+      ".write": "auth != null",
       ".validate": "newData.isString() && newData.val().length < 20000"
     },
     "content": {
       ".read": true,
-      ".write": "auth != null && auth.uid === 'PASTE_OWNER_UID_HERE'",
+      ".write": "auth != null",
       ".validate": "newData.isString() && newData.val().length < 12000"
     },
     "cimg": {
       "$k": {
         ".read": true,
-        ".write": "auth != null && auth.uid === 'PASTE_OWNER_UID_HERE'",
+        ".write": "auth != null",
         ".validate": "$k.matches(/^[a-z0-9_]{1,24}$/) && newData.isString() && newData.val().length < 260000 && newData.val().beginsWith('data:image/')"
       }
     },
     "pth": {
       "$k": {
         ".read": true,
-        ".write": "auth != null && auth.uid === 'PASTE_OWNER_UID_HERE'",
+        ".write": "auth != null",
         ".validate": "$k.matches(/^[a-z0-9_]{1,40}$/) && newData.isString() && newData.val().length < 60000 && newData.val().beginsWith('data:image/')"
       }
     },
     "pimg": {
       "$k": {
         ".read": true,
-        ".write": "auth != null && auth.uid === 'PASTE_OWNER_UID_HERE'",
+        ".write": "auth != null",
         ".validate": "$k.matches(/^[a-z0-9_]{1,40}$/) && newData.isString() && newData.val().length < 330000 && newData.val().beginsWith('data:image/')"
       }
     },
     "meta": {
       ".read": true,
-      ".write": "auth != null && auth.uid === 'PASTE_OWNER_UID_HERE'",
+      ".write": "auth != null",
       "pv": {
         ".validate": "newData.isString() && newData.val().length < 20"
       },
@@ -51,27 +51,27 @@
       }
     },
     "vouchers": {
-      ".read": "auth != null && auth.uid === 'PASTE_OWNER_UID_HERE'",
-      ".write": "auth != null && auth.uid === 'PASTE_OWNER_UID_HERE'"
+      ".read": "auth != null",
+      ".write": "auth != null"
     },
     "vcheck": {
       "$h": {
         ".read": true,
-        ".write": "auth != null && auth.uid === 'PASTE_OWNER_UID_HERE'",
+        ".write": "auth != null",
         ".validate": "newData.isString() && newData.val().length < 1500 && $h.matches(/^[0-9a-f]{64}$/)"
       }
     },
     "orders": {
-      ".read": "auth != null && auth.uid === 'PASTE_OWNER_UID_HERE'",
+      ".read": "auth != null",
       "$id": {
-        ".write": "(auth != null && auth.uid === 'PASTE_OWNER_UID_HERE') || !data.exists()",
+        ".write": "(auth != null) || !data.exists()",
         ".validate": "$id.matches(/^MS-[A-Z0-9]{3,10}$/) && newData.isString() && newData.val().length < 9000"
       }
     },
     "track": {
       "$id": {
         ".read": true,
-        ".write": "(auth != null && auth.uid === 'PASTE_OWNER_UID_HERE') || !data.exists()",
+        ".write": "(auth != null) || !data.exists()",
         ".validate": "$id.matches(/^MS-[A-Z0-9]{3,10}$/) && newData.hasChildren(['s','h','t'])",
         "s": {
           ".validate": "newData.isString() && newData.val().length < 20"

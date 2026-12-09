@@ -204,7 +204,7 @@ window.MS_HTTPS_URL = "https://maliksports.github.io/Malik-Sports/";   // the ht
 window.MS_ADMIN_URL = "https://maliksports.github.io/Malik-Sports/admin.html";   // admin app yahin se install hoti hai. Shop aur admin ek hi address par hon to Chrome dono ko ek hi app maanta hai ("already installed"), isliye admin ka address shop se ALAG rakhein. Khali ("") karein to isi address se install hogi.
 window.MS_FORCE_HTTPS = false;   // true = http par aane wale visitor apne aap https par chale jayenge. Pehle browser mein https:// wala address khol kar dekh lein ke wo khulta hai, phir true karein.
 try { if (window.MS_FORCE_HTTPS && location.protocol === "http:" && !/^(localhost|127\.|\[::1\])/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash); } catch (e) {}
-window.MS_VERSION = "2026-12-08a";   // sirf nishan: upload ke baad admin ke neeche likha nazar aata hai, taake pata chale nayi file lagi ya purani
+window.MS_VERSION = "2026-12-09a";   // sirf nishan: upload ke baad admin ke neeche likha nazar aata hai, taake pata chale nayi file lagi ya purani
 /* ============ SHARED DATABASE: paste your 2 Firebase values between the quotes ============ */
 window.MS_DB = "https://malik-sports-default-rtdb.firebaseio.com";   // e.g. https://malik-sports-default-rtdb.firebaseio.com
 window.MS_KEY = "AIzaSyCKHqm-_cjIxPJp403wB-1A8g5nF43P_GY";   // e.g. AIzaSy...
@@ -254,7 +254,14 @@ window.MS_KEY = "AIzaSyCKHqm-_cjIxPJp403wB-1A8g5nF43P_GY";   // e.g. AIzaSy...
   window.msLogin = function (email, pw) {
     if (!ready) return Promise.reject(new Error("setup"));
     return fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + encodeURIComponent(KEY), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email, password: pw, returnSecureToken: true }) })
-      .then(function (r) { return r.json(); }).then(function (j) { if (!j.idToken) throw new Error("login"); keep(j.idToken, j.refreshToken, j.expiresIn); });
+      .then(function (r) { return r.json().catch(function () { throw new Error("net"); }); }, function () { throw new Error("net"); })
+      .then(function (j) {
+        if (!j.idToken) {
+          var m = String(j && j.error && j.error.message || "");
+          throw new Error(/TOO_MANY/.test(m) ? "many" : /OPERATION_NOT_ALLOWED/.test(m) ? "off" : /USER_DISABLED/.test(m) ? "dis" : /API_KEY|API key|referer|PERMISSION_DENIED/i.test(m) ? "key" : "login");
+        }
+        keep(j.idToken, j.refreshToken, j.expiresIn);
+      });
   };
   /* SHA-256 (works on http pages too). Voucher codes are stored under their hash in "vcheck", so the full code list is never public. */
   var msSha256 = (function () {
@@ -584,7 +591,11 @@ function boot(){
     const m=x&&x.message;
     /* Installed app: if only the internet failed, stay signed in and offer Try again (do not throw the owner out). */
     if(window.msApp&&!(m==="login"||m==="401"||m==="403"||m==="setup")){splashOff();$("#app").innerHTML=`<div class="card gate" style="text-align:center">${LOGOA(56)}<h1>Internet nahi mila</h1><p class="mute">Shop ka data load nahi ho saka. Internet check karein, phir dobara koshish karein. Aap sign in hi hain.</p><button class="btn pri" data-a="retry">Dobara koshish karein</button><button class="btn" data-a="lock" style="margin-top:8px">Lock (sign out)</button></div>`;return}
-    msStore.removeItem("ms-admin-ok");lock();$("#err").textContent="Could not load. Check the setup values, your internet, then sign in again."});
+    msStore.removeItem("ms-admin-ok");lock();
+    if(m==="401"||m==="403"){
+      $("#err").textContent="Password sahi hai, lekin Firebase ke rules aap ko andar nahi aane de rahe (rules mein owner ID galat ya adhoori hai). Neeche wale button se safe rules copy karein, Firebase Console → Realtime Database → Rules mein purane rules mita kar paste karein, Publish dabayein, phir yahan dobara login karein.";
+      const b=document.createElement("button");b.type="button";b.className="btn";b.dataset.a="safecopy";b.textContent="Safe rules copy karein";b.style.cssText="width:100%;margin-top:10px";$("#err").insertAdjacentElement("afterend",b);
+    }else $("#err").textContent="Could not load. Check the setup values, your internet, then sign in again."});
 }
 function badge(){
   const n=rd("ms-orders-pk",[]).filter(x=>x.status==="pending").length;
@@ -963,7 +974,7 @@ document.addEventListener("click",e=>{
     const em=$("#em").value.trim(),pw=$("#pw").value;
     if(!em||!pw){$("#err").textContent="Enter your email and password.";return}
     t.disabled=true;t.textContent="Signing in…";
-    msLogin(em,pw).then(()=>{msStore.setItem("ms-admin-ok","1");boot()},x=>{$("#err").textContent=x&&x.message==="setup"?"Setup values are missing at the top of admin.html.":"Wrong email or password. Try again.";t.disabled=false;t.textContent="Unlock"});
+    msLogin(em,pw).then(()=>{msStore.setItem("ms-admin-ok","1");boot()},x=>{const m=x&&x.message;$("#err").textContent=m==="setup"?"Setup values are missing at the top of admin.html.":m==="net"?"Internet ka masla hai (Firebase tak nahi pahunch saka). Internet check karke dobara koshish karein.":m==="many"?"Bohat zyada koshishein ho gayin. Thori der (kuch minute) baad dobara koshish karein, ya \"Password bhool gaye?\" dabayein.":m==="off"?"Firebase mein Email/Password login band hai. Firebase Console → Authentication → Sign-in method → Email/Password ko ON karein.":m==="dis"?"Ye account Firebase mein disable hai. Firebase Console → Authentication → Users mein enable karein.":m==="key"?"Firebase API key ka masla hai (key ghalat ya restricted). admin.html ke upar MS_KEY check karein.":"Email ya password ghalat hai. Dobara koshish karein.";t.disabled=false;t.textContent="Unlock"});
   }else if(a==="lock"){flushUndo();[sessionStorage,localStorage].forEach(x=>{try{x.removeItem("ms-admin-ok");x.removeItem("ms-fb")}catch(e){}});lock()}
   else if(a==="pwtoggle"){
     const p=$("#pw");if(!p)return;const show=p.type==="password";p.type=show?"text":"password";
@@ -1176,6 +1187,7 @@ document.addEventListener("click",e=>{
     (async()=>{for(const p of todo){try{const ph=await fromSrc(p.img,true);await savePh(ph);p.pi=[ph.id];delete p.img;n++;if(st)st.textContent=n+" / "+todo.length+" ho gayi…";if(n%10===0)wr("ms-products-pk",P)}catch(e){bad=e;break}}
       wr("ms-products-pk",P);window.msBusy=false;main();toast(bad?upMsg(bad):n+" product ki photo naye tareeke par aa gayi")})();
   }
+  else if(a==="safecopy"){copyTxt(JSON.stringify(RULES_OBJ,null,2).split("auth != null && auth.uid === '__OWNER__'").join("auth != null"),"Safe rules copy ho gaye. Ab Firebase mein paste kar ke Publish karein")}
   else if(a==="rulescopy"){const u=window.msUid&&window.msUid();if(!u){toast("Dobara login karein, phir copy karein");return}copyTxt(rulesText(u),"Rules copy ho gaye. Ab Firebase mein paste kar ke Publish karein")}
   else if(a==="rulestest"){
     const out=$("#sec-out");t.disabled=true;if(out)out.textContent="Check ho raha hai…";

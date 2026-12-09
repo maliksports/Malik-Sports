@@ -1,38 +1,47 @@
-MALIK SPORTS - ROUND 5 (version 2026-12-08a)
-=============================================
+MALIK SPORTS - ROUND 5 FIX  (admin version 2026-12-09a, shop version 2026-12-08a)
+===============================================================================
 
-KYA NAYA HAI
-1. Customer login / signup: sirf mobile number aur PIN (4 se 8 hindsay). Cart, save kiye items,
-   checkout ki tafseelat aur orders customer ke account mein mehfooz rehte hain, har phone par.
-   (SMS nahi jata, bilkul free hai.)
-2. Har product mein 8 tak tasveerein. Admin mein tasveer par star (Cover banao) dabayein,
-   wo cover ban jati hai. Tasveerein aage peeche bhi ki ja sakti hain.
-3. Hazaron products bina lag: tasveerein alag jagah, shop 24-24 products dikhati hai,
-   aur list sirf tab download hoti hai jab aap ne kuch badla ho.
-4. Naya look: Account page, Home par login card, product ki swipe gallery, loading shimmer.
+KYA HUA THA (meri galti)
+- Pichli zip ki firebase-rules.txt mein "PASTE_OWNER_UID_HERE" likha tha. Wo rules publish ho gaye to
+  Firebase ne aap ko bhi owner nahi maana. Isi liye password sahi hone par bhi admin wapas login
+  screen par aa jata tha. Aisi file zip mein honi hi nahi chahiye thi.
+- Shop par Login / Sign up isi liye nazar nahi aaya: wo tab dikhta hai jab admin mein
+  "Customer login chalu karein" ON ho, aur admin mein ghus hi nahi sakte the.
+- index.html wahi Round 5 wali sahi file hai (us mein number se login maujood hai, 309 KB; purani
+  Round 4 wali 245 KB thi). Is baar badli hui sirf admin.html aur firebase-rules.txt hain.
 
-UPLOAD KA SAHI TARTEEB (is tarteeb se karein, warna login/photo kaam nahi karenge)
-1. index.html, admin.html aur sw.js ko GitHub Pages AUR InfinityFree, dono par upload karein.
-   Shop ke neeche Help page par "Version 2026-12-08a" nazar aana chahiye.
-2. admin.html kholein aur login karein.
-3. Settings -> "Security aur Firebase rules" card: "Rules copy karein" dabayein.
-4. Firebase Console -> Realtime Database -> Rules: purane rules mita kar paste karein -> Publish.
-5. Admin mein "Rules check karein" dabayein. Sab tick (haan) aane chahiye.
-6. Usi card mein "Customer login chalu karein" par tick lagayein, phir neeche
-   "Settings save karein" dabayein. Ab shop mein Login / Sign up nazar aayega.
-7. Purani tasveerein (jo pehle se products mein hain): Products tab ke upar "Abhi badlein"
-   dabayein. Phir nayi tarah kaam karengi.
-8. Firebase Console -> Authentication -> Sign-in method mein Email/Password ON rehna chahiye.
+AB KYA KAREIN (isi tarteeb se)
+1. Firebase Console -> Realtime Database -> Rules. Jo likha hai sab mita dein.
+   Is zip ki firebase-rules.txt ka poora text paste karein -> Publish.
+   (Ye "safe" rules hain: owner ID ka koi masla nahi, aap foran andar aa jayenge.)
+2. admin.html GitHub par upload karein (purani ko replace). index.html aur sw.js pehle upload kar
+   chuke hain to dobara karne ki zaroorat nahi.
+3. Admin kholein. Login screen ke sab se neeche "version 2026-12-09a" likha hona chahiye
+   (agar purana likha hai to page reload karein, ya 10 minute baad dekhein: GitHub kabhi der se badalta hai).
+   Ab login karein.
+4. ZAROOR KAREIN: Settings -> "Security aur Firebase rules" card -> "Rules copy karein".
+   Firebase -> Rules mein purane rules mita kar ye paste karein -> Publish.
+   (Ye rules aap ki asli ID khud daal kar dete hain, is liye lock nahi honge.)
+   Step 1 ke "safe" rules sirf andar aane ke liye hain: un mein har signed-in account likh sakta hai,
+   isi liye customer login unhein ke saath chalu nahi hota.
+5. "Rules check karein" dabayein. Sab tick aane chahiye.
+6. "Customer login chalu karein" par tick lagayein -> "Settings save karein".
+   Ab shop mein Login / Sign up nazar aayega.
+7. Products tab mein "Abhi badlein" dabayein (purani photos naye tareeqe par).
 
-AGAR CUSTOMER PIN BHOOL JAYE
-Firebase Console -> Authentication -> Users mein us ka user (u3XXXXXXXXX@phone.example.com)
-delete karein. Customer dobara signup kar sakta hai (purana cart/saved wapas nahi aata).
+AGAR ADMIN MEIN PHIR BHI NA JA SAKEIN
+- Ab admin sach batata hai ke masla kya hai:
+  * "Email ya password ghalat hai"  -> Firebase Console -> Authentication -> Users mein dekhein
+    ke aap ka email maujood hai; na ho to wahan "Add user" se banayein. Ya "Password bhool gaye?" dabayein.
+  * "Password sahi hai, lekin Firebase ke rules..." -> neeche "Safe rules copy karein" ka button aata hai.
+    Wo copy karein, Firebase -> Realtime Database -> Rules mein paste karke Publish karein.
+  * "Email/Password login band hai" -> Firebase Console -> Authentication -> Sign-in method -> Email/Password ON.
+  * "Bohat zyada koshishein" -> 10-15 minute ruk kar dobara koshish karein.
+  * "Internet ka masla" -> internet check karein.
 
 HADEIN (sach)
+- Asli Firebase par ye fix yahan test nahi ho saka; nakli Firebase par test hua hai (17 jaanchein pass).
+  Aap ke Firebase mein pehli baar chalega, is liye upar ke qadam aaram se, ek ek karke karein.
 - "Unlimited" lafzan mumkin nahi: free Firebase mein 1 GB jagah aur har mahine 10 GB download.
-  3 tasveeron wale takreeban 3,000 se 4,000 products aaraam se; list phone mein takreeban 8,000
-  products tak chal jati hai (shop ko 6,000 products ke saath test kiya: tez chalti hai).
-- Login mein SMS code nahi, sirf number + PIN. Koi aur kisi ka number pehle register kar sakta hai;
-  us surat mein upar wala "PIN bhool jaye" tareeqa istemal karein.
-- Admin ka backup ab bara hota hai kyunke tasveerein bhi us mein hain.
-- Asli phone aur asli Firebase par yahan test nahi ho saka: pehle ek test account se dekh lein.
+- Customer PIN bhool jaye: Firebase -> Authentication -> Users mein us ka user
+  (u3XXXXXXXXX@phone.example.com) delete karein; wo dobara signup karega.
