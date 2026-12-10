@@ -220,6 +220,17 @@ img.lze { opacity: .35; }
 .acc-tab.on { background: rgb(var(--c-secondary-container)); color: rgb(var(--c-on-secondary)); box-shadow: 0 2px 8px rgba(0,0,0,.16); }
 .acc-ord { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px; border-radius: 16px; background: rgb(var(--c-surface-container)); transition: transform .12s; }
 .acc-ord:active { transform: scale(.985); }
+#acct-btn .acct-img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.acard-ic { overflow: hidden; }
+.acard-ic img, .acc-av img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.acc-avw { position: relative; flex: none; width: 66px; height: 66px; }
+.acc-avw .acc-av { width: 66px; height: 66px; overflow: hidden; border: 3px solid rgba(255,255,255,.6); cursor: pointer; padding: 0; color: inherit; }
+.acc-cam { position: absolute; right: -4px; bottom: -4px; width: 26px; height: 26px; border-radius: 50%; background: rgb(var(--c-surface)); color: rgb(var(--c-on-surface)); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.3); pointer-events: none; }
+.acc-ow { display: flex; flex-direction: column; gap: 4px; }
+.acc-again { align-self: flex-end; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 999px; background: rgb(var(--c-surface-container-high)); color: rgb(var(--c-on-surface)); }
+.dpm { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.62); display: flex; align-items: flex-end; justify-content: center; }
+.dpm-c { width: 100%; max-width: 460px; background: rgb(var(--c-surface)); color: rgb(var(--c-on-surface)); border-radius: 22px 22px 0 0; padding: 18px 18px 24px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.dpm-cv { width: 240px; height: 240px; border-radius: 50%; touch-action: none; cursor: grab; background: #000; box-shadow: 0 0 0 3px rgb(var(--c-secondary-container)); }
 #zoom .zcount { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 10; color: #fff; font-weight: 700; font-size: 14px; background: rgba(0,0,0,.5); padding: 4px 12px; border-radius: 99px; }
 #zoom .zimg.lz { width: min(92vw, 600px); height: min(70vh, 600px); background-color: #fff; }
 .is-app a, .is-app button, .is-app img { -webkit-touch-callout: none; -webkit-user-drag: none; }
@@ -477,7 +488,7 @@ window.MS_NTFY = "malik-sports-akivmv6xef29q7w357";
 window.MS_HTTPS_URL = "https://maliksports.github.io/Malik-Sports/";   // the https address of your site (installing as an app works only on https)
 window.MS_FORCE_HTTPS = false;   // true = http par aane wale visitor apne aap https par chale jayenge. Pehle browser mein https:// wala address khol kar dekh lein ke wo khulta hai, phir true karein.
 try { if (window.MS_FORCE_HTTPS && location.protocol === "http:" && !/^(localhost|127\.|\[::1\])/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash); } catch (e) {}
-window.MS_VERSION = "2026-12-09b";   // sirf nishan: Help page ke neeche likha nazar aata hai, taake pata chale nayi file lagi ya purani
+window.MS_VERSION = "2026-12-09c";   // sirf nishan: Help page ke neeche likha nazar aata hai, taake pata chale nayi file lagi ya purani
 window.MS_GA = "";   // Google Analytics ID (jaise G-XXXXXXXXXX). Khali = analytics band. Bharne se pehle apni privacy ka khayal rakhein.
 try { var _ga = String(window.MS_GA || ""); if (/^G-[A-Z0-9]{6,14}$/.test(_ga)) { var _gs = document.createElement("script"); _gs.async = true; _gs.src = "https://www.googletagmanager.com/gtag/js?id=" + _ga; document.head.appendChild(_gs); window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); }; window.gtag("js", new Date()); window.gtag("config", _ga, { anonymize_ip: true }); } } catch (e) {}
 /* ============ SHARED DATABASE: paste your Firebase database address between the quotes ============ */
@@ -685,7 +696,7 @@ function msSha256(s){
   var DB = String(window.MS_DB || "").replace(/\/+$/, ""), KEY = String(window.MS_KEY || "");
   var ON = DB.indexOf("https://") === 0 && !!KEY && KEY.indexOf("PASTE") < 0;
   var SK = "ms-acct-v1", TK = "ms-sync-t", DK = "ms-sync-d", OK = "ms-acct-orders", OW = "ms-acct-own", DOM = "@phone.example.com";
-  var WATCH = { "ms-fav-pk": "f", "malik-sports-v1": "c", "ms-cust-pk": "p", "ms-orders-pk": "o" };
+  var WATCH = { "ms-fav-pk": "f", "malik-sports-v1": "c", "ms-cust-pk": "p", "ms-orders-pk": "o", "ms-dp-pk": "d" };
   var S = null;
   function jget(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function quiet(k, v) { window.__msq = true; try { localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v)); } catch (e) {} window.__msq = false; }
@@ -695,7 +706,39 @@ function msSha256(s){
   function err(code) { var e = new Error(code); e.code = code; return e; }
   /* 03XX XXXXXXX, +92 3XX XXXXXXX, 923XXXXXXXXX  ->  3XXXXXXXXX (10 digits), or "" */
   function norm(v) { var d = String(v || "").replace(/\D/g, ""); if (d.length === 12 && d.indexOf("92") === 0) d = d.slice(2); else if (d.length === 11 && d.charAt(0) === "0") d = d.slice(1); return /^3\d{9}$/.test(d) ? d : ""; }
-  function mail(p) { return "u" + p + DOM; }
+  /* Version 0 is the first account of a number. When the owner resets or deletes an account the number moves to the next version (new sign-in name), because Firebase does not let one account change another one's PIN. */
+  function mail(p, v) { return "u" + p + (v > 0 ? "-v" + (v | 0) : "") + DOM; }
+  function pubGet(path) { return fetch(DB + "/" + path + ".json").then(function (r) { return r.ok ? r.json() : null; }, function () { throw err("net"); }); }
+  function verGet(p) { return pubGet("ver/" + p).then(function (v) { return typeof v === "number" && v > 0 ? v | 0 : 0; }); }
+  var sha256 = (function () {
+    function sha(s) {
+      var m = unescape(encodeURIComponent(String(s))), l = m.length, n = (((l + 8) >> 6) + 1) << 4, x = [], i, j, p, c = 0, H = [], K = [];
+      for (i = 0; i < n; i++) x[i] = 0;
+      for (p = 2; c < 64; p++) { for (j = 2; j * j <= p && p % j; j++); if (j * j > p) { if (c < 8) H[c] = (Math.pow(p, .5) * 4294967296) | 0; K[c++] = (Math.pow(p, 1 / 3) * 4294967296) | 0; } }
+      for (i = 0; i < l; i++) x[i >> 2] |= m.charCodeAt(i) << (24 - (i % 4) * 8);
+      x[l >> 2] |= 128 << (24 - (l % 4) * 8); x[n - 1] = l * 8;
+      var W = [], r = function (v, b) { return (v >>> b) | (v << (32 - b)); };
+      for (var o = 0; o < n; o += 16) {
+        var h = H.slice();
+        for (i = 0; i < 64; i++) {
+          if (i < 16) W[i] = x[o + i];
+          else { var a15 = W[i - 15], a2 = W[i - 2], s0 = r(a15, 7) ^ r(a15, 18) ^ (a15 >>> 3), s1 = r(a2, 17) ^ r(a2, 19) ^ (a2 >>> 10); W[i] = (W[i - 16] + s0 + W[i - 7] + s1) | 0; }
+          var t1 = (h[7] + (r(h[4], 6) ^ r(h[4], 11) ^ r(h[4], 25)) + ((h[4] & h[5]) ^ (~h[4] & h[6])) + K[i] + W[i]) | 0, t2 = ((r(h[0], 2) ^ r(h[0], 13) ^ r(h[0], 22)) + ((h[0] & h[1]) ^ (h[0] & h[2]) ^ (h[1] & h[2]))) | 0;
+          h = [(t1 + t2) | 0, h[0], h[1], h[2], (h[3] + t1) | 0, h[4], h[5], h[6]];
+        }
+        for (i = 0; i < 8; i++) H[i] = (H[i] + h[i]) | 0;
+      }
+      return H.map(function (v) { return ("00000000" + (v >>> 0).toString(16)).slice(-8); }).join("");
+    }
+    return sha;
+  })();
+  /* a number whose PIN the owner reset only lets a new account be made with the link the owner sent (token checked against its hash) */
+  function gate(p, tokn) {
+    return pubGet("rtok/" + p).then(function (h) { if (typeof h !== "string" || !h) return; if (!tokn || sha256("MS-R1|" + tokn) !== h) throw err("reset"); });
+  }
+  function resetCheck(p, tokn) {
+    return pubGet("rtok/" + p).then(function (h) { if (typeof h !== "string" || !h || sha256("MS-R1|" + tokn) !== h) throw err("used"); return { ok: true }; });
+  }
   function pass(pin) { return "ms" + pin + "pk"; }
   function idt(act, body) {
     return fetch("https://identitytoolkit.googleapis.com/v1/accounts:" + act + "?key=" + encodeURIComponent(KEY), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
@@ -705,8 +748,8 @@ function msSha256(s){
     var m = String(j && j.error && j.error.message || "");
     return /EMAIL_EXISTS/.test(m) ? "exists" : /INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m) ? "bad" : /TOO_MANY_ATTEMPTS/.test(m) ? "many" : /OPERATION_NOT_ALLOWED|ADMIN_ONLY/.test(m) ? "off" : /WEAK_PASSWORD/.test(m) ? "weak" : /USER_DISABLED/.test(m) ? "disabled" : "fail";
   }
-  function keep(j, ph) {
-    S = { u: j.localId, ph: ph || (S && S.ph) || "", nm: (S && S.nm) || "", id: j.idToken, rf: j.refreshToken, exp: Date.now() + (+j.expiresIn || 3600) * 1000 }; save(); quiet(OW, j.localId);
+  function keep(j, ph, v) {
+    S = { u: j.localId, ph: ph || (S && S.ph) || "", v: v === undefined ? ((S && S.v) | 0) : v, cr: (S && S.cr) || 0, nm: (S && S.nm) || "", id: j.idToken, rf: j.refreshToken, exp: Date.now() + (+j.expiresIn || 3600) * 1000 }; save(); quiet(OW, j.localId);
   }
   function tok() {
     if (!S) return Promise.reject(err("login"));
@@ -775,7 +818,8 @@ function msSha256(s){
     c: { loc: cartLocal, empty: function (v) { return !v.length; }, union: cartUnion, same: function (a, b) { return eq(sortId(a), sortId(b)); }, apply: cartSet },
     p: { loc: function () { var c = jget("ms-cust-pk", null); return c && typeof c === "object" ? profToServer(c) : null; }, empty: function (v) { return !v || !(v.n || v.a || v.e || v.c); }, union: function (a, b, first) { return first ? profUnion(b, a) : profUnion(a, b); }, same: eq,
          apply: function (v) { quiet("ms-cust-pk", profToLocal(v)); if (S && v && v.n) { S.nm = v.n; save(); } } },
-    o: { loc: ordersLocal, empty: function (v) { return !v.length; }, union: ordersUnion, same: function (a, b) { return eq(a.map(function (x) { return x.id; }).sort(), b.map(function (x) { return x.id; }).sort()); }, apply: function (v) { quiet(OK, v); } }
+    o: { loc: ordersLocal, empty: function (v) { return !v.length; }, union: ordersUnion, same: function (a, b) { return eq(a.map(function (x) { return x.id; }).sort(), b.map(function (x) { return x.id; }).sort()); }, apply: function (v) { quiet(OK, v); } },
+    d: { loc: function () { try { return localStorage.getItem("ms-dp-pk") || ""; } catch (e) { return ""; } }, empty: function (v) { return !v; }, union: function (a, b, first) { return first ? (b || a) : (a || b); }, same: function (a, b) { return a === b; }, apply: function (v) { quiet("ms-dp-pk", v || ""); } }
   };
   /* whatever comes back from the database is checked and cleaned first, so one odd piece of saved data can never stop the others (or the page) */
   var str = function (x, n) { return typeof x === "string" ? x.slice(0, n) : ""; };
@@ -790,7 +834,20 @@ function msSha256(s){
       }).slice(0, 40) : undefined;
     }
   };
+  CLEAN.d = function (v) { return typeof v === "string" && (v === "" || (v.length < 26000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v))) ? v : undefined; };
   Object.keys(CLEAN).forEach(function (k) { KINDS[k].clean = CLEAN[k]; });
+  /* if the owner reset or deleted this number's account, this phone's login ends (what is on the phone stays, and goes into the new account if the customer makes one) */
+  var verAt = 0;
+  function verCheck() {
+    if (!S) return Promise.resolve();
+    var now = Date.now(); if (now - verAt < 20000) return Promise.resolve(); verAt = now;
+    return pubGet("ver/" + S.ph).then(function (v) { v = typeof v === "number" && v > 0 ? v | 0 : 0; if (v !== (S.v | 0)) throw err("gone"); }, function (e) { if (e && e.code === "gone") throw e; });
+  }
+  function endSession() {
+    S = null; drop(SK); drop(OW); drop(TK); drop(DK); drop(MK);
+    try { window.dispatchEvent(new CustomEvent("ms-sync")); } catch (x) {}
+    try { if (window.msCust && typeof window.msCust.onGone === "function") window.msCust.onGone(); } catch (x) {}
+  }
   function dirtyList() { return jget(DK, []); }
   function markDirty(k) { var l = dirtyList(); if (l.indexOf(k) < 0) { l.push(k); quiet(DK, l); } }
   var timer = null, running = null, again = false, lastPull = 0;
@@ -798,7 +855,7 @@ function msSha256(s){
   function sync() {
     if (!S) return Promise.resolve("none");
     if (running) { again = true; return running; }
-    running = udb("GET").then(function (d) {
+    running = verCheck().then(function () { return udb("GET"); }).then(function (d) {
       d = d || {}; var t = jget(TK, {}), dl = dirtyList(), push = [], changed = false;
       Object.keys(KINDS).forEach(function (k) {
        try {
@@ -826,7 +883,7 @@ function msSha256(s){
       }, function (e) { quiet(TK, t); throw e; });
     }).then(function (r) { running = null; if (again) { again = false; sched(); } if (r === "ok") memberSync(false); return r; }, function (e) {
       running = null; again = false;
-      if (e && e.code === "gone") { S = null; drop(SK); try { window.dispatchEvent(new CustomEvent("ms-sync")); } catch (x) {} }
+      if (e && e.code === "gone") endSession();
       return e && e.code ? e.code : "fail";
     });
     return running;
@@ -840,31 +897,38 @@ function msSha256(s){
   /* ---------- sign up / login / logout ---------- */
   /* leaving this phone: the customer's own things are removed from it (they stay on the account). Orders that belong to someone else are kept. */
   function wipe(keepOrders) {
-    ["ms-cust-pk", "ms-fav-pk", "ms-orders-pk", "ms-rv-pk", "ms-live-pk", OK, TK, DK, SK, OW, "ms-acct-dismiss"].forEach(drop);
+    ["ms-cust-pk", "ms-fav-pk", "ms-orders-pk", "ms-rv-pk", "ms-live-pk", "ms-dp-pk", OK, TK, DK, SK, OW, "ms-acct-dismiss"].forEach(drop);
     if (keepOrders && keepOrders.length) quiet("ms-orders-pk", keepOrders);
     quiet("malik-sports-v1", { v: 1, cart: [], promo: null, delivery: "standard" });
   }
   /* if the things left on this phone belong to another account (their logout could not save), they are removed first so they never leak into the new account */
   function foreign(uid) { var own = jget(OW, null); if (own && own !== uid) wipe([]); }
   function others() { var a = jget("ms-orders-pk", []); return Array.isArray(a) ? a.filter(function (o) { return o && !mine(o); }) : []; }
-  function signUp(phone, pin, name) {
+  function signUp(phone, pin, name, tokn) {
     var p = norm(phone);
     if (!ON) return Promise.reject(err("off")); if (!p) return Promise.reject(err("phone")); if (!/^\d{4,8}$/.test(String(pin))) return Promise.reject(err("pin"));
-    return idt("signUp", { email: mail(p), password: pass(pin), returnSecureToken: true }).then(function (j) {
+    return Promise.all([verGet(p), gate(p, tokn)]).then(function (r) { return signUp2(p, pin, name, tokn, r[0]); });
+  }
+  function signUp2(p, pin, name, tokn, v) {
+    return idt("signUp", { email: mail(p, v), password: pass(pin), returnSecureToken: true }).then(function (j) {
       if (!j || !j.idToken) throw err(errOf(j));
-      foreign(j.localId); S = null; keep(j, p); S.nm = String(name || "").trim().slice(0, 60); save();
+      foreign(j.localId); S = null; keep(j, p, v); S.nm = String(name || "").trim().slice(0, 60); save();
+      if (tokn) tok().then(function (t) { return fetch(DB + "/rtok/" + p + ".json?auth=" + encodeURIComponent(t), { method: "DELETE" }); }).catch(function () {});
       if (!jget("ms-cust-pk", null)) quiet("ms-cust-pk", { name: S.nm, phone: "0" + p, email: "", city: "", address: "" });
       else { var c = jget("ms-cust-pk", {}); if (!c.name) { c.name = S.nm; quiet("ms-cust-pk", c); } }
-      markDirty("p"); markDirty("f"); markDirty("c"); markDirty("o");
+      markDirty("p"); markDirty("f"); markDirty("c"); markDirty("o"); markDirty("d");
       return sync(true).then(function (r) { memberSync(true); return { ok: true, sync: r }; });
     });
   }
   function signIn(phone, pin) {
     var p = norm(phone);
     if (!ON) return Promise.reject(err("off")); if (!p) return Promise.reject(err("phone")); if (!/^\d{4,8}$/.test(String(pin))) return Promise.reject(err("pin"));
-    return idt("signInWithPassword", { email: mail(p), password: pass(pin), returnSecureToken: true }).then(function (j) {
+    return verGet(p).then(function (v) { return signIn2(p, pin, v); });
+  }
+  function signIn2(p, pin, v) {
+    return idt("signInWithPassword", { email: mail(p, v), password: pass(pin), returnSecureToken: true }).then(function (j) {
       if (!j || !j.idToken) throw err(errOf(j));
-      foreign(j.localId); S = null; keep(j, p); return sync(true).then(function (r) { memberSync(true); return { ok: true, sync: r }; });
+      foreign(j.localId); S = null; keep(j, p, v); return sync(true).then(function (r) { memberSync(true); return { ok: true, sync: r }; });
     });
   }
   function signOut(wipeIt) {
@@ -877,28 +941,31 @@ function msSha256(s){
   }
   function changePin(oldPin, newPin) {
     if (!S) return Promise.reject(err("login")); if (!/^\d{4,8}$/.test(String(newPin))) return Promise.reject(err("pin"));
-    return idt("signInWithPassword", { email: mail(S.ph), password: pass(oldPin), returnSecureToken: true }).then(function (j) {
+    return idt("signInWithPassword", { email: mail(S.ph, S.v), password: pass(oldPin), returnSecureToken: true }).then(function (j) {
       if (!j || !j.idToken) throw err(errOf(j));
       return idt("update", { idToken: j.idToken, password: pass(newPin), returnSecureToken: true });
     }).then(function (j) { if (!j || !j.idToken) throw err(errOf(j)); keep(j, S.ph); return { ok: true }; });
   }
   function remove(pin) {
     if (!S) return Promise.reject(err("login")); if (!/^\d{4,8}$/.test(String(pin))) return Promise.reject(err("pin"));
-    return idt("signInWithPassword", { email: mail(S.ph), password: pass(pin), returnSecureToken: true }).then(function (j) {
+    return idt("signInWithPassword", { email: mail(S.ph, S.v), password: pass(pin), returnSecureToken: true }).then(function (j) {
       if (!j || !j.idToken) throw err(errOf(j));
       keep(j, S.ph);
       return udb("DELETE").catch(function () {}).then(function () { return mdb("DELETE").catch(function () {}); }).then(function () { return idt("delete", { idToken: j.idToken }); });
     }).then(function (j) { if (j && j.error) throw err("fail"); var kept = others(); S = null; wipe(kept); return { ok: true }; });
   }
   /* The owner switches customer login on in admin > Settings > Security (after the new database rules are published). A customer who is already logged in keeps working. */
-  function enabled() { if (S) return true; if (!ON) return false; var s = jget("ms-settings-pk", {}); return !!(s && typeof s === "object" && s.acct === "1"); }
+  function enabled() { return S ? true : ON; }
   window.msCust = {
     enabled: enabled, norm: norm, compact: compact, mine: mine,
     session: function () { return S ? { u: S.u, ph: S.ph } : null; },
     name: function () { return (S && S.nm) || ""; },
     setName: function (n) { if (S) { S.nm = String(n || "").slice(0, 60); save(); } },
     orders: function () { return jget(OK, []); },
-    signUp: signUp, signIn: signIn, signOut: signOut, changePin: changePin, remove: remove, sync: sync
+    signUp: signUp, signIn: signIn, signOut: signOut, changePin: changePin, remove: remove, sync: sync,
+    resetCheck: resetCheck, onGone: null,
+    dp: function () { try { return localStorage.getItem("ms-dp-pk") || ""; } catch (e) { return ""; } },
+    since: function () { return S && S.cr ? S.cr : 0; }
   };
   if (S) {
     setTimeout(function () { lastPull = Date.now(); sync(true); }, 700);
@@ -931,7 +998,7 @@ function msSha256(s){
     <div class="flex items-center gap-space-xs shrink-0">
       <button type="button" id="search-btn" data-act="search-open" aria-label="Search products" class="flex items-center justify-center w-10 h-10 rounded-full bg-surface-container hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined">search</span></button>
       <button type="button" id="lang-btn" data-ms="notr" data-act="lang" aria-label="Change language" class="h-10 px-2.5 rounded-full bg-surface-container text-[12px] font-bold uppercase tracking-wider hover:bg-surface-container-high transition-colors">Roman</button>
-      <button type="button" id="acct-btn" data-act="go" data-r="account" hidden aria-label="Login or sign up" class="relative flex items-center justify-center w-10 h-10 rounded-full bg-surface-container hover:bg-surface-container-high transition-colors"><span id="acct-ic" class="material-symbols-outlined">account_circle</span><span id="acct-ini" data-ms="notr" hidden class="ini"></span><span id="acct-dot" hidden class="adot"></span></button>
+      <button type="button" id="acct-btn" data-act="go" data-r="account" hidden aria-label="Login or sign up" class="relative flex items-center justify-center w-10 h-10 rounded-full bg-surface-container hover:bg-surface-container-high transition-colors"><span id="acct-ic" class="material-symbols-outlined">account_circle</span><img id="acct-img" class="acct-img" alt="" hidden><span id="acct-ini" data-ms="notr" hidden class="ini"></span><span id="acct-dot" hidden class="adot"></span></button>
       <a href="#cart" aria-label="Open cart" class="relative flex items-center justify-center w-10 h-10 rounded-full bg-surface-container hover:bg-surface-container-high transition-colors">
         <span class="material-symbols-outlined">shopping_bag</span>
         <span id="bag-count" class="absolute -top-1 -right-1 font-label-md min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center font-bold text-[11px] transition-transform">0</span>
@@ -1824,13 +1891,16 @@ function msSha256(s){
   try { var mq = window.matchMedia("(prefers-color-scheme: dark)"), onMq = function (e) { var s = null; try { s = localStorage.getItem("ms-theme-pk"); } catch (x) {} if (!s) { document.documentElement.classList.toggle("dark", e.matches); themeUI(); } }; if (mq.addEventListener) mq.addEventListener("change", onMq); } catch (e) {}
 
 
-  /* ================= Roman Urdu: tap "Roman" in the header (or the menu) and the whole shop switches; tap "English" to come back ================= */
+    /* ================= Roman Urdu: tap "Roman" in the header (or the menu) and the whole shop switches; tap "English" to come back ================= */
   var LANG = "en"; try { LANG = localStorage.getItem("ms-lang-pk") === "ur" ? "ur" : "en"; } catch (e) {}
   /* To fix a wording: change the Roman Urdu on the right of a line. To translate a new English line: add  "English text": "Roman Urdu",  */
   var UR = {"Help & Support": "Madad aur Support", "Track order": "Order track karein", "Install app": "App install karein", "The shop is closed for now. You can still place an order; we will dispatch it when we reopen.": "Shop abhi band hai. Aap phir bhi order de sakte hain; shop khulte hi hum bhej denge.", "Get the Malik Sports app": "Malik Sports ka app lein", "Faster, full screen, one tap from your home screen": "Tez, poori screen, home screen se ek tap par", "Install": "Install karein", "New Season Drop": "Naye Season ka Saman", "Power Your": "Apni", "Game": "Game Ko Power Dein", "Engineered for absolute performance. Gear up with elite equipment designed to dominate.": "Behtareen performance ke liye banaya gaya. Top darje ka saman lein jo aap ko jeetne mein madad de.", "Explore Gear": "Saman dekhein", "Pay when it arrives": "Saman milne par paise dein", "Easy exchange": "Aasan exchange", "30-day guarantee": "30 din ki guarantee", "Quick replies": "Jaldi jawab", "All Gear": "Sara Saman", "Footwear": "Joote", "Latest Gear": "Naya Saman", "View All": "Sab dekhein", "New Drop": "Naya", "Handcrafted": "Haath se bana", "Best Seller": "Sab se zyada bikne wala", "Safety Gear": "Hifazati saman", "Waterproof": "Paani se mehfooz", "Gear Bag": "Kit bag", "Cricket, football and sports gear, delivered across Pakistan.": "Cricket, football aur sports ka saman, poore Pakistan mein delivery.", "All gear": "Sara saman", "Track your order": "Apna order track karein", "Your cart": "Aap ka cart", "Install app on your phone": "Phone mein app install karein", "Help": "Madad", "Chat on WhatsApp": "WhatsApp par baat karein", "Pay by Cash on Delivery, Easypaisa or JazzCash": "Cash on Delivery, Easypaisa ya JazzCash se payment karein", "© 2026 Malik Sports. All rights reserved.": "© 2026 Malik Sports. Tamam haqooq mehfooz hain.", "Elite gear engineered for peak performance.": "Behtareen performance ke liye top darje ka saman.", "Sort products": "Saman ki tarteeb", "Sort: Newest": "Tarteeb: Sab se naya", "Price: Low to high": "Qeemat: Kam se zyada", "Price: High to low": "Qeemat: Zyada se kam", "Top rated": "Sab se behtareen rating", "Name: A to Z": "Naam: A se Z", "Trending Drops": "Mashhoor Saman", "No gear found": "Koi saman nahi mila", "Nothing matches that search or category. Try another keyword.": "Is search ya category mein kuch nahi mila. Koi aur lafz try karein.", "Reset Filters": "Filter hata dein", "Any price": "Koi bhi qeemat", "Up to Rs 5,000": "Rs 5,000 tak", "In stock only": "Sirf maujood", "Search bats, balls, footwear, gear...": "Bat, ball, joote, saman dhoondhein...", "Search gear": "Saman dhoondhein", "Clear search": "Search saaf karein", "My Cart": "Mera Cart", "Clear All": "Sab hata dein", "Apply": "Lagayein", "Across Pakistan": "Poore Pakistan mein", "Arrives in 4–6 working days": "4–6 kaam ke dinon mein pohnchta hai", "Fastest": "Sab se tez", "Arrives in 2–4 working days": "2–4 kaam ke dinon mein pohnchta hai", "Order Summary": "Order ka khulasa", "100% Certified": "100% Asli", "Genuine English Willow & Pro Test match gear": "Asli English Willow aur Pro Test match ka saman", "30-Day Guarantee": "30 din ki guarantee", "Easy exchange and return policy": "Aasan exchange aur wapsi ki policy", "Order Now": "Abhi order karein", "Secure Checkout": "Mehfooz Checkout", "Free delivery unlocked!": "Free delivery mil gayi!", "Cart Subtotal": "Cart ka subtotal", "Total Amount": "Kul raqam", "Delivery included": "Delivery shamil", "Weight:": "Wazan:", "Enter voucher code": "Voucher code likhein", "Your cart is empty": "Aap ka cart khali hai", "Browse gear": "Saman dekhein", "Decrease quantity": "Miqdar kam karein", "Increase quantity": "Miqdar barhayein", "Sold out. Please remove this item.": "Khatam ho gaya hai. Is item ko hata dein.", "Your details": "Aap ki tafseel", "Name": "Naam", "Whatsapp Phone number": "WhatsApp phone number", "City": "Shehar", "Address": "Pata", "Payment method": "Payment ka tareeqa", "Pay the rider in cash when your parcel arrives": "Parcel milne par rider ko cash dein", "Send the money from your Easypaisa app": "Apne Easypaisa app se paise bhejein", "Send the money from your JazzCash app": "Apne JazzCash app se paise bhejein", "Pay in cash when your order arrives.": "Order milne par cash dein.", "Total": "Kul", "Remember my details on this phone for next time": "Agli baar ke liye meri tafseel is phone par yaad rakhein", "(kept only on your phone, not in our database)": "(sirf aap ke phone mein rehti hai, hamare database mein nahi)", "Place order": "Order karein", "Enter your name": "Apna naam likhein", "Enter your email address": "Apna email likhein", "Enter your city": "Apna shehar likhein", "House, street, area": "Ghar, gali, ilaqa", "Enter your name.": "Apna naam likhein.", "Enter a valid mobile number, like 03XX XXXXXXX.": "Durust mobile number likhein, jaise 03XX XXXXXXX.", "Enter a valid email address.": "Durust email address likhein.", "Enter your address.": "Apna pata likhein.", "Enter your city.": "Apna shehar likhein.", "Enter the transaction ID from your payment.": "Payment ki transaction ID likhein.", "Your voucher has expired. Please check your cart.": "Aap ka voucher expire ho gaya hai. Cart check karein.", "Send": "Bhejein:", "to Easypaisa number": "is Easypaisa number par", "to JazzCash number": "is JazzCash number par", ", then enter the transaction ID below.": ", phir neeche transaction ID likhein.", "Copy number": "Number copy karein", "Copy amount": "Raqam copy karein", "Welcome back,": "Khush aamdeed,", "! We filled in your details.": "! Aap ki tafseel bhar di gayi hai.", "Change": "Tabdeel karein", "Forget me": "Mujhe bhool jayein", "Enter a voucher code.": "Voucher code likhein.", "That voucher code is not valid.": "Ye voucher code durust nahi.", "This voucher has expired.": "Ye voucher expire ho gaya hai.", "Could not check the voucher. Check your internet and try again.": "Voucher check nahi ho saka. Internet check kar ke dobara koshish karein.", "Order placed": "Order ho gaya", "Deliver to:": "Delivery ka pata:", "Track this order": "Is order ko track karein", "Keep shopping": "Khareedari jaari rakhein", "Message us on WhatsApp": "WhatsApp par message karein", "No order to show": "Dikhane ke liye koi order nahi", "Waiting for confirmation": "Confirmation ka intezar", "Confirmed": "Confirm ho gaya", "On the way": "Raaste mein", "Delivered": "Pohanch gaya", "Returned": "Wapas aa gaya", "Refunded": "Paise wapas", "Cancelled": "Cancel ho gaya", "We have your order and will confirm it soon.": "Humein aap ka order mil gaya hai, jaldi confirm karenge.", "Your gear is being packed.": "Aap ka saman pack ho raha hai.", "Your parcel is with the courier.": "Aap ka parcel courier ke paas hai.", "Enjoy your gear!": "Apne saman se lutf uthayein!", "This order was cancelled. If you did not expect this, please contact us.": "Ye order cancel ho gaya hai. Agar aap ko ummeed nahi thi to hum se rabta karein.", "Your refund has been processed.": "Aap ke paise wapas kar diye gaye hain.", "We have received your return. We will contact you about your refund.": "Humein aap ka wapas kiya hua saman mil gaya hai. Refund ke baare mein hum rabta karenge.", "Enter your order number and phone number.": "Apna order number aur phone number likhein.", "Checking your order…": "Aap ka order check ho raha hai…", "Could not reach the shop right now. Check your internet and try again.": "Abhi shop tak rasai nahi hui. Internet check kar ke dobara koshish karein.", "Order tracking is not available right now. Please message us on WhatsApp.": "Order tracking abhi dastyab nahi. Barah-e-karam WhatsApp par message karein.", "We could not find an order with that number and phone. Check both and try again.": "Is number aur phone par koi order nahi mila. Dono check kar ke dobara koshish karein.", "Need help? WhatsApp us": "Madad chahiye? WhatsApp karein", "Enter the order number from your order page or email, and the phone number you ordered with.": "Apne order page ya email wala order number, aur jis phone number se order kiya wo likhein.", "My orders on this phone": "Is phone par mere orders", "Hide": "Chhupayein", "Show my orders on this phone": "Is phone par mere orders dikhayein", "Order again": "Dobara order karein", "Copy tracking number": "Tracking number copy karein", "Open courier website": "Courier ki website kholein", "Saved": "Save ho gaya", "Save": "Save karein", "Share": "Share karein", "Pay with:": "Payment:", "Ask us on WhatsApp": "WhatsApp par poochhein", "about this item.": "is item ke baare mein.", "Easy exchange and return policy.": "Aasan exchange aur wapsi ki policy.", "Details": "Tafseel", "Type": "Qism", "Weight": "Wazan", "You may also like": "Ye bhi pasand aa sakta hai", "Add to cart": "Cart mein dalein", "Buy now": "Abhi khareedein", "Sold out": "Khatam", "Notify me": "Mujhe batayein", "Voucher codes do not apply to this item.": "Is item par voucher code nahi lagta.", "Product not found": "Product nahi mila", "Zoom picture": "Tasveer bari karein", "Go back": "Wapas", "Open cart": "Cart kholein", "More options": "Mazeed", "Not now": "Abhi nahi", "Chat with Malik Sports on WhatsApp": "Malik Sports se WhatsApp par baat karein", "Close": "Band karein", "Save this item": "Is item ko save karein", "Remove from saved items": "Save kiye hue items se hatayein", "Saved to your list": "Aap ki list mein save ho gaya", "Removed from saved items": "Save list se hata diya", "Link copied. Paste it to share.": "Link copy ho gaya. Share karne ke liye paste karein.", "Number copied": "Number copy ho gaya", "Amount copied": "Raqam copy ho gayi", "Tracking number copied": "Tracking number copy ho gaya", "Copied": "Copy ho gaya", "Your saved details were removed": "Aap ki save ki hui tafseel hata di gayi", "The app is already installed.": "App pehle se install hai.", "App installed. Open it from your home screen.": "App install ho gaya. Home screen se kholein.", "These items are not available right now": "Ye items abhi dastyab nahi", "Back to English": "Wapas English mein", "Having a problem? Tap it below to see the answer. (Masla dabayein, hal khul jayega.)": "Koi masla hai? Neeche masle par dabayein, hal khul jayega.", "Still need help? (Phir bhi masla hai?)": "Phir bhi madad chahiye?", "Write to us on WhatsApp and we will help you.": "Humein WhatsApp par likhein, hum madad karenge.", "Track my order": "Mera order track karein", "Go to my cart": "Mere cart par jayein", "Install Malik Sports app": "Malik Sports app install karein", "In Chrome tap the": "Chrome mein", "(top right) and choose": "(upar daen taraf) dabayein aur chunein", "or": "ya"};
   (function () { var X = {"Search products": "Cheezein talash karein", "Search bats, balls, shoes...": "Balla, gend, joote talash karein...", "Saved": "Save kiye", "Search": "Talash", "Close search": "Talash band karein", "Clear search": "Talash saaf karein", "Back to top": "Upar jayein", "Recent searches": "Haal ki talash", "Clear": "Saaf karein", "Browse by category": "Qisam ke hisaab se dekhein", "Popular right now": "Abhi mashhoor", "See all in Shop": "Shop mein sab dekhein", "Nothing found. Try a shorter word, or ask us on WhatsApp.": "Kuch nahi mila. Chhota lafz try karein, ya hum se WhatsApp par poochein.", "Ask on WhatsApp": "WhatsApp par poochein", "Added to cart": "Cart mein dal diya", "View cart": "Cart dekhein", "Removed from cart": "Cart se hata diya", "Undo": "Wapas karein", "You are offline": "Aap offline hain", "Pages you opened before still work.": "Jo pages pehle khole thay wo ab bhi chalte hain.", "Back online": "Internet wapas aa gaya", "Item put back in your cart": "Item wapas cart mein rakh diya", "Moved to saved items": "Save kiye hue items mein bhej diya", "Saved items": "Save kiye hue items", "Add all to cart": "Sab cart mein dalein", "Nothing saved yet": "Abhi kuch save nahi kiya", "Tap the heart on any product to keep it here for later.": "Kisi bhi cheez ke dil par dabayein, wo baad ke liye yahan save ho jayegi.", "On sale": "Sale par", "Biggest discount": "Sab se zyada chhoot", "Hot deals": "Garam deals", "Recently viewed": "Haal mein dekhe", "Move to saved": "Save mein bhejein", "Ends in": "Khatam hone mein", "Order on WhatsApp": "WhatsApp par order karein", "Save receipt (PDF)": "Receipt save karein (PDF)", "Estimated delivery:": "Andaza shuda delivery:", "Share this shop": "Ye shop share karein", "Get offers on WhatsApp": "WhatsApp par offers payein", "Exchange and return policy": "Exchange aur wapsi ki policy", "Visit us": "Hum se milein", "Link copied. Paste it to share.": "Link copy ho gaya. Share karne ke liye paste karein.", "Shop info": "Shop ki maloomat"}; Object.keys(X).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(UR, k)) UR[k] = X[k]; }); })();
   (function () { var X = {"Show more": "Aur dikhayein", "Previous picture": "Pichli tasveer", "Next picture": "Agli tasveer"}; Object.keys(X).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(UR, k)) UR[k] = X[k]; }); })();
   (function () { var X = {"My account": "Mera account", "Login / Sign up": "Login / Signup", "Login or sign up": "Login ya signup karein", "Login with your mobile number": "Apne mobile number se login karein", "Your cart, saved items and orders stay safe on any phone.": "Aap ka cart, save kiye items aur orders har phone par mehfooz rehte hain.", "Your details are filled in for you next time.": "Agli baar aap ki tafseelat khud bhar di jayengi.", "Not now": "Abhi nahi", "Welcome!": "Khush amdeed!", "Your account is on. Your cart and saved items are kept safe.": "Aap ka account chalu hai. Cart aur save kiye items mehfooz hain.", "Your account": "Aap ka account", "Use only your mobile number. Your cart, saved items, details and orders are kept safe on your account, on any phone.": "Sirf apna mobile number istemal karein. Aap ka cart, save kiye items, tafseelat aur orders aap ke account mein har phone par mehfooz rehte hain.", "Login": "Login", "Sign up": "Signup", "Your name": "Aap ka naam", "Mobile number": "Mobile number", "Enter your name": "Apna naam likhein", "Choose a PIN (4 to 8 digits)": "PIN chunein (4 se 8 hindsay)", "Your PIN": "Aap ka PIN", "Type the PIN again": "PIN dobara likhein", "PIN": "PIN", "Create my account": "Mera account banayein", "No SMS is sent and it is free. Remember your PIN, and do not share it with anyone. A PIN like 1234 is easy to guess.": "Koi SMS nahi aata aur yeh bilkul free hai. Apna PIN yaad rakhein aur kisi ko na batayein. 1234 jaisa PIN aasani se guess ho jata hai.", "Forgot your PIN?": "PIN bhool gaye?", "Saved on your account": "Aap ke account mein mehfooz", "Saved": "Save kiye", "In cart": "Cart mein", "Orders": "Orders", "My orders": "Mere orders", "No orders yet. When you order while logged in, it will show here.": "Abhi koi order nahi. Login ki halat mein order karenge to yahan nazar aayega.", "Change my PIN": "Mera PIN badlein", "Current PIN": "Maujooda PIN", "New PIN (4 to 8 digits)": "Naya PIN (4 se 8 hindsay)", "Type the new PIN again": "Naya PIN dobara likhein", "Save new PIN": "Naya PIN save karein", "Cancel": "Wapas", "Log out": "Logout", "Log out from this phone? Your cart, saved items and details stay safe on your account. They are removed from this phone, so the next person cannot see them.": "Is phone se logout karein? Aap ka cart, save kiye items aur tafseelat aap ke account mein mehfooz rahenge. Yeh is phone se hata di jayengi, taake agla shakhs unhein na dekh sake.", "Yes, log out": "Haan, logout karein", "Delete my account": "Mera account delete karein", "Delete your account? Everything saved on it is removed. Orders you already placed are not affected. This cannot be undone.": "Account delete karein? Us mein mehfooz sab kuch hat jayega. Jo orders aap de chuke hain un par asar nahi hoga. Yeh wapas nahi ho sakta.", "Type your PIN to confirm": "Tasdeeq ke liye apna PIN likhein", "Yes, delete it": "Haan, delete kar dein", "Please wait…": "Zara intezar karein…", "Enter a valid mobile number, like 03XX XXXXXXX.": "Durust mobile number likhein, jaise 03XX XXXXXXX.", "Your PIN must be 4 to 8 digits.": "PIN 4 se 8 hindson ka hona chahiye.", "That PIN is too easy to guess. Choose a different one.": "Yeh PIN bohat aasani se guess ho sakta hai. Koi aur chunein.", "The two PINs do not match.": "Dono PIN aapas mein nahi milte.", "This number already has an account. Tap Login instead.": "Is number ka account pehle se hai. Login dabayein.", "Wrong number or PIN. If you are new here, tap Sign up.": "Number ya PIN ghalat hai. Agar aap naye hain to Signup dabayein.", "Too many tries. Please wait a few minutes and try again.": "Bohat ziyada koshishein. Chand minute ruk kar dobara try karein.", "Login is not available right now.": "Login abhi dastyab nahi hai.", "Could not reach the shop. Check your internet and try again.": "Shop tak nahi pohnch sake. Internet check karein aur dobara try karein.", "This account is blocked. Please message us on WhatsApp.": "Yeh account band hai. Barah-e-karam WhatsApp par likhein.", "Please login again.": "Barah-e-karam dobara login karein.", "Something went wrong. Please try again.": "Kuch masla ho gaya. Dobara try karein.", "Your current PIN is not correct.": "Aap ka maujooda PIN durust nahi.", "Your PIN is not correct.": "Aap ka PIN durust nahi.", "Could not delete the account. Please try again.": "Account delete nahi ho saka. Dobara try karein.", "Account created. Welcome!": "Account ban gaya. Khush amdeed!", "Logged in. Welcome back!": "Login ho gaya. Khush amdeed!", "Your data could not be saved to the account just now. It will try again.": "Aap ka data abhi account mein save nahi ho saka. Dobara koshish hogi.", "Your PIN was changed": "Aap ka PIN badal gaya", "You are logged out": "Aap logout ho gaye", "Logged out. Some changes could not be saved first, so they stay on this phone.": "Logout ho gaye. Kuch tabdeeliyan pehle save nahi ho sakin, isliye woh is phone par rahengi.", "Your account was deleted": "Aap ka account delete ho gaya", "Accounts are not available right now": "Accounts abhi dastyab nahi hain", "You can still shop and order without an account.": "Aap bina account ke bhi khareed aur order kar sakte hain.", "Browse gear": "Samaan dekhein"}; Object.keys(X).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(UR, k)) UR[k] = X[k]; }); })();
+  /* ===== Round 6 texts for the Roman button ===== */
+  (function () { var X = {"Add photo": "Photo lagayein", "Change photo": "Photo badlein", "Remove": "Hatayein", "Your profile photo": "Aap ki profile photo", "Drag to move. Use the slider to zoom.": "Hilane ke liye ungli ghumayein. Bara karne ke liye slider chalayein.", "Save photo": "Photo save karein", "Profile photo updated": "Profile photo lag gayi", "Profile photo removed": "Profile photo hat gayi", "Please choose a photo": "Meharbani kar ke photo chunein", "This photo could not be opened": "Ye photo khul nahi saki", "This photo could not be opened. Try a JPG or PNG.": "Ye photo khul nahi saki. JPG ya PNG try karein.", "This photo is too big. Please try another one.": "Ye photo bohat bari hai. Doosri try karein.", "The photo could not be saved on this phone.": "Photo is phone mein save nahi ho saki.", "Change profile photo": "Profile photo badlein", "Set a new PIN": "Naya PIN set karein", "The shop has reset your account. Choose a new PIN to log in again.": "Shop ne aap ka account reset kar diya hai. Dobara login ke liye naya PIN chunein.", "Checking your link…": "Aap ka link check ho raha hai…", "Set my new PIN": "Mera naya PIN set karein", "Go to Login": "Login par jayein", "Your new PIN is set. Welcome back!": "Aap ka naya PIN set ho gaya. Khush amdeed!", "Order again": "Dobara order karein", "Member since": "Member hain", "These items are not available right now": "Ye items abhi dastyab nahi", "Your account was reset by the shop. Please login again.": "Shop ne aap ka account reset kar diya hai. Dobara login karein.", "This number's PIN is being reset. Please open the link the shop sent you on WhatsApp.": "Is number ka PIN reset ho raha hai. Shop ka WhatsApp par bheja hua link kholein.", "This reset link was already used or is no longer valid. If you already set a new PIN, tap Login. Otherwise ask the shop for a new link.": "Ye reset link pehle istemal ho chuka hai ya ab kaam nahi karta. Agar naya PIN bana chuke hain to Login dabayein, warna shop se naya link maangein."}; Object.keys(X).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(UR, k)) UR[k] = X[k]; }); })();
+
   var UR_RE = [
     [/^On orders over (Rs [\d,]+)$/, function (m) { return m[1] + " se upar ke orders par"; }],
     [/^\((\d+) Items?\)$/, function (m) { return "(" + m[1] + " item)"; }],
@@ -2245,7 +2315,7 @@ function msSha256(s){
     ["Aap meri kya maloomat rakhte hain? (Privacy)", "Aap ka naam, phone, pata aur email sirf order pohnchane aur order ki updates bhejne ke liye istemal hota hai. <b>Remember my details</b> ka nishan aap ki maloomat sirf aap ke apne phone mein rakhta hai, aur aap jab chahein hata sakte hain."]
   ] });
   /* ================= Round 5: customer account (mobile number + PIN) ================= */
-  var AC = { tab: "in", busy: false, ask: "", pin: false };
+  var AC = { tab: "in", busy: false, ask: "", pin: false, reset: null };
   var acctOn = function () { return !!(window.msCust && msCust.enabled()); };
   var acctUser = function () { return window.msCust ? msCust.session() : null; };
   var acctPh = function (u) { return u && u.ph ? "0" + u.ph.slice(0, 3) + " " + u.ph.slice(3) : ""; };
@@ -2254,7 +2324,10 @@ function msSha256(s){
   var AC_ERR = { phone: "Enter a valid mobile number, like 03XX XXXXXXX.", pin: "Your PIN must be 4 to 8 digits.", weak: "That PIN is too easy to guess. Choose a different one.", mismatch: "The two PINs do not match.",
     exists: "This number already has an account. Tap Login instead.", bad: "Wrong number or PIN. If you are new here, tap Sign up.", many: "Too many tries. Please wait a few minutes and try again.", off: "Login is not available right now.",
     net: "Could not reach the shop. Check your internet and try again.", disabled: "This account is blocked. Please message us on WhatsApp.", login: "Please login again.", gone: "Please login again.", fail: "Something went wrong. Please try again." };
+  AC_ERR.reset = "This number's PIN is being reset. Please open the link the shop sent you on WhatsApp.";
+  AC_ERR.used = "This reset link was already used or is no longer valid. If you already set a new PIN, tap Login. Otherwise ask the shop for a new link.";
   var acctErr = function (c) { return AC_ERR[c] || AC_ERR.fail; };
+  var dpGet = function () { return window.msCust && msCust.session() ? msCust.dp() : ""; };
   function weakPin(p) { if (/^(\d)\1+$/.test(p)) return true; var a = 1, d = 1; for (var i = 1; i < p.length; i++) { var x = p.charCodeAt(i) - p.charCodeAt(i - 1); if (x !== 1) a = 0; if (x !== -1) d = 0; } return !!(a || d); }
 
   /* header button + menu item */
@@ -2262,7 +2335,7 @@ function msSha256(s){
     var on = acctOn(), u = acctUser(), b = $("#acct-btn"), mi = $("#mm-acct");
     if (b) {
       var ini = u ? acctIni() : "", iE = $("#acct-ini"), icE = $("#acct-ic"), dE = $("#acct-dot");
-      document.body.classList.toggle("has-acct", on); b.hidden = !on; iE.textContent = ini; iE.hidden = !ini; icE.hidden = !!ini; dE.hidden = !u; b.classList.toggle("acct-in", !!u);
+      document.body.classList.toggle("has-acct", on); b.hidden = !on; var dp = u ? dpGet() : "", mE = $("#acct-img"); iE.textContent = ini; iE.hidden = !ini || !!dp; icE.hidden = !!ini || !!dp; if (mE) { if (dp) mE.src = dp; mE.hidden = !dp; } dE.hidden = !u; b.classList.toggle("acct-in", !!u);
       b.setAttribute("aria-label", u ? "My account" : "Login or sign up");
     }
     if (mi) { mi.hidden = !on; $("#mm-acct-t").textContent = u ? "My account" : "Login / Sign up"; }
@@ -2274,7 +2347,7 @@ function msSha256(s){
     var u = acctUser();
     if (u) {
       var nm = acctName();
-      box.innerHTML = '<button type="button" data-act="go" data-r="account" class="acard w-full text-left"><span class="acard-ic" data-ms="notr">' + esc(acctIni() || "U") + '</span><span class="min-w-0 flex-1 leading-tight"><span class="block font-bold text-body-sm truncate">' + (nm ? '<span data-ms="notr">' + esc(nm) + '</span>' : 'Welcome!') + '</span><span class="block text-[12px] text-on-surface-variant">Your account is on. Your cart and saved items are kept safe.</span></span><span class="material-symbols-outlined text-outline">chevron_right</span></button>';
+      box.innerHTML = '<button type="button" data-act="go" data-r="account" class="acard w-full text-left"><span class="acard-ic" data-ms="notr">' + (dpGet() ? '<img alt="" src="' + esc(dpGet()) + '">' : esc(acctIni() || "U")) + '</span><span class="min-w-0 flex-1 leading-tight"><span class="block font-bold text-body-sm truncate">' + (nm ? '<span data-ms="notr">' + esc(nm) + '</span>' : 'Welcome!') + '</span><span class="block text-[12px] text-on-surface-variant">Your account is on. Your cart and saved items are kept safe.</span></span><span class="material-symbols-outlined text-outline">chevron_right</span></button>';
       return;
     }
     var d = 0; try { d = +localStorage.getItem("ms-acct-dismiss") || 0; } catch (e) {}
@@ -2286,17 +2359,18 @@ function msSha256(s){
   /* the Account page */
   function acctOrdersList() {
     var seen = {}, out = [];
-    orders().forEach(function (o) { if (o && o.id && o.totals && o.lines && msCust.mine(o)) { seen[o.id] = 1; out.push({ id: o.id, t: o.placedAt, s: o.status, a: o.totals.total, n: o.lines.reduce(function (q, l) { return q + (l.qty | 0); }, 0), ph: o.customer && o.customer.phone || "" }); } });
-    (msCust.orders() || []).forEach(function (c) { if (c && c.id && !seen[c.id]) out.push({ id: c.id, t: c.t, s: c.s, a: c.a, n: (c.l || []).reduce(function (q, l) { return q + (l[2] | 0); }, 0), ph: c.p || "" }); });
+    orders().forEach(function (o) { if (o && o.id && o.totals && o.lines && msCust.mine(o)) { seen[o.id] = 1; out.push({ id: o.id, t: o.placedAt, s: o.status, a: o.totals.total, n: o.lines.reduce(function (q, l) { return q + (l.qty | 0); }, 0), ph: o.customer && o.customer.phone || "", l: o.lines.map(function (l) { return [l.id, l.qty | 0]; }) }); } });
+    (msCust.orders() || []).forEach(function (c) { if (c && c.id && !seen[c.id]) out.push({ id: c.id, t: c.t, s: c.s, a: c.a, n: (c.l || []).reduce(function (q, l) { return q + (l[2] | 0); }, 0), ph: c.p || "", l: (c.l || []).map(function (l) { return [l[0], l[2] | 0]; }) }); });
     out.sort(function (x, y) { return String(y.t).localeCompare(String(x.t)); });
     return out;
   }
   function acctRows(list) {
     return list.map(function (o) {
       var k = live()[o.id] || o.s, st = Object.prototype.hasOwnProperty.call(STATUS, k) ? STATUS[k] : STATUS.pending, d = o.t ? new Date(o.t).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "";
-      return '<button type="button" data-act="acct-track" data-id="' + esc(o.id) + '" data-ph="' + esc(o.ph) + '" class="acc-ord"><span class="material-symbols-outlined text-[26px] text-tertiary shrink-0">inventory_2</span>' +
+      return '<div class="acc-ow"><button type="button" data-act="acct-track" data-id="' + esc(o.id) + '" data-ph="' + esc(o.ph) + '" class="acc-ord"><span class="material-symbols-outlined text-[26px] text-tertiary shrink-0">inventory_2</span>' +
         '<span class="flex-1 min-w-0 flex flex-col gap-0.5"><span class="flex items-center justify-between gap-space-sm"><span class="font-headline-sm text-[16px] tracking-wide" data-ms="notr">#' + esc(o.id) + '</span><span class="text-body-sm font-bold" data-ms="notr">' + money(o.a || 0) + '</span></span>' +
-        '<span class="flex items-center justify-between gap-space-sm text-[12px]"><span class="text-on-surface-variant" data-ms="notr">' + esc(d) + '</span><span class="font-bold ' + st[1] + '">' + st[0] + '</span></span></span><span class="material-symbols-outlined text-outline shrink-0">chevron_right</span></button>';
+        '<span class="flex items-center justify-between gap-space-sm text-[12px]"><span class="text-on-surface-variant" data-ms="notr">' + esc(d) + '</span><span class="font-bold ' + st[1] + '">' + st[0] + '</span></span></span><span class="material-symbols-outlined text-outline shrink-0">chevron_right</span></button>' +
+        (o.l && o.l.length ? '<button type="button" data-act="acct-again" data-id="' + esc(o.id) + '" class="acc-again"><span class="material-symbols-outlined text-[16px]">replay</span><span>Order again</span></button>' : '') + '</div>';
     }).join("");
   }
   function acctLive() {
@@ -2316,13 +2390,16 @@ function msSha256(s){
       '<p id="a-err" role="alert" class="text-error text-body-sm min-h-[20px]"></p>' +
       '<button type="button" id="a-go" data-act="acct-go" class="w-full bg-secondary-container text-on-secondary py-3.5 rounded-xl font-headline-sm text-[17px] uppercase tracking-wider shadow-lg active:scale-[0.98] transition-all">' + (up ? 'Create my account' : 'Login') + '</button>' +
       (up ? '<p class="text-[12px] text-on-surface-variant leading-relaxed">No SMS is sent and it is free. Remember your PIN, and do not share it with anyone. A PIN like 1234 is easy to guess.</p>'
-        : '<a href="' + waLink("Hi Malik Sports, I forgot my account PIN. Please help me.") + '" target="_blank" rel="noopener" class="text-center text-body-sm font-bold underline">Forgot your PIN?</a>') + '</div>';
+        : '<a id="a-forgot" href="' + waLink("Hi Malik Sports, I forgot my account PIN. Please help me.") + '" target="_blank" rel="noopener" class="text-center text-body-sm font-bold underline">Forgot your PIN?</a>') + '</div>';
   }
   function acctUserHTML(u) {
     var nm = acctName(), fl = favs().length, cn = units(S.cart), ol = acctOrdersList(), h = "";
     var BT = "flex-1 py-3 rounded-xl font-bold text-body-sm ", PRI = BT + "bg-secondary-container text-on-secondary", SEC = BT + "bg-surface-container-high text-on-surface";
-    h += '<div class="acc-hero"><span class="acc-av" data-ms="notr">' + esc(acctIni() || "U") + '</span><div class="min-w-0 flex-1 leading-tight"><div class="font-headline-sm text-[22px] truncate">' + (nm ? '<span data-ms="notr">' + esc(nm) + '</span>' : 'Welcome!') + '</div>' +
-      '<div class="text-body-sm opacity-90" data-ms="notr">' + esc(acctPh(u)) + '</div><div class="flex items-center gap-1 text-[12px] opacity-90 mt-1"><span class="material-symbols-outlined text-[16px]">cloud_done</span><span>Saved on your account</span></div></div></div>';
+    var dp = dpGet(), since = msCust.since();
+    h += '<div class="acc-hero"><span class="acc-avw"><button type="button" class="acc-av" data-act="acct-dp" aria-label="Change profile photo" data-ms="notr">' + (dp ? '<img alt="" src="' + esc(dp) + '">' : esc(acctIni() || "U")) + '</button><span class="acc-cam"><span class="material-symbols-outlined text-[16px]">photo_camera</span></span></span><div class="min-w-0 flex-1 leading-tight"><div class="font-headline-sm text-[22px] truncate">' + (nm ? '<span data-ms="notr">' + esc(nm) + '</span>' : 'Welcome!') + '</div>' +
+      '<div class="text-body-sm opacity-90" data-ms="notr">' + esc(acctPh(u)) + '</div><div class="flex items-center gap-1 text-[12px] opacity-90 mt-1"><span class="material-symbols-outlined text-[16px]">cloud_done</span><span>Saved on your account</span></div>' +
+      (since ? '<div class="text-[12px] opacity-90"><span>Member since</span> <span data-ms="notr">' + esc(new Date(since).toLocaleDateString("en-GB", { month: "short", year: "numeric" })) + '</span></div>' : '') +
+      '<div class="flex items-center gap-3 text-[12px] mt-1.5"><button type="button" data-act="acct-dp" class="underline font-bold">' + (dp ? 'Change photo' : 'Add photo') + '</button>' + (dp ? '<button type="button" data-act="acct-dp-del" class="underline opacity-90">Remove</button>' : '') + '</div></div></div><input id="a-dp" type="file" accept="image/*" hidden>';
     h += '<div class="acc-stats"><button type="button" data-act="go" data-r="saved" class="acc-stat"><b class="font-headline-md text-[26px]">' + fl + '</b><span class="text-[12px] text-on-surface-variant">Saved</span></button>' +
       '<button type="button" data-act="go" data-r="cart" class="acc-stat"><b class="font-headline-md text-[26px]">' + cn + '</b><span class="text-[12px] text-on-surface-variant">In cart</span></button>' +
       '<button type="button" data-act="acct-scroll" class="acc-stat"><b class="font-headline-md text-[26px]">' + ol.length + '</b><span class="text-[12px] text-on-surface-variant">Orders</span></button></div>';
@@ -2339,11 +2416,86 @@ function msSha256(s){
     else h += '<button type="button" data-act="acct-ask" data-v="del" class="text-center text-[13px] text-error font-bold underline py-2">Delete my account</button>';
     return h + '</div>';
   }
+  /* ----- PIN reset link (sent by the owner on WhatsApp): the number comes from the link, the customer chooses a new PIN ----- */
+  function acctResetHTML() {
+    var R = AC.reset, c = rd("ms-cust-pk", null), nm = c && c.name ? String(c.name) : "";
+    var head = '<div class="bg-surface-container rounded-2xl p-space-md shadow-md flex items-center gap-space-md"><span class="shrink-0">' + LOGO(48) + '</span><div class="min-w-0"><h1 class="font-headline-sm text-[20px] uppercase leading-tight">Set a new PIN</h1><p class="text-body-sm text-on-surface-variant">The shop has reset your account. Choose a new PIN to log in again.</p></div></div>';
+    if (R.st === "check") return head + '<div class="bg-surface-container rounded-2xl p-space-md text-body-sm text-on-surface-variant text-center">Checking your link…</div>';
+    if (R.st === "bad") return head + '<div class="bg-surface-container rounded-2xl p-space-md flex flex-col gap-space-sm shadow-md"><p class="text-body-sm">' + esc(R.msg) + '</p><button type="button" data-act="acct-reset-off" class="w-full bg-secondary-container text-on-secondary py-3 rounded-xl font-bold">Go to Login</button></div>';
+    return head + '<div class="bg-surface-container rounded-2xl p-space-md flex flex-col gap-space-sm shadow-md"><div class="text-body-sm text-on-surface-variant">Mobile number</div><div class="font-bold text-[18px]" data-ms="notr">0' + esc(R.p.slice(0, 3)) + ' ' + esc(R.p.slice(3)) + '</div>' +
+      '<label class="' + LBL + '">Your name<input id="a-name" type="text" autocomplete="name" maxlength="60" value="' + esc(nm) + '" placeholder="Enter your name" class="' + INP + '"></label>' +
+      '<label class="' + LBL + '">Choose a PIN (4 to 8 digits)<input id="a-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="PIN" class="' + INP + '"></label>' +
+      '<label class="' + LBL + '">Type the PIN again<input id="a-pin2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="PIN" class="' + INP + '"></label>' +
+      '<p id="a-err" role="alert" class="text-error text-body-sm min-h-[20px]"></p><button type="button" id="a-go" data-act="acct-go" class="w-full bg-secondary-container text-on-secondary py-3.5 rounded-xl font-headline-sm text-[17px] uppercase tracking-wider shadow-lg active:scale-[0.98] transition-all">Set my new PIN</button></div>';
+  }
+  function acctResetGo() {
+    if (AC.busy) return; var R = AC.reset, er = $("#a-err"), pin = $("#a-pin").value, nm = ($("#a-name") || {}).value || "";
+    var bad = !/^\d{4,8}$/.test(pin) ? "pin" : weakPin(pin) ? "weak" : pin !== $("#a-pin2").value ? "mismatch" : "";
+    if (bad) { er.textContent = acctErr(bad); return; }
+    acctBusy(true);
+    msCust.signUp("0" + R.p, pin, nm.trim(), R.t).then(function (r) {
+      AC.busy = false; AC.reset = null; AC.tab = "in"; AC.ask = ""; AC.pin = false;
+      try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
+      acctForce(); acctReload(); toast("Your new PIN is set. Welcome back!");
+      if (!r || (r.sync !== "ok" && r.sync !== "none")) setTimeout(function () { toast("Your data could not be saved to the account just now. It will try again."); }, 2800);
+    }, function (e) {
+      if (e && (e.code === "exists" || e.code === "reset")) { AC.busy = false; AC.reset.st = "bad"; AC.reset.msg = acctErr("used"); acctForce(); return; }
+      acctBusy(false); var er2 = $("#a-err"); if (er2) { er2.className = "text-error text-body-sm min-h-[20px]"; er2.textContent = acctErr(e && e.code); }
+    });
+  }
+  function acctResetInit() {
+    var m = /[?&]reset=(3\d{9})\.([A-Za-z0-9]{10,40})/.exec(location.search); if (!m || !acctOn()) return;
+    AC.reset = { p: m[1], t: m[2], st: "check", msg: "" };
+    if (route() !== "account") location.hash = "account"; else renderAccount();
+    msCust.resetCheck(m[1], m[2]).then(function () { AC.reset.st = "form"; if (msCust.session() && msCust.session().ph === m[1]) msCust.sync(); acctForce(); },
+      function (e) { AC.reset.st = "bad"; AC.reset.msg = acctErr(e && e.code === "net" ? "net" : "used"); acctForce(); });
+  }
+  /* ----- profile photo: choose, move and zoom inside a circle, saved small (192 px) on the account ----- */
+  var DPC = null;
+  function dpClamp() {
+    var c = DPC, base = 240 / Math.min(c.w, c.h), mx = Math.max(0, (c.w * base * c.z - 240) / 2), my = Math.max(0, (c.h * base * c.z - 240) / 2);
+    c.ox = Math.max(-mx, Math.min(mx, c.ox)); c.oy = Math.max(-my, Math.min(my, c.oy));
+  }
+  function dpDraw(cv, size) {
+    var c = DPC, k = size / 240, base = 240 / Math.min(c.w, c.h), sc = base * c.z * k, dw = c.w * sc, dh = c.h * sc, x = cv.getContext("2d");
+    x.fillStyle = "#fff"; x.fillRect(0, 0, size, size); x.drawImage(c.im, (size - dw) / 2 + c.ox * k, (size - dh) / 2 + c.oy * k, dw, dh);
+  }
+  function dpClose(keep) { var m = $("#dpm"); if (m) m.remove(); if (!keep && DPC) { try { URL.revokeObjectURL(DPC.url); } catch (e) {} DPC = null; } }
+  function dpOpen() {
+    dpClose(true);
+    var m = document.createElement("div"); m.className = "dpm"; m.id = "dpm"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "Profile photo");
+    m.innerHTML = '<div class="dpm-c"><h3 class="font-bold text-[17px]">Your profile photo</h3><canvas id="dpm-cv" class="dpm-cv" width="240" height="240"></canvas><p class="text-[12px] text-on-surface-variant">Drag to move. Use the slider to zoom.</p>' +
+      '<input id="dpm-z" type="range" min="1" max="3" step="0.02" value="1" aria-label="Zoom" style="width:240px"><div class="flex gap-space-sm w-full"><button type="button" data-act="dp-save" class="flex-1 py-3 rounded-xl font-bold text-body-sm bg-secondary-container text-on-secondary">Save photo</button><button type="button" data-act="dp-cancel" class="flex-1 py-3 rounded-xl font-bold text-body-sm bg-surface-container-high text-on-surface">Cancel</button></div></div>';
+    document.body.appendChild(m);
+    var cv = $("#dpm-cv"), drag = null; dpDraw(cv, 240);
+    cv.addEventListener("pointerdown", function (e) { drag = { x: e.clientX, y: e.clientY, ox: DPC.ox, oy: DPC.oy }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
+    cv.addEventListener("pointermove", function (e) { if (!drag) return; DPC.ox = drag.ox + (e.clientX - drag.x); DPC.oy = drag.oy + (e.clientY - drag.y); dpClamp(); dpDraw(cv, 240); });
+    ["pointerup", "pointercancel"].forEach(function (n) { cv.addEventListener(n, function () { drag = null; }); });
+    $("#dpm-z").addEventListener("input", function () { DPC.z = +this.value || 1; dpClamp(); dpDraw(cv, 240); });
+  }
+  function dpPick(file) {
+    if (!file) return;
+    if (!/^image\//.test(file.type || "")) { toast("Please choose a photo"); return; }
+    var url = URL.createObjectURL(file), im = new Image();
+    im.onload = function () { if (!im.naturalWidth || !im.naturalHeight) { URL.revokeObjectURL(url); toast("This photo could not be opened"); return; } DPC = { im: im, url: url, w: im.naturalWidth, h: im.naturalHeight, z: 1, ox: 0, oy: 0 }; dpOpen(); };
+    im.onerror = function () { URL.revokeObjectURL(url); toast("This photo could not be opened. Try a JPG or PNG."); };
+    im.src = url;
+  }
+  function dpSave() {
+    if (!DPC) return; var cv = document.createElement("canvas"); cv.width = cv.height = 192; dpDraw(cv, 192);
+    var q = 0.86, d = cv.toDataURL("image/jpeg", q); while (d.length > 24000 && q > 0.4) { q -= 0.1; d = cv.toDataURL("image/jpeg", q); }
+    if (d.length > 25000) { toast("This photo is too big. Please try another one."); return; }
+    try { localStorage.setItem("ms-dp-pk", d); } catch (e) { toast("The photo could not be saved on this phone."); return; }
+    dpClose(); acctUI(); renderAcctCard(); if (cur === "account") acctForce(); toast("Profile photo updated");
+  }
   function renderAccount() {
     var root = $("#acct-body"); if (!root) return;
     if (!acctOn()) { root.dataset.v = "off"; root.innerHTML = '<div class="bg-surface-container rounded-2xl p-space-lg text-center"><span class="material-symbols-outlined text-[44px] text-outline">lock</span><h1 class="font-headline-sm text-xl mt-space-xs">Accounts are not available right now</h1><p class="text-body-sm text-on-surface-variant mt-1">You can still shop and order without an account.</p><button type="button" data-act="go" data-r="shop" class="' + BTN + '">Browse gear</button></div>'; return; }
     var u = acctUser();
-    if (!u) { var key = "g" + AC.tab; if (root.dataset.v !== key) { root.dataset.v = key; root.innerHTML = acctGuestHTML(AC.tab === "up"); } return; }
+    if (!u) {
+      if (AC.reset) { var rk = "r" + AC.reset.st; if (root.dataset.v !== rk) { root.dataset.v = rk; root.innerHTML = acctResetHTML(); } return; }
+      var key = "g" + AC.tab; if (root.dataset.v !== key) { root.dataset.v = key; root.innerHTML = acctGuestHTML(AC.tab === "up"); } return;
+    }
     if (root.dataset.v === "u" && (AC.pin || AC.ask) && root.querySelector("#a-err")) return;   /* a form is open: do not wipe what the customer is typing */
     root.dataset.v = "u"; root.innerHTML = acctUserHTML(u); acctLive();
   }
@@ -2362,6 +2514,7 @@ function msSha256(s){
   }
   function acctGo() {
     if (AC.busy) return;
+    if (AC.reset && AC.reset.st === "form") { acctResetGo(); return; }
     var up = AC.tab === "up", er = $("#a-err"), ph = $("#a-phone").value, pin = $("#a-pin").value, nm = up ? $("#a-name").value.trim() : "";
     var bad = !msCust.norm(ph) ? "phone" : !/^\d{4,8}$/.test(pin) ? "pin" : up && weakPin(pin) ? "weak" : up && pin !== $("#a-pin2").value ? "mismatch" : "";
     if (bad) { er.textContent = acctErr(bad); return; }
@@ -2396,8 +2549,12 @@ function msSha256(s){
     var t = e.target; if (e.key !== "Enter" || !t || !t.id || t.id.indexOf("a-") !== 0) return;
     if (/^a-(old|new2?)$/.test(t.id)) acctPin(); else if (t.id === "a-del-pin") acctDel(); else if (/^a-(name|phone|pin2?)$/.test(t.id)) acctGo();
   });
+  document.addEventListener("change", function (e) { var t = e.target; if (t && t.id === "a-dp") { var f = t.files && t.files[0]; t.value = ""; dpPick(f); } });
+  document.addEventListener("input", function (e) { var t = e.target; if (t && t.id === "a-phone") { var fa = $("#a-forgot"); if (fa) fa.href = waLink("Hi Malik Sports, I forgot my account PIN. My number is " + t.value.trim() + ". Please help me."); } });
   document.addEventListener("input", function (e) { var t = e.target; if (t && t.id && /^a-(pin2?|old|new2?|del-pin)$/.test(t.id)) { var v = t.value.replace(/\D/g, "").slice(0, 8); if (v !== t.value) t.value = v; } });
   window.addEventListener("ms-sync", function () { try { acctReload(); } catch (e) {} });
+  window.msCust.onGone = function () { try { toast("Your account was reset by the shop. Please login again."); } catch (e) {} };
+  setTimeout(acctResetInit, 60);
 
   var RENDER = { home: renderHome, shop: renderShop, saved: renderSaved, track: renderTrack, support: renderSupport, cart: renderCart, checkout: renderCheckout, order: renderOrder, product: renderProduct, account: renderAccount };
   /* ---------- Product page: opens when a product card is tapped ---------- */
@@ -2523,6 +2680,12 @@ function msSha256(s){
       case "go": go(t.dataset.r); break;
       case "acct-tab": AC.tab = t.dataset.v === "up" ? "up" : "in"; renderAccount(); break;
       case "acct-go": acctGo(); break;
+      case "acct-reset-off": AC.reset = null; AC.tab = "in"; try { history.replaceState(null, "", location.pathname + location.hash); } catch (x) {} acctForce(); break;
+      case "acct-dp": { var di = $("#a-dp"); if (di) di.click(); break; }
+      case "acct-dp-del": try { localStorage.setItem("ms-dp-pk", ""); } catch (x) {} acctUI(); renderAcctCard(); acctForce(); toast("Profile photo removed"); break;
+      case "dp-save": dpSave(); break;
+      case "dp-cancel": dpClose(); break;
+      case "acct-again": { var ao2 = acctOrdersList().filter(function (x) { return x.id === id; })[0]; if (!ao2) break; var ad = 0, sk2 = 0; (ao2.l || []).forEach(function (l) { var pr = P[l[0]]; if (!pr || soldOut(pr)) { sk2++; return; } if (addToCart(l[0], Math.max(1, l[1])) === "ok") ad++; else sk2++; }); save(); if (ad) { toast(ad + " item" + (ad === 1 ? "" : "s") + " added to your cart" + (sk2 ? " (" + sk2 + " not available)" : "")); go("cart"); } else toast("These items are not available right now"); break; }
       case "acct-dismiss": try { localStorage.setItem("ms-acct-dismiss", String(Date.now())); } catch (x) {} renderAcctCard(); break;
       case "acct-track": ui.trackId = id; ui.trackPhone = t.dataset.ph || ""; go("track"); break;
       case "acct-pin": AC.pin = true; AC.ask = ""; acctForce(); break;
