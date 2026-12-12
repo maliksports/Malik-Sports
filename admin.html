@@ -154,6 +154,8 @@ html.is-app{overscroll-behavior:none}
 .csv{display:flex;gap:8px;flex-wrap:wrap}
 .pill.s{background:#4a1330;color:#ffb3d0}
 s.was{color:var(--mute);font-weight:400;margin-left:4px}
+body.helper [data-a="odel"]{display:none!important}
+#fn-card .meter{margin:4px 0 2px}
 </style>
 <script>
 /* ============ EMAIL SETUP: paste your 3 EmailJS values between the quotes ============ */
@@ -204,7 +206,7 @@ window.MS_HTTPS_URL = "https://maliksports.github.io/Malik-Sports/";   // the ht
 window.MS_ADMIN_URL = "https://maliksports.github.io/Malik-Sports/admin.html";   // admin app yahin se install hoti hai. Shop aur admin ek hi address par hon to Chrome dono ko ek hi app maanta hai ("already installed"), isliye admin ka address shop se ALAG rakhein. Khali ("") karein to isi address se install hogi.
 window.MS_FORCE_HTTPS = false;   // true = http par aane wale visitor apne aap https par chale jayenge. Pehle browser mein https:// wala address khol kar dekh lein ke wo khulta hai, phir true karein.
 try { if (window.MS_FORCE_HTTPS && location.protocol === "http:" && !/^(localhost|127\.|\[::1\])/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash); } catch (e) {}
-window.MS_VERSION = "2026-12-10a";   // sirf nishan: upload ke baad admin ke neeche likha nazar aata hai, taake pata chale nayi file lagi ya purani
+window.MS_VERSION = "2026-12-11a";   // sirf nishan: upload ke baad admin ke neeche likha nazar aata hai, taake pata chale nayi file lagi ya purani
 /* ============ SHARED DATABASE: paste your 2 Firebase values between the quotes ============ */
 window.MS_DB = "https://malik-sports-default-rtdb.firebaseio.com";   // e.g. https://malik-sports-default-rtdb.firebaseio.com
 window.MS_KEY = "AIzaSyCKHqm-_cjIxPJp403wB-1A8g5nF43P_GY";   // e.g. AIzaSy...
@@ -305,21 +307,32 @@ function msSha256(s){
     }).catch(function () {});
   }
   /* Download products, vouchers and orders. msPull(false) is the light version: only the orders (every 15 s). Resolves true if something changed. */
+  /* An order must have the pieces the admin screens read. Anything else (written by hand by a stranger) is skipped instead of breaking the page. */
+  function okOrder(x) {
+    var str = function (v) { return typeof v === "string"; };
+    if (!x || typeof x !== "object" || !str(x.id) || !/^MS-[A-Z0-9]{3,10}$/.test(x.id) || !str(x.placedAt)) return false;
+    var c = x.customer, t = x.totals, p = x.pay;
+    if (!c || typeof c !== "object" || !str(c.name) || !str(c.phone) || !t || typeof t !== "object" || !isFinite(t.total) || typeof t.total !== "number" || !p || typeof p !== "object" || !str(p.method)) return false;
+    if (!Array.isArray(x.lines) || x.lines.some(function (l) { return !l || typeof l !== "object" || !str(l.name) || typeof l.qty !== "number" || typeof l.price !== "number"; })) return false;
+    return x.status === undefined || str(x.status);
+  }
   window.msPull = function (all) {
     if (!ready) return Promise.reject(new Error("setup"));
-    var lite = all === false;
-    return Promise.all([lite ? null : db("GET", "products"), lite ? null : db("GET", "vouchers"), db("GET", "orders"),
-      lite ? null : db("GET", "settings").catch(function () { return "ERR"; }), lite ? null : db("GET", "costs").catch(function () { return "ERR"; })]).then(function (r) {
+    var lite = all === false, H = window.msRole === "helper";
+    return Promise.all([lite ? null : db("GET", "products"), lite || H ? null : db("GET", "vouchers"), db("GET", "orders"),
+      lite ? null : db("GET", "settings").catch(function () { return "ERR"; }), lite || H ? null : db("GET", "costs").catch(function () { return "ERR"; })]).then(function (r) {
       var chg = { o: false, p: false, v: false };
       if (!lite) {
         var pr = r[0];
-        if (typeof pr !== "string") { pr = JSON.stringify(DEFAULTS); db("PUT", "products", pr).catch(fail); }
+        if (typeof pr !== "string") { pr = JSON.stringify(DEFAULTS); if (!H) db("PUT", "products", pr).catch(fail); }
         chg.p = localStorage.getItem("ms-products-pk") !== pr;
         raw.call(localStorage, "ms-products-pk", pr);
-        var vs = typeof r[1] === "string" ? r[1] : "[]";
-        chg.v = localStorage.getItem("ms-vouchers-pk") !== vs;
-        raw.call(localStorage, "ms-vouchers-pk", vs);
-        try { vsync(JSON.parse(vs)); } catch (e) {}
+        if (!H) {
+          var vs = typeof r[1] === "string" ? r[1] : "[]";
+          chg.v = localStorage.getItem("ms-vouchers-pk") !== vs;
+          raw.call(localStorage, "ms-vouchers-pk", vs);
+          try { vsync(JSON.parse(vs)); } catch (e) {}
+        }
         /* Owner settings (public) and cost prices (private). If the new Firebase rules are not published yet these two reads fail; everything else still works. */
         window.msRulesOld = false;
         [["ms-settings-pk", r[3]], ["ms-costs-pk", r[4]]].forEach(function (z) {
@@ -327,8 +340,10 @@ function msSha256(s){
           if (typeof z[1] === "string") { chg.s = chg.s || localStorage.getItem(z[0]) !== z[1]; raw.call(localStorage, z[0], z[1]); }
         });
       }
-      var o = r[2] || {}, arr = []; snap = {};
-      Object.keys(o).forEach(function (id) { if (gone[id]) return; try { arr.push(JSON.parse(o[id])); snap[id] = o[id]; } catch (e) {} });
+      var o = r[2] || {}, arr = [], bad = 0; snap = {};
+      bad = 0;
+      Object.keys(o).forEach(function (id) { if (gone[id]) return; try { var x = JSON.parse(o[id]); if (!okOrder(x)) { bad++; return; } arr.push(x); snap[id] = o[id]; } catch (e) { bad++; } });
+      window.msBadOrders = bad;
       arr.sort(function (a, b) { return String(b.placedAt).localeCompare(String(a.placedAt)); });
       var s = JSON.stringify(arr), old = localStorage.getItem("ms-orders-pk");
       raw.call(localStorage, "ms-orders-pk", s);
@@ -376,6 +391,74 @@ function msSha256(s){
   };
   window.msDb = db;
   window.msUid = function () { return S ? uidOf(S.id) : null; };
+  /* ===== Round 8: who is signed in (owner or helper), helpers, stats, full backup, restore ===== */
+  window.msRole = "owner";
+  window.msOut = function () { S = null; window.msRole = "owner"; };
+  /* A helper is an extra login that may only see and update orders. Its uid is listed in "helpers/<uid>" (written by the owner only). */
+  window.msWho = function () {
+    var me = S && uidOf(S.id), old = ""; try { old = STORE.getItem("ms-role") || ""; } catch (e) {}
+    if (!me) return Promise.resolve(window.msRole = "owner");
+    return db("GET", "helpers/" + me).then(function (v) { return typeof v === "string" ? "helper" : "owner"; }, function (e) {
+      var m = String(e && e.message); return m === "401" || m === "403" ? "owner" : (old === "helper" ? "helper" : "owner");
+    }).then(function (r) { window.msRole = r; try { raw.call(STORE, "ms-role", r); } catch (e) {} return r; });
+  };
+  window.msHelpers = function () { if (!ready) return Promise.reject(new Error("setup")); return db("GET", "helpers"); };
+  window.msHelperAdd = function (name, email, pw) {
+    if (!ready) return Promise.reject(new Error("setup"));
+    var idt = function (act) { return fetch("https://identitytoolkit.googleapis.com/v1/accounts:" + act + "?key=" + encodeURIComponent(KEY), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email, password: pw, returnSecureToken: true }) }).then(function (r) { return r.json(); }); };
+    return idt("signUp").then(function (j) {
+      if (j && j.localId) return j.localId;
+      var m = String(j && j.error && j.error.message || "");
+      if (/EMAIL_EXISTS/.test(m)) return idt("signInWithPassword").then(function (k) { if (k && k.localId) return k.localId; throw new Error("exists"); });
+      throw new Error(/WEAK_PASSWORD/.test(m) ? "weak" : /INVALID_EMAIL/.test(m) ? "email" : /TOO_MANY/.test(m) ? "many" : /OPERATION_NOT_ALLOWED/.test(m) ? "off" : "fail");
+    }).then(function (uid) {
+      if (S && uid === uidOf(S.id)) throw new Error("self");
+      return db("PUT", "helpers/" + uid, JSON.stringify({ n: String(name).slice(0, 40), e: String(email).slice(0, 80), t: Date.now() })).then(function () { return uid; });
+    });
+  };
+  window.msHelperDel = function (uid) { if (!ready) return Promise.reject(new Error("setup")); return db("DELETE", "helpers/" + uid); };
+  /* Visitor counters written by the shop (no personal data): stats/<yyyymmdd>/{v,p,a,c,o}. Only the owner can read them. */
+  window.msStats = function () { if (!ready) return Promise.reject(new Error("setup")); return db("GET", "stats"); };
+  /* The normal backup plus the shop-screen design ("content") and its pictures ("cimg"). Customer accounts and helpers are NOT part of it on purpose. */
+  window.msBackupX = function () {
+    var out = window.msBackup();
+    return db("GET", "content").then(function (c) {
+      if (typeof c !== "string") return out;
+      out.content = c;
+      var ks = []; try { ks = Object.keys(JSON.parse(c).i || {}); } catch (e) {}
+      ks = ks.filter(function (k) { return /^[a-z0-9_]{1,24}$/.test(k); }).slice(0, 40); out.cimg = {};
+      return Promise.all(ks.map(function (k) { return db("GET", "cimg/" + k).then(function (d) { if (typeof d === "string") out.cimg[k] = d; }, function () {}); })).then(function () { return out; });
+    }, function () { return out; });
+  };
+  /* Put a (already checked) backup back. Products, vouchers, settings, design and photos are replaced by the file's version.
+     Orders are only ADDED when they are missing: an order that is already there is never touched, so newer statuses are not rolled back.
+     msPull(true) must have been called just before, so that the list of existing orders is fresh. */
+  window.msRestore = function (bk, opt, prog) {
+    if (!ready) return Promise.reject(new Error("setup"));
+    var jobs = [], done = 0, failed = 0, errs = [], i = 0;
+    var add = function (p, v) { jobs.push(function () { return db("PUT", p, v); }); };
+    if (opt.pr && typeof bk.products === "string") add("products", bk.products);
+    if (opt.vo && typeof bk.vouchers === "string") add("vouchers", bk.vouchers);
+    if (opt.se) { if (typeof bk.settings === "string") add("settings", bk.settings); if (typeof bk.costs === "string") add("costs", bk.costs); }
+    if (opt.ds) { if (typeof bk.content === "string") add("content", bk.content); Object.keys(bk.cimg || {}).forEach(function (k) { add("cimg/" + k, bk.cimg[k]); }); }
+    if (opt.ph) { Object.keys(bk.pth || {}).forEach(function (k) { add("pth/" + k, bk.pth[k]); }); Object.keys(bk.pimg || {}).forEach(function (k) { add("pimg/" + k, bk.pimg[k]); }); }
+    if (opt.or) {
+      Object.keys(bk.orders || {}).forEach(function (id) {
+        if (snap[id] || gone[id]) return;
+        add("orders/" + id, bk.orders[id]);
+        var t = (bk.track || {})[id];
+        if (!t || typeof t !== "object") { try { var o = JSON.parse(bk.orders[id]); t = { s: o.status || "pending", h: window.msTrackKey(o.id, o.customer && o.customer.phone), t: String(o.placedAt || "") }; } catch (e) { t = null; } }
+        if (t) add("track/" + id, t);
+      });
+    }
+    var total = jobs.length;
+    function next() {
+      if (i >= jobs.length) return Promise.resolve();
+      var batch = jobs.slice(i, i + 6); i += 6;
+      return Promise.all(batch.map(function (f) { return f().then(function () { done++; }, function (e) { failed++; errs.push(String(e && e.message)); }); })).then(function () { if (prog) prog(done + failed, total); return next(); });
+    }
+    return next().then(function () { return opt.pr ? db("PUT", "meta/pv", String(Date.now())).catch(function () {}) : 0; }).then(function () { return { done: done, failed: failed, total: total, err: errs[0] || "" }; });
+  };
   /* Safety check for the Firebase rules: makes a throw-away "customer" account, tries things only the owner may do, then deletes that account again. Nothing real is changed (the same value is written back). */
   window.msRulesTest = function () {
     if (!ready) return Promise.reject(new Error("setup"));
@@ -418,7 +501,21 @@ function msSha256(s){
           return st7 === 200 ? cr("DELETE", "ver/3000000000") : 0;
         }).then(function () {
           return db("PUT", "pth/rtest", "data:image/gif;base64,R0lGODlhAQABAAAAACw=").then(function () { return db("DELETE", "pth/rtest").catch(function () {}); }).then(function () { return true; }, function () { return false; });
-        }).then(function (okPh) { add("Photos online save ho sakti hain", okPh, "Photos online save nahi hongi (naye rules chahiye)."); });
+        }).then(function (okPh) {
+          add("Photos online save ho sakti hain", okPh, "Photos online save nahi hongi (naye rules chahiye).");
+          return cr("PUT", "helpers/" + U, "x");
+        }).then(function (st8) {
+          add("Koi customer khud ko helper nahi bana sakta", st8 === 401 || st8 === 403, "Koi bhi customer khud ko helper bana kar orders parh sakta hai (rules purane hain: Rules copy karein, Publish).");
+          return st8 === 200 ? db("DELETE", "helpers/" + U).catch(function () {}) : 0;
+        }).then(function () {
+          return cr("PUT", "stats/19700101/v", { ".sv": { "increment": 1 } });
+        }).then(function (st9) {
+          add("Shop ki ginti (funnel) save ho sakti hai", st9 === 200, "Ginti ke liye naye rules chahiye (Rules copy karein, Publish).");
+          return cr("PUT", "stats/19700101/v", 99999);
+        }).then(function (st10) {
+          add("Koi ginti mein jhoote number nahi daal sakta", st10 === 401 || st10 === 403, "Koi bhi ginti ke number badal sakta hai (rules purane hain).");
+          return db("DELETE", "stats/19700101").catch(function () {});
+        });
       });
     }).then(function (r) {
       if (r && r.unknown) return { ok: false, unknown: true, items: [], bad: "" };
@@ -449,6 +546,7 @@ function msSha256(s){
   Storage.prototype.setItem = function (k, v) {
     raw.call(this, k, v);
     if (this !== localStorage || !ready) return;
+    if (window.msRole === "helper" && k !== "ms-orders-pk") return;
     if (k === "ms-products-pk") db("PUT", "products", v).then(function () { return db("PUT", "meta/pv", String(Date.now())).catch(function () {}); }).catch(fail);   /* meta/pv = tiny version number: the shop downloads the product list only when it changed */
     else if (k === "ms-settings-pk") db("PUT", "settings", v).catch(fail2);
     else if (k === "ms-costs-pk") db("PUT", "costs", v).catch(fail2);
@@ -596,7 +694,7 @@ const NEXT={pending:["confirmed","Confirm order"],confirmed:["dispatched","Mark 
 const PAYN={cod:"Cash on Delivery",easypaisa:"Easypaisa",jazzcash:"JazzCash"};
 const CATN={bats:"Bats",balls:"Balls",footballs:"Footballs",footwear:"Footwear",gloves:"Gloves",helmets:"Helmets",accessories:"Accessories"};
 const TYPE={bats:"bat",balls:"ball",footballs:"football",footwear:"shoe",gloves:"gloves",helmets:"helmet",accessories:"duffel"};
-const TABS=["orders","products","customers","vouchers","report","settings"];
+const TABS_ALL=["orders","products","customers","vouchers","report","settings"];let TABS=TABS_ALL.slice(),ROLE=(()=>{try{return msStore.getItem("ms-role")==="helper"?"helper":"owner"}catch(e){return"owner"}})();
 const TL={orders:"Orders",products:"Products",customers:"Customers",vouchers:"Vouchers",report:"Report",settings:"Settings"};
 const TI={
   orders:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>',
@@ -617,13 +715,13 @@ function lock(){
 }
 function boot(){
   $("#app").innerHTML=`<div class="card gate" style="text-align:center">${LOGOA(56)}<p class="mute">Loading your shop data…</p></div>`;
-  msPull().then(()=>{knownO=oIds()}).then(main,x=>{
+  msWho().then(setRole).then(()=>msPull()).then(()=>{knownO=oIds();stockSync();alLast=Date.now();alSaved=0;alTouch()}).then(main,x=>{
     const m=x&&x.message;
     /* Installed app: if only the internet failed, stay signed in and offer Try again (do not throw the owner out). */
     if(window.msApp&&!(m==="login"||m==="401"||m==="403"||m==="setup")){splashOff();$("#app").innerHTML=`<div class="card gate" style="text-align:center">${LOGOA(56)}<h1>Internet nahi mila</h1><p class="mute">Shop ka data load nahi ho saka. Internet check karein, phir dobara koshish karein. Aap sign in hi hain.</p><button class="btn pri" data-a="retry">Dobara koshish karein</button><button class="btn" data-a="lock" style="margin-top:8px">Lock (sign out)</button></div>`;return}
     msStore.removeItem("ms-admin-ok");lock();
     if(m==="401"||m==="403"){
-      $("#err").textContent="Password sahi hai, lekin Firebase ke rules aap ko andar nahi aane de rahe (rules mein owner ID galat ya adhoori hai). Neeche wale button se safe rules copy karein, Firebase Console → Realtime Database → Rules mein purane rules mita kar paste karein, Publish dabayein, phir yahan dobara login karein.";
+      $("#err").textContent="Password sahi hai, lekin Firebase ke rules aap ko andar nahi aane de rahe (rules mein owner ID galat ya adhoori hai; agar aap helper hain to owner se poochein ke aap ka access hata to nahi diya). Neeche wale button se safe rules copy karein, Firebase Console → Realtime Database → Rules mein purane rules mita kar paste karein, Publish dabayein, phir yahan dobara login karein.";
       const b=document.createElement("button");b.type="button";b.className="btn";b.dataset.a="safecopy";b.textContent="Safe rules copy karein";b.style.cssText="width:100%;margin-top:10px";$("#err").insertAdjacentElement("afterend",b);
     }else $("#err").textContent="Could not load. Check the setup values, your internet, then sign in again."});
 }
@@ -634,11 +732,12 @@ function badge(){
   try{if(navigator.setAppBadge){n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}
 }
 function main(){
-  $("#app").innerHTML=`<header class="top"><h1>${LOGOA(38)}<span class="tt">Malik Sports<small>Owner desk · ${TL[tab]}</small></span></h1><div class="row g" style="gap:8px"><a class="ibtn" href="https://maliksports.github.io/Malik-Sports/" aria-label="View shop" title="Shop dekhein"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9a3 3 0 006 0 3 3 0 006 0 3 3 0 006 0"/></svg><span class="lbl">View shop</span></a><button class="ibtn" data-a="lock" aria-label="Lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><span class="lbl">Lock</span></button></div></header>
-  ${alertsHTML()}${rulesBanner()}
+  $("#app").innerHTML=`<header class="top"><h1>${LOGOA(38)}<span class="tt">Malik Sports<small>${ROLE==="helper"?"Helper desk":"Owner desk"} · ${TL[tab]}</small></span></h1><div class="row g" style="gap:8px"><a class="ibtn" href="https://maliksports.github.io/Malik-Sports/" aria-label="View shop" title="Shop dekhein"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9a3 3 0 006 0 3 3 0 006 0 3 3 0 006 0"/></svg><span class="lbl">View shop</span></a><button class="ibtn" data-a="lock" aria-label="Lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><span class="lbl">Lock</span></button></div></header>
+  ${alertsHTML()}${bkRemind()}${badNote()}${rulesBanner()}
   <nav class="tabs" aria-label="Main">${TABS.map(t=>`<button class="tab${tab===t?" on":""}" data-a="tab" data-v="${t}"${tab===t?' aria-current="page"':""}>${TI[t]}<span>${TL[t]}</span>${t==="orders"?'<span id="nb"></span>':""}</button>`).join("")}</nav>`+(tab==="orders"?ordersView():tab==="customers"?customersView():tab==="vouchers"?vouchersView():tab==="report"?reportView():tab==="settings"?settingsView():productsView())+`<p class="mute sm" style="text-align:center;margin:28px 0 0">Malik Controller · version ${esc(window.MS_VERSION||"")}</p>`;
   badge();
   rulesAuto();
+  alArm();
   splashOff();
 }
 /* ================= Round 4: customers, Excel (CSV) download, sale tool ================= */
@@ -707,7 +806,7 @@ function exportMembers(){
   l.forEach(r=>{const k=memK(r);rows.push([r.n,csvPhone(r.ph),r.c?new Date(r.c).toLocaleString("en-GB"):"",r.l?new Date(r.l).toLocaleString("en-GB"):"",Math.max(r.o,oc[k]||0),r.f,r.k])});
   downloadCSV("malik-sports-accounts-"+dayStamp()+".csv",rows);toast(l.length+" account(s) ki file ban gayi");
 }
-function memCard(){setTimeout(()=>memLoad(false),0);return `<div class="card" id="mem-card"><h2>Number se login (accounts)</h2><p class="mute sm" style="margin:-4px 0 10px">Jin customers ne shop mein apne number se Sign up kiya. Number ki SMS se tasdeeq nahi hoti, is liye usay sirf customer ka likha hua number samjhein.</p><div id="mem-box">${memHTML()}</div></div><h2 class="h2">Order dene wale customers</h2>`}
+function memCard(){if(ROLE==="helper")return "";setTimeout(()=>memLoad(false),0);return `<div class="card" id="mem-card"><h2>Number se login (accounts)</h2><p class="mute sm" style="margin:-4px 0 10px">Jin customers ne shop mein apne number se Sign up kiya. Number ki SMS se tasdeeq nahi hoti, is liye usay sirf customer ka likha hua number samjhein.</p><div id="mem-box">${memHTML()}</div></div><h2 class="h2">Order dene wale customers</h2>`}
 function customersView(){
   const all=custAll(),rp=all.filter(c=>c.live>1).length,tot=all.reduce((a,c)=>a+c.spent,0),ln=all.reduce((a,c)=>a+c.live,0);
   const stats=`<div class="stats" style="margin-bottom:12px">${statCard("Customers",all.length,"phone number ke hisaab se")}${statCard("Wapas aaye",rp,all.length?Math.round(rp/all.length*100)+"% customers":"")}${statCard("Kul kharch",money(tot),"cancel ke baghair")}${statCard("Average order",ln?money(tot/ln):"-","har order ka")}</div>`;
@@ -798,7 +897,10 @@ function stockMove(x,dir){
 }
 /* Changes an order's status in memory: stock, history line, status. Saving and e-mail are done by the caller. */
 function applyStatus(x,v){
-  if(v==="confirmed"&&!x.stockCut){if(stockMove(x,-1))x.stockCut=true}
+  if(ROLE==="helper"){
+    if(v==="confirmed"){if(x.stockCut)delete x.sp;else x.sp=1}
+    else if(v==="cancelled"){if(x.stockCut)x.sp=2;else delete x.sp}
+  }else if(v==="confirmed"&&!x.stockCut){if(stockMove(x,-1))x.stockCut=true}
   else if(v==="cancelled"&&x.stockCut){stockMove(x,1);delete x.stockCut}
   x.status=v;x.hist=(x.hist||[]).concat([{s:v,t:Date.now()}]).slice(-20);
 }
@@ -925,9 +1027,9 @@ function reportView(){
   return `<div class="stats">${stat("Orders",all.length,pending.length+" waiting for confirmation")}${stat("Sales",money(tot(live)),"cancel/return ke baghair")}${stat("Delivered",money(tot(delivered)),delivered.length+" orders")}${stat("Average order",money(avg),disc?money(disc)+" given as vouchers":"")}</div>
   <div class="card" style="margin-top:12px"><h2>Last 7 days</h2><div class="mute sm">Bar height is sales. The number on top is orders.</div><div class="bars">${bars}</div></div>
   <div class="card"><h2>Best sellers</h2>${top.length?top.map(([n,v])=>`<div style="margin-bottom:10px"><div class="row g"><span>${esc(n)}</span><b>${v.q} sold</b></div><div class="meter"><i style="width:${Math.round(v.q/topMax*100)}%"></i></div><div class="mute sm">${money(v.r)}</div></div>`).join(""):`<p class="mute">Nothing sold yet.</p>`}</div>
-  ${profitCard(live)}${cityCard(live)}
+  ${profitCard(live)}${cityCard(live)}${funnelCard()}
   <div class="card"><h2>Orders by status</h2><div class="acts" style="margin-top:0">${st}</div><h2 class="h2">Payment methods</h2><div class="acts" style="margin-top:0">${Object.entries(pay).map(([k,v])=>`<span class="badge">${esc(k)} ${v}</span>`).join(" ")||`<span class="mute">None yet</span>`}</div></div>
-  <button class="btn" data-a="wasum" style="width:100%;margin-bottom:8px">Aaj ka khulasa WhatsApp par bhejein</button><button class="btn pri" data-a="csv" style="width:100%">Download all orders (CSV)</button><button class="btn" data-a="backup" style="width:100%;margin-top:8px">Backup download karein (sab data)</button><p class="mute sm" style="margin:8px 0 0">Backup file mein products, vouchers aur orders hain. Zaroorat par Firebase Console mein Realtime Database, teen nuqtay, <b>Import JSON</b> se wapas daal sakte hain. Har hafte ek baar download kar lein.</p>`;
+  <button class="btn" data-a="wasum" style="width:100%;margin-bottom:8px">Aaj ka khulasa WhatsApp par bhejein</button><button class="btn pri" data-a="csv" style="width:100%">Download all orders (CSV)</button><button class="btn" data-a="backup" style="width:100%;margin-top:8px">Backup download karein (sab data)</button><p class="mute sm" style="margin:8px 0 0">Backup file mein products, vouchers, orders, photos, settings aur shop screen ka design hain. Wapas laane ke liye <b>Settings, Backup se wapas laana (Restore)</b> use karein (ya Firebase Console, Realtime Database, teen nuqtay, <b>Import JSON</b>). Har hafte ek baar download kar lein, app yaad bhi dilata hai.</p>`;
 }
 function csvDownload(){
   const o=rd("ms-orders-pk",[]);if(!o.length){toast("No orders to download yet");return}
@@ -982,6 +1084,221 @@ function alertsHTML(){
   <div class="sm mute" id="alert-status" style="margin-top:12px">${alertChecks()}</div>
   <p class="mute sm" style="margin:10px 0 0">Notification mein sirf order number aur raqam jata hai. Naam, pata ya phone number nahi.</p></div>`;
 }
+/* ================= Round 8: safety (restore, backup reminder, auto-lock), helper login, funnel ================= */
+const OWNER_ONLY=/^(odel|odel-go|backup|bk-now|bk-snooze|rs-.*|mreset.*|mdel.*|shopedit|setsave|safecopy|hp-.*|fn-.*)$/;
+const dayN=d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+function setRole(r){
+  ROLE=r==="helper"?"helper":"owner";window.msRole=ROLE;
+  TABS=ROLE==="helper"?["orders","customers"]:TABS_ALL.slice();
+  if(!TABS.includes(tab))tab="orders";
+  document.body.classList.toggle("helper",ROLE==="helper");
+}
+/* ---- stock for orders that a helper confirmed or cancelled: a helper cannot change products, so the owner's app does it ---- */
+function stockSync(){
+  if(ROLE==="helper")return;
+  const all=rd("ms-orders-pk",[]);let ch=false;
+  all.forEach(x=>{
+    if(!x.sp)return;
+    if(x.sp===1){if((x.status==="confirmed"||x.status==="dispatched"||x.status==="delivered")&&!x.stockCut){if(stockMove(x,-1))x.stockCut=true}}
+    else if(x.sp===2){if((x.status==="cancelled"||x.status==="returned"||x.status==="refunded")&&x.stockCut){stockMove(x,1);delete x.stockCut}}
+    delete x.sp;ch=true;
+  });
+  if(ch)wr("ms-orders-pk",all);
+}
+/* ---- auto-lock ---- */
+const AL_K="ms-autolock",LA_K="ms-lastact";
+const alMin=()=>{try{const v=localStorage.getItem(AL_K);if(v===null)return ROLE==="helper"?15:0;return Math.max(0,Math.min(240,+v||0))}catch(e){return 0}};
+let alLast=Date.now(),alT=0,alSaved=0;
+function alArm(){clearTimeout(alT);const m=alMin();if(!m||!ok())return;alT=setTimeout(alCheck,Math.max(1000,m*6e4-(Date.now()-alLast)+300))}
+function alCheck(){
+  const m=alMin();if(!m||!ok())return;
+  if(Date.now()-alLast>=m*6e4){
+    if($("#install-sheet")||window.msBusy){alLast=Date.now()-m*6e4+3e4;alArm();return}
+    doLock();const e=$("#err");if(e)e.textContent="Kuch der kaam na karne ki wajah se app apne aap lock ho gaya. Dobara login karein."
+  }else alArm();
+}
+function alTouch(){
+  alLast=Date.now();
+  if(alLast-alSaved>15000&&ok()){alSaved=alLast;try{msStore.setItem(LA_K,String(alLast))}catch(e){}}
+}
+["pointerdown","keydown","touchstart","scroll","wheel"].forEach(n=>document.addEventListener(n,alTouch,{passive:true,capture:true}));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)alCheck()});
+/* The installed app keeps you signed in. If auto-lock is on and the app was closed for longer than the chosen time, ask for the password again. */
+function alExpired(){
+  try{const m=alMin(),la=+msStore.getItem(LA_K)||0;return !!(m&&la&&Date.now()-la>=m*6e4)}catch(e){return false}
+}
+function doLock(){
+  flushUndo();clearTimeout(alT);if(window.msOut)window.msOut();
+  [sessionStorage,localStorage].forEach(x=>{try{x.removeItem("ms-admin-ok");x.removeItem("ms-fb");x.removeItem("ms-role");x.removeItem(LA_K)}catch(e){}});
+  setRole("owner");lock();
+}
+const lockCard=()=>{
+  const v=localStorage.getItem(AL_K),m=v===null?0:alMin(),opts=[[0,"Band (apne aap lock nahi hoga)"],[5,"5 minute"],[15,"15 minute"],[30,"30 minute"],[60,"1 ghanta"]];
+  return `<div class="card"><h2>Apne aap lock</h2><p class="mute sm" style="margin:-4px 0 10px">Agar is device par aap kuch der kuch na karein to admin apne aap lock ho jayega aur dobara email/password poochega. Ye setting sirf <b>is device</b> ki hai. Band hone ke baad bhi (installed app) ye waqt gina jata hai.</p><label for="al-sel">Lock hone ka waqt<select id="al-sel">${opts.map(o=>`<option value="${o[0]}"${o[0]===m?" selected":""}>${o[1]}</option>`).join("")}</select></label></div>`;
+};
+document.addEventListener("change",e=>{
+  if(e.target&&e.target.id==="al-sel"){try{localStorage.setItem(AL_K,String(+e.target.value||0))}catch(x){}alLast=Date.now();alArm();toast(+e.target.value?"Auto-lock: "+e.target.options[e.target.selectedIndex].text:"Auto-lock band")}
+});
+/* ---- backup: build, download, weekly reminder ---- */
+async function buildBackup(prog){
+  let fresh=true;try{await msPull(true)}catch(e){fresh=false}
+  const bk=await msBackupX(),ids=Array.from(usedIds(rd("ms-products-pk",[])));
+  if(ids.length){bk.pth={};bk.pimg={};let n=0;for(let i=0;i<ids.length;i+=6){await Promise.all(ids.slice(i,i+6).map(async id=>{const f=await msImg.get("f",id),th=await msImg.get("t",id);if(f)bk.pimg[id]=f;if(th)bk.pth[id]=th;n++}));if(prog)prog("Photos le raha hoon "+n+"/"+ids.length+"…")}}
+  return{bk,fresh};
+}
+function dlJSON(name,obj){const b=new Blob([JSON.stringify(obj)],{type:"application/json"}),l=document.createElement("a");l.href=URL.createObjectURL(b);l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),4000)}
+function bkRun(t){
+  const lab=t.textContent;t.disabled=true;t.textContent="Backup ban raha hai…";
+  buildBackup(m=>{t.textContent=m}).then(r=>{
+    dlJSON("malik-sports-backup-"+new Date().toISOString().slice(0,10)+".json",r.bk);
+    try{localStorage.setItem("ms-bk-last",String(Date.now()))}catch(e){}
+    toast(r.fresh?"Backup file download ho gayi":"Internet nahi tha: backup phone ke aakhri data se bani");main();
+  },()=>{toast("Backup nahi ban saka");t.disabled=false;t.textContent=lab});
+}
+function badNote(){
+  const n=window.msBadOrders|0;if(!n||ROLE==="helper")return "";
+  return `<div class="card" style="box-shadow:inset 0 0 0 1px #ffb74d"><b style="color:#ffb74d">${n} adhoora/ajeeb order chhupa diya</b><p class="mute sm" style="margin:6px 0 0">Database mein ${n} aisi entry hai jo shop ke order jaisi nahi (adhoori ya kisi ne bahar se likhi). Wo yahan nahi dikhai jati aur report mein nahi gini jati. Asli orders par koi asar nahi.</p></div>`;
+}
+function bkRemind(){
+  if(ROLE==="helper"||!rd("ms-orders-pk",[]).length)return "";
+  let last=0,snz=0;try{last=+localStorage.getItem("ms-bk-last")||0;snz=+localStorage.getItem("ms-bk-snz")||0}catch(e){}
+  const now=Date.now();if(now<snz||(last&&now-last<6048e5))return "";
+  const d=last?Math.floor((now-last)/864e5):0;
+  return `<div class="card" id="bk-card" style="box-shadow:inset 0 0 0 1px var(--acc)"><b>Backup ka waqt ho gaya</b><p class="mute sm" style="margin:6px 0 8px">${last?"Aakhri backup "+d+" din pehle liya tha.":"Abhi tak is device se koi backup nahi liya."} Ek file download kar lein: products, orders, photos sab us mein hain.</p><div class="acts" style="margin:0"><button class="btn pri" data-a="bk-now">Backup download karein</button><button class="btn" data-a="bk-snooze">Kal yaad dilayein</button></div></div>`;
+}
+/* ---- restore ---- */
+let RS=null;
+const rsOID=/^MS-[A-Z0-9]{3,10}$/,rsK24=/^[a-z0-9_]{1,24}$/,rsK40=/^[a-z0-9_]{1,40}$/,rsIMG=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
+function rsClean(j){
+  if(!j||typeof j!=="object"||Array.isArray(j))return null;
+  const o={},n={pr:0,vo:0,or:0,se:0,ds:0,ph:0},isO=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
+  const parse=s=>{try{return JSON.parse(s)}catch(e){return undefined}};
+  if(typeof j.products==="string"&&j.products.length<8e6){const x=parse(j.products);if(Array.isArray(x)){o.products=j.products;n.pr=x.length}}
+  if(typeof j.vouchers==="string"&&j.vouchers.length<2e6){const x=parse(j.vouchers);if(Array.isArray(x)){o.vouchers=j.vouchers;n.vo=x.length}}
+  if(typeof j.settings==="string"&&j.settings.length<4000&&isO(parse(j.settings))){o.settings=j.settings;n.se=1}
+  if(typeof j.costs==="string"&&j.costs.length<20000&&(x=>x!==undefined&&x!==null&&typeof x==="object")(parse(j.costs))){o.costs=j.costs;n.se=1}
+  if(typeof j.content==="string"&&j.content.length<12000&&isO(parse(j.content))){o.content=j.content;n.ds=1}
+  if(isO(j.orders)){o.orders={};Object.keys(j.orders).forEach(id=>{const s=j.orders[id];if(rsOID.test(id)&&typeof s==="string"&&s.length<9000){const x=parse(s);if(isO(x)&&x.id===id)o.orders[id]=s}});n.or=Object.keys(o.orders).length}
+  if(isO(j.track)){o.track={};Object.keys(j.track).forEach(id=>{const t=j.track[id];if(!rsOID.test(id)||!isO(t))return;const r={};let good=true;[["s",20],["h",30],["t",40],["c",40],["n",40]].forEach(([k,L])=>{if(t[k]===undefined)return;if(typeof t[k]==="string"&&t[k].length<L)r[k]=t[k];else good=false});if(good&&r.s&&r.h&&r.t)o.track[id]=r})}
+  const imgs=(src,kre,max)=>{const r={};if(isO(src))Object.keys(src).forEach(k=>{const v=src[k];if(kre.test(k)&&typeof v==="string"&&v.length<max&&rsIMG.test(v))r[k]=v});return r};
+  o.cimg=imgs(j.cimg,rsK24,260000);o.pth=imgs(j.pth,rsK40,60000);o.pimg=imgs(j.pimg,rsK40,330000);
+  n.ph=Object.keys(o.pth).length+Object.keys(o.pimg).length;n.ds+=Object.keys(o.cimg).length;
+  if(!(n.pr||n.vo||n.or||n.se||n.ds||n.ph))return null;
+  return{bk:o,n};
+}
+function restoreCard(){
+  return `<div class="card" id="rs-card"><h2>Backup se wapas laana (Restore)</h2><p class="mute sm" style="margin:-4px 0 10px">Report mein se download ki hui backup file yahan se wapas daal sakte hain (Firebase Console ki zaroorat nahi). Restore se pehle aap ki <b>mojooda</b> backup apne aap download ho jati hai, aur aap se email/password poochha jata hai.</p><div class="acts" style="margin:0"><button class="btn" data-a="rs-pick">Backup file chunein…</button></div><input type="file" id="rs-file" accept=".json,application/json" hidden></div>`;
+}
+document.addEventListener("change",e=>{
+  const f=e.target&&e.target.id==="rs-file"&&e.target.files&&e.target.files[0];if(!f)return;
+  if(ROLE==="helper")return;
+  if(f.size>60e6){toast("File bohat bari hai (60 MB se zyada)");e.target.value="";return}
+  const r=new FileReader();
+  r.onload=()=>{
+    let j=null;try{j=JSON.parse(String(r.result))}catch(x){}
+    const c=rsClean(j);e.target.value="";
+    if(!c){sheet(`<p style="margin:0">Ye file Malik Sports ki backup nahi lagti, ya khali hai. Report mein "Backup download karein" wali file chunein.</p>`,"File samajh nahi aayi");return}
+    const have=new Set(rd("ms-orders-pk",[]).map(o=>o.id)),fresh=Object.keys(c.bk.orders||{}).filter(id=>!have.has(id)).length;
+    RS={bk:c.bk,n:c.n,fresh};rsSheet();
+  };
+  r.onerror=()=>toast("File parh nahi saka");
+  r.readAsText(f);
+});
+function rsSheet(){
+  const {n,fresh}=RS,row=(k,on,txt,sub)=>on?`<label class="chkrow" style="margin:6px 0"><input type="checkbox" class="rs-o" data-k="${k}" checked><span>${txt}<br><small class="mute">${sub}</small></span></label>`:"";
+  sheet(`<p style="margin:0 0 6px">File mein: <b>${n.pr}</b> products, <b>${n.vo}</b> vouchers, <b>${n.or}</b> orders, <b>${n.ph}</b> photos${n.ds?", shop screen ka design":""}.</p>`
+    +row("pr",n.pr,"Products",`Mojooda list is file wali list se badal jayegi`)+row("vo",n.vo,"Vouchers","Mojooda vouchers is file wale ban jayenge")+row("se",n.se,"Settings aur costs","Mojooda settings badal jayengi")
+    +row("ds",n.ds,"Shop screen ka design (pattiyan, rang, tasveerein)","Mojooda design badal jayega")+row("ph",n.ph,"Product photos","File ki photos wapas lagengi")
+    +row("or",n.or,`Orders: sirf wo jo ab nahi hain (<b>${fresh}</b> naye)`,"Jo order pehle se hain unhein haath nahi lagaya jata, is liye naye status wapas purane nahi hote")
+    +`<p class="mute sm" style="margin:10px 0 8px">Customers ke accounts, PIN aur helpers wapas nahi aate (ye jaan boojh kar hai, taake purane access wapas na khulen).</p><p style="margin:0 0 10px">Pakki tasdeeq ke liye apne admin login ka <b>Email</b> aur <b>Password</b> dalein.</p><label for="dem">Email<input id="dem" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"></label><label for="dpw" style="margin-top:10px">Password<input id="dpw" type="password" autocomplete="current-password"></label><div id="derr" class="err" role="alert"></div>`,
+    "Backup restore karein?",`<div class="dlg-acts"><button class="btn pri" data-a="rs-go">Restore karein</button><button class="btn" data-a="sheet-close">Nahi</button></div>`);
+  setTimeout(()=>{const e=$("#dem");if(e)e.focus()},60);
+}
+function rsGo(t){
+  const em=($("#dem")||{}).value,pw=($("#dpw")||{}).value,er=$("#derr");
+  if(!RS)return;if(!em||!pw){er.textContent="Email aur password dono dalein.";return}
+  const opt={};document.querySelectorAll(".rs-o").forEach(c=>{opt[c.dataset.k]=c.checked});
+  if(!Object.values(opt).some(Boolean)){er.textContent="Kam az kam ek cheez chunein.";return}
+  const lab=t.textContent,back=m=>{t.disabled=false;t.textContent=lab;er.textContent=m};
+  t.disabled=true;t.textContent="Check ho raha hai…";er.textContent="";window.msBusy=true;
+  let stage=0;
+  msVerify(em.trim(),pw).then(()=>{stage=1;t.textContent="Pehle ki backup ban rahi hai…";return buildBackup(m=>{t.textContent=m})})
+  .then(r=>{stage=2;dlJSON("malik-sports-restore-se-pehle-"+new Date().toISOString().slice(0,10)+".json",r.bk);try{localStorage.setItem("ms-bk-last",String(Date.now()))}catch(e){}
+    if(!r.fresh)throw new Error("offline");
+    t.textContent="Restore ho raha hai…";return msRestore(RS.bk,opt,(d,tot)=>{t.textContent="Restore ho raha hai "+d+"/"+tot+"…"})})
+  .then(res=>{stage=3;return msPull(true).catch(()=>{}).then(()=>res)})
+  .then(res=>{
+    window.msBusy=false;RS=null;mem=null;hpList=null;fnData=null;main();
+    sheet(res.failed?`<p style="margin:0 0 8px"><b>${res.done}</b> cheezein wapas lag gayin, <b>${res.failed}</b> nahi lagin${/40[13]/.test(res.err)?" (Firebase rules naye chahiye: Settings, Security, Rules copy karein, Publish)":""}.</p><p class="mute sm" style="margin:0">Aap ki purani backup pehle hi download ho chuki hai. Dobara koshish kar sakte hain.</p>`:`<p style="margin:0 0 8px"><b>${res.done}</b> cheezein wapas lag gayin. Shop ab backup wale data par chal rahi hai.</p><p class="mute sm" style="margin:0">Restore se pehle ki aap ki backup bhi download ho gayi hai, kahin sambhal kar rakhein.</p>`,res.failed?"Restore adhoora raha":"Restore ho gaya");
+  },x=>{
+    window.msBusy=false;const m=x&&x.message;
+    back(stage>=2&&m==="offline"?"Internet nahi hai, restore nahi hua. Pehle ki backup download ho chuki hai.":stage===1?"Pehle ki backup nahi ban saki, is liye restore nahi kiya (aap ka data safe hai).":stage>=2?"Restore beech mein ruk gaya. Internet check karke dobara koshish karein.":m==="login"?"Email ya password ghalat hai. Kuch nahi badla.":m==="many"?"Bohat zyada koshishein ho gayin. Thori der baad dobara koshish karein.":m==="setup"?"Setup values admin.html ke upar missing hain.":"Internet ka masla hai. Check karke dobara koshish karein.");
+  });
+}
+/* ---- helper (staff) login ---- */
+let hpList=null,hpErr="",hpBusy=false;
+function hpLoad(force){
+  if(hpBusy||(hpList&&!force)||ROLE==="helper")return;hpBusy=true;
+  msHelpers().then(o=>{const l=[];if(o&&typeof o==="object")Object.keys(o).forEach(u=>{try{const v=JSON.parse(o[u]);if(v&&typeof v==="object")l.push({u,n:String(v.n||"").slice(0,40),e:String(v.e||"").slice(0,80),t:+v.t||0})}catch(e){}});hpList=l;hpErr=""},e=>{hpList=[];hpErr=String(e&&e.message||"fail")}).then(()=>{hpBusy=false;const b=$("#hp-box");if(b)b.innerHTML=hpHTML()});
+}
+function hpHTML(){
+  if(!hpList)return `<p class="mute sm">Load ho raha hai…</p>`;
+  if(hpErr)return `<p class="mute sm">${/^40[13]$/.test(hpErr)?"Helper ke liye naye Firebase rules chahiye. Neeche Security card se \"Rules copy karein\", Firebase mein paste kar ke Publish karein.":"List load nahi hui. Internet check karke \"Dobara dekhein\" dabayein."}</p><div class="acts"><button class="btn" data-a="hp-reload">Dobara dekhein</button></div>`;
+  return (hpList.length?hpList.map(h=>`<div class="card" style="margin:0 0 8px"><div class="row"><div style="min-width:0"><b>${esc(h.n||"-")}</b><div class="mute sm">${esc(h.e)}</div></div><button class="btn bad" data-a="hp-del" data-id="${esc(h.u)}">Hatayein</button></div></div>`).join(""):`<p class="mute sm">Abhi koi helper nahi.</p>`)+`<div class="acts" style="margin-top:8px"><button class="btn pri" data-a="hp-add">Naya helper banayein</button></div>`;
+}
+function helperCard(){
+  setTimeout(()=>hpLoad(false),0);
+  return `<div class="card" id="hp-card"><h2>Helper (staff) login</h2><p class="mute sm" style="margin:-4px 0 10px">Apne kisi saathi ko alag email/password dein. Wo isi admin page par login kar ke sirf <b>Orders</b> aur <b>Customers</b> dekh sakta hai, order ka status badal sakta hai, WhatsApp/slip bhej sakta hai. Wo <b>products, price, vouchers, settings, costs, report, backup nahi dekh sakta</b> aur order delete nahi kar sakta. Jab chahein "Hatayein" se uska access foran band kar dein.</p><div id="hp-box">${hpHTML()}</div></div>`;
+}
+function hpAddSheet(){
+  sheet(`<p style="margin:0 0 10px">Helper ka naam aur login email/password likhein (password kam az kam 6 harf). Phir apna admin <b>Email aur Password</b> dalein.</p><label for="hn">Helper ka naam<input id="hn" maxlength="40" autocomplete="off"></label><label for="he" style="margin-top:10px">Helper ka email<input id="he" type="email" inputmode="email" autocapitalize="none" spellcheck="false" autocomplete="off"></label><label for="hpw" style="margin-top:10px">Helper ka password<input id="hpw" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"></label><hr style="border:0;border-top:1px solid var(--line,#2a3a30);margin:14px 0"><label for="dem">Aap ka (owner) email<input id="dem" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"></label><label for="dpw" style="margin-top:10px">Aap ka (owner) password<input id="dpw" type="password" autocomplete="current-password"></label><div id="derr" class="err" role="alert"></div>`,
+    "Naya helper",`<div class="dlg-acts"><button class="btn pri" data-a="hp-add-go">Helper banayein</button><button class="btn" data-a="sheet-close">Nahi</button></div>`);
+  setTimeout(()=>{const e=$("#hn");if(e)e.focus()},60);
+}
+function hpAddGo(t){
+  const name=($("#hn")||{}).value.trim(),he=($("#he")||{}).value.trim().toLowerCase(),hp=($("#hpw")||{}).value,em=($("#dem")||{}).value,pw=($("#dpw")||{}).value,er=$("#derr");
+  if(!name){er.textContent="Helper ka naam likhein.";return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(he)){er.textContent="Helper ka email theek likhein.";return}
+  if(hp.length<6){er.textContent="Helper ka password kam az kam 6 harf ka ho.";return}
+  if(!em||!pw){er.textContent="Apna email aur password dono dalein.";return}
+  const lab=t.textContent,back=m=>{t.disabled=false;t.textContent=lab;er.textContent=m};
+  t.disabled=true;t.textContent="Check ho raha hai…";er.textContent="";let verified=false;
+  msVerify(em.trim(),pw).then(()=>{verified=true;t.textContent="Helper ban raha hai…";return msHelperAdd(name,he,hp)}).then(()=>{
+    hpLoad(true);const b=$("#hp-box");if(b)b.innerHTML=hpHTML();
+    const addr=location.href.split("#")[0].split("?")[0],txt="Malik Sports admin (helper)\nPage: "+addr+"\nEmail: "+he+"\nPassword: "+hp+"\n(Ye sirf aap ke liye hai, kisi ko na batayein.)";
+    sheet(`<p style="margin:0 0 8px"><b>${esc(name)}</b> ka helper login ban gaya. Ye details sirf usi ko bhejein:</p><code style="display:block;white-space:pre-wrap;word-break:break-all;font-size:12px;margin:8px 0">${esc(txt)}</code><p class="mute sm" style="margin:0">Helper ko sirf Orders aur Customers nazar aayenge. Agar wo kabhi password bhool jaye to usay "Forgot password" se email ke zariye naya password mil jata hai.</p>`,"Helper tayyar hai",
+      `<div class="dlg-acts"><a class="btn pri" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">WhatsApp par bhejein</a><button class="btn" data-a="hp-copy" data-id="${esc(btoa(unescape(encodeURIComponent(txt))))}">Copy karein</button><button class="btn" data-a="sheet-close">Band karein</button></div>`);
+  },x=>{
+    const m=x&&x.message;
+    back(verified?(m==="exists"?"Ye email pehle se bana hua hai aur password alag hai. Koi doosra email chunein.":m==="self"?"Ye aap ka apna email hai. Helper ke liye alag email chunein.":m==="weak"?"Helper ka password kamzor hai (kam az kam 6 harf).":m==="email"?"Helper ka email theek nahi.":m==="off"?"Firebase mein Email/Password login band hai.":/^40[13]$/.test(String(m))?"Firebase ke naye rules publish karna baqi hain (Settings, Security).":m==="many"?"Bohat zyada koshishein. Thori der baad dobara koshish karein.":"Helper nahi ban saka. Internet check karke dobara koshish karein."):m==="login"?"Aap ka email ya password ghalat hai.":m==="many"?"Bohat zyada koshishein ho gayin. Thori der baad dobara koshish karein.":m==="setup"?"Setup values admin.html ke upar missing hain.":"Internet ka masla hai. Check karke dobara koshish karein.");
+  });
+}
+/* ---- funnel (visitor counters) ---- */
+let fnData=null,fnErr="",fnBusy=false;
+const FN=[["v","Shop par aaye","visit"],["p","Product dekha","product page khola"],["a","Cart mein dala","add / buy dabaya"],["c","Checkout kholi","order form tak pahunche"],["o","Order diya","order lag gaya"]];
+function fnLoad(force){
+  if(fnBusy||(fnData&&!force))return;fnBusy=true;
+  msStats().then(o=>{fnData=o&&typeof o==="object"?o:{};fnErr=""},e=>{fnData={};fnErr=String(e&&e.message||"fail")}).then(()=>{fnBusy=false;const b=$("#fn-box");if(b)b.innerHTML=fnHTML()});
+}
+function fnSum(days){
+  const s={v:0,p:0,a:0,c:0,o:0},now=new Date();now.setHours(12,0,0,0);
+  for(let i=0;i<days;i++){const d=new Date(now);d.setDate(d.getDate()-i);const r=(fnData||{})[String(dayN(d))];if(r&&typeof r==="object")FN.forEach(f=>{s[f[0]]+=Math.max(0,+r[f[0]]||0)})}
+  return s;
+}
+function fnHTML(){
+  if(!fnData)return `<p class="mute sm">Load ho raha hai…</p>`;
+  if(fnErr)return `<p class="mute sm">${/^40[13]$/.test(fnErr)?"Ye ginti dekhne ke liye naye Firebase rules chahiye (Settings, Security, Rules copy karein, Publish).":"Load nahi hua. Internet check karein."}</p><div class="acts"><button class="btn" data-a="fn-reload">Dobara dekhein</button></div>`;
+  const blk=(days,lab)=>{
+    const s=fnSum(days),base=Math.max(s.v,1);
+    return `<h2 class="h2" style="margin-top:12px">${lab}</h2>`+(s.v||s.p||s.a||s.c||s.o?FN.map(f=>`<div style="margin-bottom:8px"><div class="row g"><span>${f[1]} <small class="mute">(${f[2]})</small></span><b>${s[f[0]]}</b></div><div class="meter"><i style="width:${Math.min(100,Math.round(s[f[0]]/base*100))}%"></i></div></div>`).join("")+`<p class="mute sm" style="margin:0">${s.v?`${Math.round(s.o/s.v*1000)/10}% visitors ne order diya`:""}</p>`:`<p class="mute sm">Is muddat mein abhi koi ginti nahi.</p>`);
+  };
+  return blk(1,"Aaj")+blk(7,"Aakhri 7 din")+`<p class="mute sm" style="margin:10px 0 0">Ye andaza hai: shop khulne par (har browser session mein ek baar) ek visit ginta hai, kisi ka naam ya number nahi. Ek hi insaan kai baar aaye to kai visit ginte hain.</p>`;
+}
+function funnelCard(){
+  if(ROLE==="helper")return "";
+  setTimeout(()=>fnLoad(false),0);
+  return `<div class="card" id="fn-card"><div class="row"><h2 style="margin:0">Shop par kya ho raha hai (funnel)</h2><button class="btn" data-a="fn-reload" style="padding:6px 12px;font-size:13px">Naya</button></div><div id="fn-box">${fnHTML()}</div></div>`;
+}
 /* ================= Round 5: many photos per product, cover, paging, migration, rules ================= */
 const MAXPH=8;
 const newId=()=>"i"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -1007,11 +1324,11 @@ const plistHTML=()=>{const P=rd("ms-products-pk",[]),l=P.filter(pMatch),sh=l.sli
 const legacyList=P=>P.filter(p=>!(p.pi&&p.pi.length)&&typeof p.img==="string"&&p.img.indexOf("data:image/")===0);
 const migCard=P=>{const n=legacyList(P).length;return n?`<div class="card" style="box-shadow:inset 0 0 0 1px var(--acc)"><h2>Purani photos naye tareeke par</h2><p class="mute sm" style="margin:-4px 0 10px"><b>${n}</b> product ki photo purane tareeke se save hai. Is se shop bhari ho jati hai aur 60-80 products ke baad jagah khatam ho jati hai. "Abhi badlein" dabayein: photos alag jagah chali jayengi, shop tez hogi aur hazaron products ban sakenge. Pehle Settings → Security mein naye rules publish karein.</p><button class="btn pri" data-a="migrate">Abhi badlein</button><div id="mig-st" class="sm" style="margin-top:8px"></div></div>`:""};
 const copyTxt=(v,okm)=>{const done=()=>toast(okm);const fb=()=>{const x=document.createElement("textarea");x.value=v;x.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(x);x.select();try{document.execCommand("copy");done()}catch(e){toast("Copy nahi ho saka")}x.remove()};try{navigator.clipboard.writeText(v).then(done,fb)}catch(e){fb()}};
-const RULES_OBJ={"rules":{"products":{".read":true,".write":"auth != null && auth.uid === '__OWNER__'"},"settings":{".read":true,".write":"auth != null && auth.uid === '__OWNER__'",".validate":"newData.isString() && newData.val().length < 4000"},"costs":{".read":"auth != null && auth.uid === '__OWNER__'",".write":"auth != null && auth.uid === '__OWNER__'",".validate":"newData.isString() && newData.val().length < 20000"},"content":{".read":true,".write":"auth != null && auth.uid === '__OWNER__'",".validate":"newData.isString() && newData.val().length < 12000"},"cimg":{"$k":{".read":true,".write":"auth != null && auth.uid === '__OWNER__'",".validate":"$k.matches(/^[a-z0-9_]{1,24}$/) && newData.isString() && newData.val().length < 260000 && newData.val().beginsWith('data:image/')"}},"pth":{"$k":{".read":true,".write":"auth != null && auth.uid === '__OWNER__'",".validate":"$k.matches(/^[a-z0-9_]{1,40}$/) && newData.isString() && newData.val().length < 60000 && newData.val().beginsWith('data:image/')"}},"pimg":{"$k":{".read":true,".write":"auth != null && auth.uid === '__OWNER__'",".validate":"$k.matches(/^[a-z0-9_]{1,40}$/) && newData.isString() && newData.val().length < 330000 && newData.val().beginsWith('data:image/')"}},"meta":{".read":true,".write":"auth != null && auth.uid === '__OWNER__'","pv":{".validate":"newData.isString() && newData.val().length < 20"},"$other":{".validate":false}},"vouchers":{".read":"auth != null && auth.uid === '__OWNER__'",".write":"auth != null && auth.uid === '__OWNER__'"},"vcheck":{"$h":{".read":true,".write":"auth != null && auth.uid === '__OWNER__'",".validate":"newData.isString() && newData.val().length < 1500 && $h.matches(/^[0-9a-f]{64}$/)"}},"orders":{".read":"auth != null && auth.uid === '__OWNER__'","$id":{".write":"(auth != null && auth.uid === '__OWNER__') || !data.exists()",".validate":"$id.matches(/^MS-[A-Z0-9]{3,10}$/) && newData.isString() && newData.val().length < 9000"}},"track":{"$id":{".read":true,".write":"(auth != null && auth.uid === '__OWNER__') || !data.exists()",".validate":"$id.matches(/^MS-[A-Z0-9]{3,10}$/) && newData.hasChildren(['s','h','t'])","s":{".validate":"newData.isString() && newData.val().length < 20"},"h":{".validate":"newData.isString() && newData.val().length < 30"},"t":{".validate":"newData.isString() && newData.val().length < 40"},"c":{".validate":"newData.isString() && newData.val().length < 40"},"n":{".validate":"newData.isString() && newData.val().length < 40"},"$other":{".validate":false}}},"users":{"$uid":{".read":"auth != null && auth.uid === $uid",".write":"auth != null && (auth.uid === $uid || auth.uid === '__OWNER__')",".validate":"newData.hasChildren()","p":{".validate":"newData.isString() && newData.val().length < 1500"},"f":{".validate":"newData.isString() && newData.val().length < 8000"},"c":{".validate":"newData.isString() && newData.val().length < 8000"},"o":{".validate":"newData.isString() && newData.val().length < 40000"},"d":{".validate":"newData.isString() && newData.val().length < 30000"},"$other":{".validate":false}}},"members":{".read":"auth != null && auth.uid === '__OWNER__'","$uid":{".read":"auth != null && auth.uid === $uid",".write":"auth != null && (auth.uid === $uid || auth.uid === '__OWNER__')",".validate":"newData.isString() && newData.val().length < 900"}},"ver":{"$p":{".read":true,".write":"auth != null && auth.uid === '__OWNER__'",".validate":"newData.isNumber() && newData.val() > 0 && newData.val() < 100000"}},"rtok":{"$p":{".read":true,".write":"auth != null && (auth.uid === '__OWNER__' || !newData.exists())",".validate":"newData.isString() && newData.val().length == 64"}}}};
-const safeRules=()=>{const o=JSON.parse(JSON.stringify(RULES_OBJ));o.rules.members[".read"]=false;o.rules.members.$uid[".write"]="auth != null && auth.uid === $uid";o.rules.users.$uid[".write"]="auth != null && auth.uid === $uid";o.rules.ver.$p[".write"]=false;o.rules.rtok.$p[".write"]=false;return JSON.stringify(o,null,2).split("auth != null && auth.uid === '__OWNER__'").join("auth != null")};
+const RULES_OBJ={"rules":{"products":{".read":true,".write":"auth != null && auth.uid === '__OWNER__'"},"settings":{".read":true,".write":"auth != null && auth.uid === '__OWNER__'",".validate":"newData.isString() && newData.val().length < 4000"},"costs":{".read":"auth != null && auth.uid === '__OWNER__'",".write":"auth != null && auth.uid === '__OWNER__'",".validate":"newData.isString() && newData.val().length < 20000"},"content":{".read":true,".write":"auth != null && auth.uid === '__OWNER__'",".validate":"newData.isString() && newData.val().length < 12000"},"cimg":{"$k":{".read":true,".write":"auth != null && auth.uid === '__OWNER__'",".validate":"$k.matches(/^[a-z0-9_]{1,24}$/) && newData.isString() && newData.val().length < 260000 && newData.val().beginsWith('data:image/')"}},"pth":{"$k":{".read":true,".write":"auth != null && auth.uid === '__OWNER__'",".validate":"$k.matches(/^[a-z0-9_]{1,40}$/) && newData.isString() && newData.val().length < 60000 && newData.val().beginsWith('data:image/')"}},"pimg":{"$k":{".read":true,".write":"auth != null && auth.uid === '__OWNER__'",".validate":"$k.matches(/^[a-z0-9_]{1,40}$/) && newData.isString() && newData.val().length < 330000 && newData.val().beginsWith('data:image/')"}},"meta":{".read":true,".write":"auth != null && auth.uid === '__OWNER__'","pv":{".validate":"newData.isString() && newData.val().length < 20"},"$other":{".validate":false}},"vouchers":{".read":"auth != null && auth.uid === '__OWNER__'",".write":"auth != null && auth.uid === '__OWNER__'"},"vcheck":{"$h":{".read":true,".write":"auth != null && auth.uid === '__OWNER__'",".validate":"newData.isString() && newData.val().length < 1500 && $h.matches(/^[0-9a-f]{64}$/)"}},"orders":{".read":"(auth != null && auth.uid === '__OWNER__') || (auth != null && root.child('helpers').child(auth.uid).exists())","$id":{".write":"(auth != null && auth.uid === '__OWNER__') || !data.exists() || ((auth != null && root.child('helpers').child(auth.uid).exists()) && newData.exists())",".validate":"$id.matches(/^MS-[A-Z0-9]{3,10}$/) && newData.isString() && newData.val().length < 9000"}},"track":{"$id":{".read":true,".write":"(auth != null && auth.uid === '__OWNER__') || !data.exists() || ((auth != null && root.child('helpers').child(auth.uid).exists()) && newData.exists())",".validate":"$id.matches(/^MS-[A-Z0-9]{3,10}$/) && newData.hasChildren(['s','h','t'])","s":{".validate":"newData.isString() && newData.val().length < 20"},"h":{".validate":"newData.isString() && newData.val().length < 30"},"t":{".validate":"newData.isString() && newData.val().length < 40"},"c":{".validate":"newData.isString() && newData.val().length < 40"},"n":{".validate":"newData.isString() && newData.val().length < 40"},"$other":{".validate":false}}},"users":{"$uid":{".read":"auth != null && auth.uid === $uid",".write":"auth != null && (auth.uid === $uid || auth.uid === '__OWNER__')",".validate":"newData.hasChildren()","p":{".validate":"newData.isString() && newData.val().length < 1500"},"f":{".validate":"newData.isString() && newData.val().length < 8000"},"c":{".validate":"newData.isString() && newData.val().length < 8000"},"o":{".validate":"newData.isString() && newData.val().length < 40000"},"d":{".validate":"newData.isString() && newData.val().length < 30000"},"$other":{".validate":false}}},"members":{".read":"auth != null && auth.uid === '__OWNER__'","$uid":{".read":"auth != null && auth.uid === $uid",".write":"auth != null && (auth.uid === $uid || auth.uid === '__OWNER__')",".validate":"newData.isString() && newData.val().length < 900"}},"ver":{"$p":{".read":true,".write":"auth != null && auth.uid === '__OWNER__'",".validate":"newData.isNumber() && newData.val() > 0 && newData.val() < 100000"}},"rtok":{"$p":{".read":true,".write":"auth != null && (auth.uid === '__OWNER__' || !newData.exists())",".validate":"newData.isString() && newData.val().length == 64"}},"helpers":{".read":"auth != null && auth.uid === '__OWNER__'","$uid":{".read":"auth != null && auth.uid === $uid",".write":"auth != null && auth.uid === '__OWNER__'",".validate":"newData.isString() && newData.val().length < 200"}},"stats":{".read":"auth != null && auth.uid === '__OWNER__'",".write":"auth != null && auth.uid === '__OWNER__'","$d":{".validate":"$d.matches(/^[0-9]{8}$/)","$k":{".write":true,".validate":"$k.matches(/^[vpaco]$/) && newData.isNumber() && newData.val() >= 0 && newData.val() >= (data.exists() ? data.val() : 0) && newData.val() <= (data.exists() ? data.val() : 0) + 100"}}}}};
+const safeRules=()=>{const o=JSON.parse(JSON.stringify(RULES_OBJ));o.rules.members[".read"]=false;o.rules.members.$uid[".write"]="auth != null && auth.uid === $uid";o.rules.users.$uid[".write"]="auth != null && auth.uid === $uid";o.rules.ver.$p[".write"]=false;o.rules.rtok.$p[".write"]=false;o.rules.helpers[".read"]=false;o.rules.helpers.$uid[".write"]=false;o.rules.stats[".read"]=false;return JSON.stringify(o,null,2).split("auth != null && auth.uid === '__OWNER__'").join("auth != null")};
 const rulesText=uid=>JSON.stringify(RULES_OBJ,null,2).split("__OWNER__").join(uid);
 const rulesBanner=()=>{const r=window.msRules;if(!r||r.ok||r.unknown||!r.bad)return"";return `<div class="card" id="rules-bn" style="box-shadow:inset 0 0 0 1px var(--err)"><b style="color:var(--err)">Firebase rules abhi theek nahi</b><p class="mute sm" style="margin:6px 0 8px">${esc(r.bad)}</p><button class="btn" data-a="tab" data-v="settings">Settings → Security kholein</button></div>`};
-const rulesAuto=()=>{if(window.msRTrun||!window.msUid||!window.msUid())return;window.msRTrun=1;setTimeout(()=>{msRulesTest().then(r=>{window.msRules=r;if(r&&!r.ok&&!r.unknown){const n=document.querySelector(".tabs");if(n&&!$("#rules-bn"))n.insertAdjacentHTML("beforebegin",rulesBanner())}},()=>{})},4000)};
+const rulesAuto=()=>{if(ROLE==="helper"||window.msRTrun||!window.msUid||!window.msUid())return;window.msRTrun=1;setTimeout(()=>{msRulesTest().then(r=>{window.msRules=r;if(r&&!r.ok&&!r.unknown){const n=document.querySelector(".tabs");if(n&&!$("#rules-bn"))n.insertAdjacentHTML("beforebegin",rulesBanner())}},()=>{})},4000)};
 const secCard=()=>{const uid=(window.msUid&&window.msUid())||"";return `<div class="card" id="sec-card"><h2>Security aur Firebase rules</h2><p class="mute sm" style="margin:-4px 0 10px">Ab customers apne number se login kar sakte hain. Is liye Firebase ke rules mein sirf <b>aap</b> ko likhne (products, settings, orders, photos) ki ijazat honi chahiye. Ye 3 qadam sirf ek baar karne hain:</p><ol class="sm" style="padding-left:20px;line-height:1.8;margin:0 0 10px"><li>"Rules copy karein" dabayein.</li><li>Firebase Console, Realtime Database, <b>Rules</b> tab: purane rules mita kar paste karein.</li><li><b>Publish</b> dabayein, phir yahan "Rules check karein" dabayein.</li></ol><div class="mute sm">Aap ka Owner ID (UID):</div><code id="sec-uid" style="display:block;word-break:break-all;font-size:12px;margin:4px 0 10px">${esc(uid||"(dobara login karein)")}</code><div class="acts"><button class="btn pri" data-a="rulescopy">Rules copy karein</button><button class="btn" data-a="rulestest">Rules check karein</button></div><div id="sec-out" class="sm" style="margin-top:10px" role="status"></div><p class="mute sm" style="margin:16px 0 0"><b>Customer login (number + PIN) hamesha chalu hai</b>; ise koi band nahi kar sakta. Jo customers signup karte hain wo Customers tab mein sab se upar dikhte hain. Wahan se aap kisi ka account delete kar sakte hain, ya PIN bhool jane par WhatsApp par reset link bhej sakte hain.</p></div>`};
 const pRow=p=>`<div class="card row g" style="flex-wrap:wrap"><div class="row g">${thumbOf(p)}<div><b>${esc(p.name)}</b><div class="mute sm">${esc(CATN[p.cat]||p.cat)} · ${money(p.price)}${p.was>p.price?` <s class="was">${money(p.was)}</s> <span class="pill s">-${Math.round((1-p.price/p.was)*100)}%</span>`:""}${costNote(p)}${typeof p.stock==="number"?(p.stock>0?" · Stock "+p.stock:` · <b style="color:var(--err)">Sold out</b>`):""}</div></div></div><div class="acts" style="margin:0"><button class="btn${typeof p.stock==="number"&&p.stock<=LOW()?" bad":""}" data-a="stock" data-id="${esc(p.id)}">Stock</button><button class="btn${p.noVoucher?"":" pri"}" data-a="vtog" data-id="${esc(p.id)}">Voucher: ${p.noVoucher?"OFF":"ON"}</button><button class="btn" data-a="desc" data-id="${esc(p.id)}">Description${p.desc?" ✓":""}</button><button class="btn" data-a="price" data-id="${esc(p.id)}">Set price</button><button class="btn" data-a="pedit" data-id="${esc(p.id)}">Edit</button><button class="btn" data-a="pcopy" data-id="${esc(p.id)}">Copy</button><button class="btn" data-a="cost" data-id="${esc(p.id)}">Cost${typeof costs()[p.id]==="number"?" ✓":""}</button><button class="btn bad" data-a="del" data-id="${esc(p.id)}">Delete</button></div></div>${editId===p.id?descEditor(p):""}`;
 function productsView(){
@@ -1040,13 +1357,14 @@ function vouchersView(){
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-a]");if(!t)return;
   const a=t.dataset.a,v=t.dataset.v,id=t.dataset.id;
+  if(ROLE==="helper"&&OWNER_ONLY.test(a)){toast("Ye kaam sirf owner kar sakta hai");return}
   if(a==="undo"){doUndo();return}
   if(a==="login"){
     const em=$("#em").value.trim(),pw=$("#pw").value;
     if(!em||!pw){$("#err").textContent="Enter your email and password.";return}
     t.disabled=true;t.textContent="Signing in…";
-    msLogin(em,pw).then(()=>{msStore.setItem("ms-admin-ok","1");mem=null;memErr="";boot()},x=>{const m=x&&x.message;$("#err").textContent=m==="setup"?"Setup values are missing at the top of admin.html.":m==="net"?"Internet ka masla hai (Firebase tak nahi pahunch saka). Internet check karke dobara koshish karein.":m==="many"?"Bohat zyada koshishein ho gayin. Thori der (kuch minute) baad dobara koshish karein, ya \"Password bhool gaye?\" dabayein.":m==="off"?"Firebase mein Email/Password login band hai. Firebase Console → Authentication → Sign-in method → Email/Password ko ON karein.":m==="dis"?"Ye account Firebase mein disable hai. Firebase Console → Authentication → Users mein enable karein.":m==="key"?"Firebase API key ka masla hai (key ghalat ya restricted). admin.html ke upar MS_KEY check karein.":"Email ya password ghalat hai. Dobara koshish karein.";t.disabled=false;t.textContent="Unlock"});
-  }else if(a==="lock"){flushUndo();[sessionStorage,localStorage].forEach(x=>{try{x.removeItem("ms-admin-ok");x.removeItem("ms-fb")}catch(e){}});lock()}
+    msLogin(em,pw).then(()=>{msStore.setItem("ms-admin-ok","1");mem=null;memErr="";hpList=null;fnData=null;boot()},x=>{const m=x&&x.message;$("#err").textContent=m==="setup"?"Setup values are missing at the top of admin.html.":m==="net"?"Internet ka masla hai (Firebase tak nahi pahunch saka). Internet check karke dobara koshish karein.":m==="many"?"Bohat zyada koshishein ho gayin. Thori der (kuch minute) baad dobara koshish karein, ya \"Password bhool gaye?\" dabayein.":m==="off"?"Firebase mein Email/Password login band hai. Firebase Console → Authentication → Sign-in method → Email/Password ko ON karein.":m==="dis"?"Ye account Firebase mein disable hai. Firebase Console → Authentication → Users mein enable karein.":m==="key"?"Firebase API key ka masla hai (key ghalat ya restricted). admin.html ke upar MS_KEY check karein.":"Email ya password ghalat hai. Dobara koshish karein.";t.disabled=false;t.textContent="Unlock"});
+  }else if(a==="lock"){doLock()}
   else if(a==="pwtoggle"){
     const p=$("#pw");if(!p)return;const show=p.type==="password";p.type=show?"text":"password";
     t.textContent=show?"HIDE":"SHOW";t.setAttribute("aria-pressed",show?"true":"false");t.setAttribute("aria-label",show?"Password chhupayein":"Password dikhayein");p.focus()
@@ -1093,15 +1411,23 @@ document.addEventListener("click",e=>{
     t.disabled=true;
     msReset(em).then(()=>{er.style.color="var(--acc)";er.textContent="Agar ye email owner account ka hai to password badalne ka link bhej diya gaya hai. Inbox aur Spam dono dekhein."},x=>{er.style.color="";er.textContent=x&&x.message==="many"?"Bohat zyada koshishein. Thori der baad try karein.":x&&x.message==="setup"?"Setup values admin.html mein missing hain.":"Link nahi bheja ja saka. Internet check karein."}).then(()=>{t.disabled=false})
   }
-  else if(a==="backup"){
-    t.disabled=true;t.textContent="Backup ban raha hai…";let fresh=true;
-    msPull(true).catch(()=>{fresh=false}).then(async()=>{
-      try{const bk=window.msBackup(),ids=Array.from(usedIds(rd("ms-products-pk",[])));
-        if(ids.length){bk.pth={};bk.pimg={};let n=0;for(let i=0;i<ids.length;i+=6){await Promise.all(ids.slice(i,i+6).map(async id=>{const f=await msImg.get("f",id),th=await msImg.get("t",id);if(f)bk.pimg[id]=f;if(th)bk.pth[id]=th;n++}));t.textContent="Photos le raha hoon "+n+"/"+ids.length+"…"}}
-        const b=new Blob([JSON.stringify(bk)],{type:"application/json"}),l=document.createElement("a");l.href=URL.createObjectURL(b);l.download="malik-sports-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),4000);toast(fresh?"Backup file download ho gayi":"Internet nahi tha: backup phone ke aakhri data se bani")}catch(e){toast("Backup nahi ban saka")}
-      t.disabled=false;t.textContent="Backup download karein (sab data)";
-    });
+  else if(a==="backup"||a==="bk-now")bkRun(t)
+  else if(a==="bk-snooze"){try{localStorage.setItem("ms-bk-snz",String(Date.now()+864e5))}catch(e){}main();toast("Kal dobara yaad dilayenge")}
+  else if(a==="rs-pick"){const f=$("#rs-file");if(f)f.click()}
+  else if(a==="rs-go")rsGo(t)
+  else if(a==="hp-reload"){hpList=null;hpLoad(true);const b=$("#hp-box");if(b)b.innerHTML=hpHTML()}
+  else if(a==="hp-add")hpAddSheet()
+  else if(a==="hp-add-go")hpAddGo(t)
+  else if(a==="hp-copy"){let x="";try{x=decodeURIComponent(escape(atob(id)))}catch(e){}copyTxt(x,"Copy ho gaya")}
+  else if(a==="hp-del"){
+    const h=(hpList||[]).find(x=>x.u===id);if(!h)return;
+    sheet(`<div class="card" style="margin:0 0 10px"><b>${esc(h.n||"-")}</b><div class="mute">${esc(h.e)}</div></div><p style="margin:0">Is helper ka access foran band ho jayega: wo orders nahi dekh sakega. Uska login account Firebase mein rehta hai lekin us se kuch khul nahi sakta.</p>`,"Helper hatayein?",`<div class="dlg-acts"><button class="btn bad" data-a="hp-del-go" data-id="${esc(id)}">Haan, hatayein</button><button class="btn" data-a="sheet-close">Nahi</button></div>`);
   }
+  else if(a==="hp-del-go"){
+    t.disabled=true;t.textContent="Ho raha hai…";
+    msHelperDel(id).then(()=>{hpList=null;hpLoad(true);const b=$("#hp-box");if(b)b.innerHTML=hpHTML();const o=$("#install-sheet");if(o)o.remove();toast("Helper hata diya")},()=>{t.disabled=false;t.textContent="Haan, hatayein";toast("Nahi hata saka. Internet check karein.")});
+  }
+  else if(a==="fn-reload"){fnData=null;fnLoad(true);const b=$("#fn-box");if(b)b.innerHTML=fnHTML()}
   else if(a==="ocopy"){
     const o=$("#install-sheet");if(o)o.remove();
     try{navigator.clipboard.writeText(id).then(()=>toast("Order number copy ho gaya: "+id),()=>toast("Order number: "+id))}catch(e){toast("Order number: "+id)}
@@ -1390,7 +1716,7 @@ function settingsView(){
   <label class="chkrow" style="margin-top:16px"><input id="st-closed" type="checkbox"${s.closed?" checked":""}>Shop abhi band hai (peela notice dikhayein)</label><label style="margin-top:10px">Band hone ka message (khali = default)<input id="st-cmsg" maxlength="200" value="${esc(s.closedMsg||"")}" placeholder="jaise: Shop Peer tak band hai"></label></div>
   <div class="card"><h2>Flash sale (ginti ke saath)</h2><p class="mute sm" style="margin:-4px 0 12px">Shop ke upar laal patti dikhti hai jis mein ginti chalti hai ("Khatam hone mein 02:10:33"). Time khatam hote hi patti apne aap hat jati hai.</p><label class="chkrow"><input id="st-saleon" type="checkbox"${s.saleOn?" checked":""}>Flash sale ki patti dikhayein</label><div class="grid" style="margin-top:10px"><label>Patti ka text<input id="st-saletxt" maxlength="80" value="${val("saleText","")}" placeholder="jaise Eid Sale: 20% tak chhoot"></label><label>Sale kab khatam hogi<input id="st-saleend" type="datetime-local" value="${s.saleEnd>0?esc(new Date(s.saleEnd-new Date(s.saleEnd).getTimezoneOffset()*6e4).toISOString().slice(0,16)):""}"></label></div><p class="mute sm" style="margin:8px 0 0">Products par % off dikhane ke liye Products tab mein "Sale lagayein" ya har product ki "Purani price" likhein.</p></div>
   <div class="card"><h2>Delivery ke din aur shop ki maloomat</h2><p class="mute sm" style="margin:-4px 0 12px">Customer ko product aur cart mein delivery ki tareekh dikhti hai (itwar chhor kar kaam ke din). Pata aur auqat shop ke neeche "Hum se milein" mein nazar aate hain. <b>Instagram / Facebook:</b> link likhein to shop ke upar 3-dot menu mein (app aur website dono mein) "Instagram" / "Facebook" ka option aa jata hai, dabane par aap ka page khulta hai. Link khali chhorein to wo option customer ko nazar nahi aata.</p><div class="grid"><label>Standard delivery ke din (jaise 4-6)<input id="st-etas" maxlength="5" inputmode="text" value="${val("etaS","")}" placeholder="4-6"></label><label>Express delivery ke din (jaise 2-4)<input id="st-etae" maxlength="5" inputmode="text" value="${val("etaE","")}" placeholder="2-4"></label><label>Shop ka pata<input id="st-addr" maxlength="120" value="${val("addr","")}" placeholder="Shop no., bazaar, sheher"></label><label>Khulne ka waqt<input id="st-hours" maxlength="60" value="${val("hours","")}" placeholder="Mon-Sat 10am-9pm"></label><label>Instagram link (https://...)<input id="st-ig" maxlength="150" inputmode="url" value="${val("ig","")}" placeholder="https://instagram.com/..."></label><label>Facebook link (https://...)<input id="st-fb" maxlength="150" inputmode="url" value="${val("fb","")}" placeholder="https://facebook.com/..."></label></div></div>
-  ${secCard()}
+  ${secCard()}${helperCard()}${restoreCard()}${lockCard()}
   <div class="card"><h2>Kam stock ka alert</h2><label>Jab stock itna ya is se kam ho jaye (phone par alert aayega)<input id="st-low" type="number" min="0" step="1" inputmode="numeric" value="${val("lowAt",SETD.lowAt)}"></label></div>
   <p id="st-err" class="err" role="alert"></p><div class="acts" style="margin-top:0"><button class="btn pri" data-a="setsave" style="width:100%">Settings save karein</button></div>
   <p class="mute sm">Save karne ke baad customers ko naya set-up shop kholne par nazar aata hai (shop apne aap check karta hai).</p>`;
@@ -1552,7 +1878,7 @@ function doInstall(){
   else sheet(`<p style="margin:0 0 8px">Chrome ke <b>&#8942; menu</b> (upar daayen) mein <b>Install app</b> ya <b>Add to Home screen</b> dabayein.</p><p class="mute" style="margin:0">Agar ye option nahi dikhta: page refresh kar ke 10 second ruken, aur Chrome update karein. Agar app pehle se install hai to use home screen se kholein.</p>`);
 }
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
-ok()?boot():lock();
+if(ok()&&alExpired()){doLock();const e=$("#err");if(e)e.textContent="Kuch der kaam na karne ki wajah se app apne aap lock ho gaya. Dobara login karein."}else ok()?boot():lock();
 </script>
 </body>
 </html>

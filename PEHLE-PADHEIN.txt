@@ -1,47 +1,62 @@
-MALIK SPORTS - ROUND 5 FIX  (admin version 2026-12-09a, shop version 2026-12-08a)
-===============================================================================
+MALIK SPORTS - NAYI FILES  (shop + admin version 2026-12-11a)  -  HISSA 1: HIFAZAT, HELPER, GINTI
+=====================================================================================================
 
-KYA HUA THA (meri galti)
-- Pichli zip ki firebase-rules.txt mein "PASTE_OWNER_UID_HERE" likha tha. Wo rules publish ho gaye to
-  Firebase ne aap ko bhi owner nahi maana. Isi liye password sahi hone par bhi admin wapas login
-  screen par aa jata tha. Aisi file zip mein honi hi nahi chahiye thi.
-- Shop par Login / Sign up isi liye nazar nahi aaya: wo tab dikhta hai jab admin mein
-  "Customer login chalu karein" ON ho, aur admin mein ghus hi nahi sakte the.
-- index.html wahi Round 5 wali sahi file hai (us mein number se login maujood hai, 309 KB; purani
-  Round 4 wali 245 KB thi). Is baar badli hui sirf admin.html aur firebase-rules.txt hain.
+IS DAFA FIREBASE RULES DOBARA PUBLISH KARNE HAIN (zaroori, warna naye hisse kaam nahi karenge)
+1. Admin kholein, login karein -> Settings -> "Security aur Firebase rules" -> "Rules copy karein".
+2. Firebase Console -> Realtime Database -> Rules tab: purane rules mita kar paste karein -> Publish.
+3. Admin mein "Rules check karein" dabayein. Ab 11 tick aane chahiye (pehle 8 the).
+   NOTE: "firebase-rules.txt" file sirf bachao (rescue) ke liye hai, jab aap admin mein ghus hi na pa rahe hon.
+   Roz ke liye hamesha admin se copy kiye hue rules lagayein (un mein aap ki apni ID hoti hai).
+Agar rules publish nahi kiye to purana sab kuch chalta rahega; sirf helper, funnel ginti aur naye checks kaam nahi karenge.
 
-AB KYA KAREIN (isi tarteeb se)
-1. Firebase Console -> Realtime Database -> Rules. Jo likha hai sab mita dein.
-   Is zip ki firebase-rules.txt ka poora text paste karein -> Publish.
-   (Ye "safe" rules hain: owner ID ka koi masla nahi, aap foran andar aa jayenge.)
-2. admin.html GitHub par upload karein (purani ko replace). index.html aur sw.js pehle upload kar
-   chuke hain to dobara karne ki zaroorat nahi.
-3. Admin kholein. Login screen ke sab se neeche "version 2026-12-09a" likha hona chahiye
-   (agar purana likha hai to page reload karein, ya 10 minute baad dekhein: GitHub kabhi der se badalta hai).
-   Ab login karein.
-4. ZAROOR KAREIN: Settings -> "Security aur Firebase rules" card -> "Rules copy karein".
-   Firebase -> Rules mein purane rules mita kar ye paste karein -> Publish.
-   (Ye rules aap ki asli ID khud daal kar dete hain, is liye lock nahi honge.)
-   Step 1 ke "safe" rules sirf andar aane ke liye hain: un mein har signed-in account likh sakta hai,
-   isi liye customer login unhein ke saath chalu nahi hota.
-5. "Rules check karein" dabayein. Sab tick aane chahiye.
-6. "Customer login chalu karein" par tick lagayein -> "Settings save karein".
-   Ab shop mein Login / Sign up nazar aayega.
-7. Products tab mein "Abhi badlein" dabayein (purani photos naye tareeqe par).
+KYA NAYA HAI
+1. BACKUP SE WAPAS LAANA (Restore): Admin -> Settings -> "Backup se wapas laana". Report mein se download ki hui
+   backup file chunein. Aap ko dikhta hai file mein kya hai; aap chun sakte hain kya wapas lagana hai (products,
+   vouchers, settings, shop screen ka design, photos, orders). Aap se admin email/password poochha jata hai, aur
+   restore se pehle aap ki MOJOODA backup apne aap download ho jati hai (agar wo na ban sake to restore hota hi nahi).
+   * Products, vouchers, settings, design, photos: file wali cheez se badal jate hain.
+   * Orders: sirf wo wapas aate hain jo ab database mein nahi hain. Jo order pehle se hai usay haath nahi lagaya
+     jata, is liye naya status (jaise Delivered) purana (Pending) nahi ban jata.
+   * Customers ke accounts, PIN, helpers wapas nahi aate (jaan boojh kar, taake purane access wapas na khulen).
+   * Backup file mein ab shop screen ka design (content) aur uski tasveerein bhi hain.
+2. BACKUP KI YAAD: agar 7 din se backup nahi liya aur orders hain to admin ke upar peela dabba "Backup ka waqt ho
+   gaya" aata hai. "Kal yaad dilayein" se ek din ke liye chhup jata hai.
+3. APNE AAP LOCK: Settings -> "Apne aap lock": Band / 5 / 15 / 30 minute / 1 ghanta. Ye sirf usi device ki setting
+   hai. Aap ke liye shuru mein BAND hai (pehle jaisa). Installed app band rahi ho tab bhi waqt gina jata hai.
+4. HELPER (staff) LOGIN: Settings -> "Helper (staff) login" -> "Naya helper banayein": naam, email, password
+   (kam az kam 6 harf) aur apna email/password. Helper isi admin page par login karta hai aur sirf Orders aur
+   Customers (orders se bani list) dekhta hai: status badal sakta hai, WhatsApp/slip bhej sakta hai.
+   Wo products, price, cost, vouchers, settings, report, backup, accounts ki list nahi dekh sakta, aur order
+   DELETE nahi kar sakta (database khud mana karta hai). "Hatayein" dabate hi uska access foran band.
+   * Helper product ka stock nahi badal sakta. Helper order confirm kare to order par nishan lag jata hai aur
+     aap ka admin (aap ke agle login/refresh par) stock apne aap kaat deta hai; cancel kare to wapas jod deta hai.
+   * Helper device par auto-lock shuru se 15 minute hai.
+   * Helper customers ke naam, phone aur pate dekh sakta hai (orders mein wo hote hain). Sirf usay dein jis par bharosa ho.
+5. SHOP PAR KYA HO RAHA HAI (funnel): Admin -> Report mein naya card. Aaj aur aakhri 7 din: kitne log shop par
+   aaye, kitnon ne product dekha, cart mein dala, checkout khola, order diya. Kisi ka naam/number nahi ginta.
+6. ZABARDASTI KE ORDERS: koi bahar se database mein adhoora/ajeeb "order" likh de to pehle admin ka page toot
+   sakta tha. Ab aisi entry chhup jati hai aur upar peela note aata hai.
 
-AGAR ADMIN MEIN PHIR BHI NA JA SAKEIN
-- Ab admin sach batata hai ke masla kya hai:
-  * "Email ya password ghalat hai"  -> Firebase Console -> Authentication -> Users mein dekhein
-    ke aap ka email maujood hai; na ho to wahan "Add user" se banayein. Ya "Password bhool gaye?" dabayein.
-  * "Password sahi hai, lekin Firebase ke rules..." -> neeche "Safe rules copy karein" ka button aata hai.
-    Wo copy karein, Firebase -> Realtime Database -> Rules mein paste karke Publish karein.
-  * "Email/Password login band hai" -> Firebase Console -> Authentication -> Sign-in method -> Email/Password ON.
-  * "Bohat zyada koshishein" -> 10-15 minute ruk kar dobara koshish karein.
-  * "Internet ka masla" -> internet check karein.
+UPLOAD (isi tarteeb se)
+1. index.html aur admin.html GitHub par upload karein (replace) aur index.html InfinityFree par bhi. sw.js wahi hai.
+2. Firebase rules publish karein (upar).
+3. Admin kholein: login screen ke neeche "version 2026-12-11a" hona chahiye.
+4. Pehle khud ek helper test email se banakar dekhein (apne doosre phone/browser mein login karke).
 
-HADEIN (sach)
-- Asli Firebase par ye fix yahan test nahi ho saka; nakli Firebase par test hua hai (17 jaanchein pass).
-  Aap ke Firebase mein pehli baar chalega, is liye upar ke qadam aaram se, ek ek karke karein.
-- "Unlimited" lafzan mumkin nahi: free Firebase mein 1 GB jagah aur har mahine 10 GB download.
-- Customer PIN bhool jaye: Firebase -> Authentication -> Users mein us ka user
-  (u3XXXXXXXXX@phone.example.com) delete karein; wo dobara signup karega.
+AGAR KUCH BIGRE
+* Helper nahi ban raha / "naye rules chahiye" likha aaye: rules publish nahi hue. Upar wale 3 qadam dobara.
+* Helper login ke baad "rules aap ko andar nahi aane de rahe" aaye: us ka access hat chuka hai ya rules purane hain.
+* Restore ke baad kuch ghalat lage: restore se pehle wali backup "malik-sports-restore-se-pehle-...json" download
+  ho chuki hoti hai; usi file se dobara restore kar dein.
+* Auto-lock pasand na aaye: Settings -> Apne aap lock -> Band.
+
+SACH (hadein)
+- Ye sab nakli Firebase par test hua (naye 91 jaanchein; purane 66 + 3 + 50 + 32 + 17 sab pass). ASLI Firebase par
+  maine kuch nahi chalaya. Do cheezein khaas asli Firebase par pehli baar chalengi:
+  (a) Firebase rules ki nayi lines (helpers, stats): publish karte waqt Firebase ghalti bataye to mujhe wahi message bhej dein.
+  (b) Ginti "+1" ke tareeqe se likhi jati hai (Firebase ka increment). Admin ka "Rules check" ab isay bhi parakhta hai:
+      "Shop ki ginti (funnel) save ho sakti hai" ka tick na aaye to mujhe batayein.
+- Ginti andaza hai: jo visitor 2.5 second se pehle chala jaye wo nahi ginta; ek hi insaan kai baar aaye to kai visit.
+  Ginti koi bhi bahar se +1 kar sakta hai (sirf ginti, paise ya orders par asar nahi); jhoota bara number daalna rules rokte hain.
+- Restore aur backup ka asli phone/browser download maine nahi dekha; fake browser mein file bani aur wapas lagi.
+- Shop ke layout/icons ka asli Tailwind styling ke saath screenshot meri jaanch mein nahi aata; admin ke screenshot dekhe hain.
